@@ -1,9 +1,18 @@
 
+#pragma once
+
 #ifdef HAVE_CUDA
 
-   #include <TNL/Devices/Cuda.h>
-   #include <TNL/Containers/StaticVector.h>
-   #include <TNL/Cuda/LaunchHelpers.h>
+#include <TNL/Devices/Cuda.h>
+#include <TNL/Containers/StaticVector.h>
+#include <TNL/Cuda/LaunchHelpers.h>
+
+/**
+ * There are several pitfalls with such configuration.
+ *
+ * 1. At first we don't use shared memory
+ * 2. At second we don't control block size, so we may launch extremely small kernels or otherwise we can launch extremely large kernels.
+ */
 
 template< int Dimension, typename Device >
 struct Convolution;
@@ -15,7 +24,7 @@ public:
    template< typename Index >
    using Vector = TNL::Containers::StaticVector< 1, Index >;
 
-   template< typename Index >
+   template< typename Index, typename Real >
    static void
    setup( TNL::Cuda::LaunchConfiguration& configuration, const Vector< Index >& dimensions, const Vector< Index >& kernelSize )
    {
@@ -76,13 +85,12 @@ public:
    template< typename Index >
    using Vector = TNL::Containers::StaticVector< 2, Index >;
 
-   template< typename Index >
+   template< typename Index, typename Real >
    static void
    setup( TNL::Cuda::LaunchConfiguration& configuration, const Vector< Index >& dimensions, const Vector< Index >& kernelSize )
    {
       configuration.dynamicSharedMemorySize = 0;
 
-      // TODO: - Benchmark the best value
       configuration.blockSize.x = kernelSize.x();
       configuration.blockSize.y = kernelSize.y();
 
@@ -151,7 +159,7 @@ public:
    template< typename Index >
    using Vector = TNL::Containers::StaticVector< 3, Index >;
 
-   template< typename Index >
+   template< typename Index, typename Real >
    static void
    setup( TNL::Cuda::LaunchConfiguration& configuration, const Vector< Index >& dimensions, const Vector< Index >& kernelSize )
    {
