@@ -3,10 +3,14 @@
 
 #ifdef HAVE_CUDA
 
-#include <TNL/Devices/Cuda.h>
-#include <TNL/Containers/StaticVector.h>
-#include <TNL/Cuda/LaunchHelpers.h>
-#include <TNL/Cuda/SharedMemory.h>
+   #include <TNL/Devices/Cuda.h>
+   #include <TNL/Containers/StaticVector.h>
+   #include <TNL/Cuda/LaunchHelpers.h>
+   #include <TNL/Cuda/SharedMemory.h>
+
+/**
+ * This method stores kernel in the shared memory to reduce amount of loads.
+ */
 
 template< int Dimension, typename Device >
 struct Convolution;
@@ -52,10 +56,14 @@ convolution1D( Index kernelWidth,
                Convolve convolve,
                Store store )
 {
+   Index ix = threadIdx.x + blockIdx.x * blockDim.x;
+
+   if( ix >= endX )
+      return;
+
    Real* shared = TNL::Cuda::getSharedMemory< Real >();
 
    Index radius = kernelWidth >> 1;
-   Index ix = threadIdx.x + blockIdx.x * blockDim.x;
 
    // The size of the block is equal to the kernel size
    shared[ threadIdx.x ] = fetchKernel( threadIdx.x );
@@ -126,13 +134,16 @@ convolution2D( Index kernelWidth,
                Convolve convolve,
                Store store )
 {
+   Index iy = threadIdx.y + blockIdx.y * blockDim.y;
+   Index ix = threadIdx.x + blockIdx.x * blockDim.x;
+
+   if( ix >= endX || iy >= endY )
+      return;
+
    Real* shared = TNL::Cuda::getSharedMemory< Real >();
 
    Index radiusY = kernelHeight >> 1;
    Index radiusX = kernelWidth >> 1;
-
-   Index iy = threadIdx.y + blockIdx.y * blockDim.y;
-   Index ix = threadIdx.x + blockIdx.x * blockDim.x;
 
    Index threadIndex = threadIdx.x + blockDim.x * threadIdx.y;
 
@@ -217,11 +228,14 @@ convolution3D( Index kernelWidth,
                Convolve convolve,
                Store store )
 {
-   Real* shared = TNL::Cuda::getSharedMemory< Real >();
-
    Index iz = threadIdx.z + blockIdx.z * blockDim.z;
    Index iy = threadIdx.y + blockIdx.y * blockDim.y;
    Index ix = threadIdx.x + blockIdx.x * blockDim.x;
+
+   if( ix >= endX || iy >= endY || iz >= endZ )
+      return;
+
+   Real* shared = TNL::Cuda::getSharedMemory< Real >();
 
    Index radiusZ = kernelDepth >> 1;
    Index radiusY = kernelHeight >> 1;
@@ -255,14 +269,10 @@ convolution3D( Index kernelWidth,
             if( elementIndexX < 0 || elementIndexX >= endX || elementIndexY < 0 || elementIndexY >= endY || elementIndexZ < 0
                 || elementIndexZ >= endZ )
             {
-               result = convolve( result,
-                                  fetchBoundary( elementIndexX, elementIndexY, elementIndexZ ),
-                                  shared[threadIndex] );
+               result = convolve( result, fetchBoundary( elementIndexX, elementIndexY, elementIndexZ ), shared[ threadIndex ] );
             }
             else {
-               result = convolve( result,
-                                  fetchData( elementIndexX, elementIndexY, elementIndexZ ),
-                                  shared[threadIndex] );
+               result = convolve( result, fetchData( elementIndexX, elementIndexY, elementIndexZ ), shared[ threadIndex ] );
             }
          }
       }
