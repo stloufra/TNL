@@ -162,7 +162,7 @@ convolution2D( Index kernelWidth,
    Real result = 0;
 
    for( Index j = 0; j <= radiusY; j++ ) {
-      Index align = ( j + threadIdx.y ) * blockDim.y;
+      Index align = ( j + threadIdx.y ) * blockDim.x;
 
       for( Index i = 0; i <= radiusX; i++ ) {
          Index index = i + threadIdx.x + align;
@@ -330,7 +330,7 @@ convolution3D( Index kernelWidth,
       Index xyAlign = ( k + threadIdx.z ) * blockDim.y * blockDim.x;
 
       for( Index j = 0; j <= radiusY; j++ ) {
-         Index xAlign = ( j + threadIdx.y ) * blockDim.y;
+         Index xAlign = ( j + threadIdx.y ) * blockDim.x;
 
          for( Index i = 0; i <= radiusX; i++ ) {
             Index index = i + threadIdx.x + xAlign + xyAlign;
