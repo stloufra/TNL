@@ -1,3 +1,4 @@
+add_subdirectory( Convolution )
 add_subdirectory( HeatEquation )
 add_subdirectory( BLAS )
 add_subdirectory( NDArray )
