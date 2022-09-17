@@ -44,10 +44,6 @@ several modules:
   unstructured numerical meshes.
 - _Solvers for differential equations._
   TNL provides a framework for the development of ODE or PDE solvers.
-- \ref TNL::Images "Image processing".
-  TNL provides structures for the representation of image data. Imports and
-  exports from several file formats such as DICOM, PNG, and JPEG are provided
-  using external libraries (see below).
 
 See also [Comparison with other libraries](comparison-with-other-libraries.md).
 
@@ -190,21 +186,6 @@ computing platform, and (optionally) some libraries.
       <td> \ref Hypre "Wrappers for Hypre solvers" </td>
       <td> `-DHAVE_HYPRE -lHYPRE` </td>
       <td> Attention should be paid to Hypre build options, e.g. `--enable-bigint`. </td>
-  </tr>
-  <tr><td> [libpng](http://www.libpng.org/pub/png/libpng.html) </td>
-      <td> \ref TNL::Images "Image processing" classes </td>
-      <td> `-DHAVE_PNG_H -lpng` </td>
-      <td> </td>
-  </tr>
-  <tr><td> [libjpeg](http://libjpeg.sourceforge.net/) </td>
-      <td> \ref TNL::Images "Image processing" classes </td>
-      <td> `-DHAVE_JPEG_H -ljpeg` </td>
-      <td> </td>
-  </tr>
-  <tr><td> [DCMTK](http://dicom.offis.de/dcmtk.php.en) </td>
-      <td> \ref TNL::Images "Image processing" classes </td>
-      <td> `-DHAVE_DCMTK_H -ldcm...` </td>
-      <td> </td>
   </tr>
   </table>
 

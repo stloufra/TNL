@@ -117,26 +117,7 @@ endif()
 if( TNL_BUILD_CPP_TARGETS )
    add_executable( tnl-grid-setup tnl-grid-setup.cpp )
    target_link_libraries( tnl-grid-setup PUBLIC TNL::TNL_CXX )
-
-   add_executable( tnl-image-converter tnl-image-converter.cpp )
-   target_link_libraries( tnl-image-converter PUBLIC TNL::TNL_CXX )
-   if( PNG_FOUND )
-      target_link_libraries( tnl-image-converter PUBLIC ${PNG_LIBRARIES} )
-   endif()
-   if( JPEG_FOUND )
-      target_link_libraries( tnl-image-converter PUBLIC ${JPEG_LIBRARIES} )
-   endif()
-
-   add_executable( tnl-dicom-reader tnl-dicom-reader.cpp )
-   target_link_libraries( tnl-dicom-reader PUBLIC TNL::TNL_CXX )
-   if( DCMTK_FOUND )
-      target_link_libraries( tnl-dicom-reader PUBLIC ${DCMTK_LIBRARIES} )
-   endif()
-
-   install( TARGETS tnl-grid-setup
-                    tnl-image-converter
-                    tnl-dicom-reader
-            DESTINATION bin )
+   install( TARGETS tnl-grid-setup DESTINATION bin )
 
    install( PROGRAMS tnl-err2eoc
                      tnl-benchmark-to-html.py

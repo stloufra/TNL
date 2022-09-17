@@ -40,7 +40,6 @@ BUILD_COVERAGE="no"
 BUILD_DOC="no"
 
 # external dependencies
-DCMTK_DIR="/usr/include/dcmtk"
 # set default value to "none"
 CUDA_SAMPLES_DIR="${CUDA_SAMPLES_DIR:-none}"
 
@@ -90,7 +89,6 @@ Options for the 'tests' and 'matrix-tests' targets:
     --use-system-gtest=yes/no             Use GTest installed in the local system and do not download the latest version. '$USE_SYSTEM_GTEST' by default.
 
 External dependencies:
-    --dcmtk-dir=PATH                      Path to the DCMTK (Dicom Toolkit) root dir. '$DCMTK_DIR' by default.
     --cuda-samples-dir=PATH               CUDA samples are used by some reference algorithms used in benchmarks. '$CUDA_SAMPLES_DIR' by default.
 EOF
 }
@@ -126,7 +124,6 @@ for option in "$@"; do
         --build-coverage=*    ) BUILD_COVERAGE="${option#*=}" ;;
         --use-ci-flags=*      ) USE_CI_FLAGS="${option#*=}" ;;
         --use-system-gtest=*  ) USE_SYSTEM_GTEST="${option#*=}" ;;
-        --dcmtk-dir=*         ) DCMTK_DIR="${option#*=}" ;;
         --cuda-samples-dir=*  ) CUDA_SAMPLES_DIR="${option#*=}" ;;
         -*                    )
             echo "Unknown option $option. Use --help for more information." >&2
@@ -213,7 +210,6 @@ cmake_command=(
    "$CMAKE" -B "$BUILD_DIR" -S "$ROOT_DIR" -G "$generator"
          -DCMAKE_BUILD_TYPE="$BUILD"
          -DCMAKE_INSTALL_PREFIX="$PREFIX"
-         -DDCMTK_DIR="$DCMTK_DIR"
          -DTNL_OFFLINE_BUILD="$OFFLINE_BUILD"
          -DTNL_USE_CUDA="$USE_CUDA"
          -DCMAKE_CUDA_ARCHITECTURES="$CUDA_ARCH"

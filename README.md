@@ -41,10 +41,6 @@ several modules:
   unstructured numerical meshes.
 - _Solvers for differential equations._
   TNL provides a framework for the development of ODE or PDE solvers.
-- _[Image processing][image processing]_.
-  TNL provides structures for the representation of image data. Imports and
-  exports from several file formats such as DICOM, PNG, and JPEG are provided
-  using external libraries (see below).
 
 See also [Comparison with other libraries](
 https://mmg-gitlab.fjfi.cvut.cz/doc/tnl/md_Pages_comparison_with_other_libraries.html).
@@ -58,7 +54,6 @@ https://mmg-gitlab.fjfi.cvut.cz/doc/tnl/md_Pages_comparison_with_other_libraries
 [linear solvers]: https://mmg-gitlab.fjfi.cvut.cz/doc/tnl/namespaceTNL_1_1Solvers_1_1Linear.html
 [preconditioners]: https://mmg-gitlab.fjfi.cvut.cz/doc/tnl/namespaceTNL_1_1Solvers_1_1Linear_1_1Preconditioners.html
 [meshes]: https://mmg-gitlab.fjfi.cvut.cz/doc/tnl/namespaceTNL_1_1Meshes.html
-[image processing]: https://mmg-gitlab.fjfi.cvut.cz/doc/tnl/namespaceTNL_1_1Images.html
 
 TNL also provides several optional components:
 
