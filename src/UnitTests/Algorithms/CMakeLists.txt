@@ -1,7 +1,15 @@
 add_subdirectory(Segments)
 add_subdirectory(Sorting)
 
-set(COMMON_TESTS containsTest findTest MultireductionTest)
+set( COMMON_TESTS
+         containsTest
+         findTest
+         MultireductionTest
+         parallelForTest
+         ParallelForNDTest
+         staticForTest
+         unrolledForTest
+)
 
 set(CPP_TESTS
     copyTest
