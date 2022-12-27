@@ -5,87 +5,9 @@
 
 #include "../CoordinateIterator.h"
 
-template< typename Device >
-class GridAccessorsTestCaseInterface
-{
-public:
-   template< typename Grid >
-   void
-   verifyDimensionGetters( const Grid& grid, const typename Grid::CoordinatesType& coordinates ) const
-   {
-      FAIL() << "Expect to be specialized";
-   }
-
-   template< typename Grid >
-   void
-   verifyEntitiesCountGetters(
-      const Grid& grid,
-      const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCount ) const
-   {
-      FAIL() << "Expect to be specialized";
-   }
-
-   template< typename Grid >
-   void
-   verifyOriginGetters( const Grid& grid, const typename Grid::Point& coordinates ) const
-   {
-      FAIL() << "Expect to be specialized";
-   }
-
-   template< typename Grid >
-   void
-   verifySpaceStepsGetter( const Grid& grid, const typename Grid::Point& spaceSteps ) const
-   {
-      FAIL() << "Expect to be specialized";
-   }
-
-   template< typename Grid >
-   void
-   verifyDimensionByCoordinateGetter( const Grid& grid, const typename Grid::CoordinatesType& dimensions ) const
-   {
-      FAIL() << "Expect to be specialized";
-   }
-
-   template< typename Grid >
-   void
-   verifyEntitiesCountByContainerGetter(
-      const Grid& grid,
-      const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCounts ) const
-   {
-      FAIL() << "Expect to be specialized";
-   }
-
-   template< typename Grid >
-   void
-   verifyEntitiesCountByIndexGetter(
-      const Grid& grid,
-      const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCounts ) const
-   {
-      FAIL() << "Expect to be specialized";
-   }
-
-   template< typename Grid >
-   void
-   verifyEntitiesCountByIndiciesGetter(
-      const Grid& grid,
-      const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCounts ) const
-   {
-      FAIL() << "Expect to be specialized";
-   }
-
-   template< typename Grid >
-   void
-   verifySpaceStepsValues( const Grid& grid, const int spaceStepsSize, const typename Grid::PointType& spaceSteps )
-   {
-      using Real = typename Grid::RealType;
-      using CoordinatesType = typename Grid::CoordinatesType;
-
-      CoordinatesType start, end;
-
-      for( int i = 0; i < start.getSize(); i++ ) {
-         start[ i ] = -( spaceStepsSize >> 1 );
-         end[ i ] = ( spaceStepsSize >> 1 );
-      }
+template<typename Device>
+class GridAccessorsTestCaseInterface {
+   public:
 
       CoordinateIterator< int, Grid::getMeshDimension() > iterator( start, end );
 
@@ -102,119 +24,81 @@ public:
             continue;
          }
 
-         if( std::is_same< Real, double >::value ) {
-            EXPECT_DOUBLE_EQ( grid.getSpaceStepsProducts( coordinate ), product )
-               << "Expect the step size products are the same";
-            continue;
-         }
+         CoordinateIterator<int, Grid::getMeshDimension()> iterator(start, end);
 
-         FAIL() << "Unknown type as real was provided for comparison: " << TNL::getType< Real >();
-      } while( ! iterator.next() );
-   }
-};
+         do {
+            auto coordinate = iterator.getCoordinate();
+            Real product = 1.;
 
-template< typename Device >
-class GridAccessorsTestCase : public GridAccessorsTestCaseInterface< Device >
-{};
+            for (typename Grid::IndexType i = 0; i < start.getSize(); i++) product *= pow(spaceSteps[i], coordinate[i]);
 
-template<>
-class GridAccessorsTestCase< TNL::Devices::Host > : public GridAccessorsTestCaseInterface< TNL::Devices::Host >
-{
-public:
-   template< typename Grid >
-   void
-   verifyDimensionGetters( const Grid& grid, const typename Grid::CoordinatesType& dimensions ) const
-   {
-      this->verifyDimensionByCoordinateGetter< Grid >( grid, dimensions );
-   }
+            if (std::is_same<Real, float>::value) {
+               EXPECT_FLOAT_EQ(grid.getSpaceStepsProducts(coordinate), product) << "Expect the step size products are the same";
+               continue;
+            }
 
-   template< typename Grid >
-   void
-   verifyEntitiesCountGetters(
-      const Grid& grid,
-      const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCounts ) const
-   {
-      this->verifyEntitiesCountByContainerGetter< Grid >( grid, entitiesCounts );
-      this->verifyEntitiesCountByIndexGetter< Grid >( grid, entitiesCounts );
-      this->verifyEntitiesCountByIndiciesGetter< Grid >( grid, entitiesCounts );
-   }
+             if (std::is_same<Real, double>::value) {
+               EXPECT_DOUBLE_EQ(grid.getSpaceStepsProducts(coordinate), product) << "Expect the step size products are the same";
+               continue;
+            }
 
-   template< typename Grid >
-   void
-   verifyOriginGetter( const Grid& grid, const typename Grid::PointType& coordinates ) const
-   {
-      auto result = grid.getOrigin();
-
-      EXPECT_EQ( coordinates, result ) << "Verify, that the origin was correctly set";
-   }
-
-   template< typename Grid >
-   void
-   verifySpaceStepsGetter( const Grid& grid, const typename Grid::PointType& spaceSteps ) const
-   {
-      auto result = grid.getSpaceSteps();
-
-      EXPECT_EQ( spaceSteps, result ) << "Verify, that space steps were correctly set";
-   }
-
-   template< typename Grid >
-   void
-   verifyDimensionByCoordinateGetter( const Grid& grid, const typename Grid::CoordinatesType& dimensions ) const
-   {
-      auto result = grid.getDimensions();
-
-      EXPECT_EQ( dimensions, result ) << "Verify, that dimension container accessor returns valid dimension";
-   }
-
-   template< typename Grid >
-   void
-   verifyEntitiesCountByContainerGetter(
-      const Grid& grid,
-      const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCounts ) const
-   {
-      auto result = grid.getEntitiesCounts();
-
-      EXPECT_EQ( entitiesCounts, result ) << "Verify, that returns expected entities counts";
-   }
-
-   template< typename Grid >
-   void
-   verifyEntitiesCountByIndexGetter(
-      const Grid& grid,
-      const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCounts ) const
-   {
-      for( typename Grid::IndexType i = 0; i < entitiesCounts.getSize(); i++ )
-         EXPECT_EQ( grid.getEntitiesCount( i ), entitiesCounts[ i ] ) << "Verify, that index access is correct";
-   }
-
-   template< typename Grid >
-   void
-   verifyEntitiesCountByIndiciesGetter(
-      const Grid& grid,
-      const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCounts ) const
-   {
-      for( typename Grid::IndexType i = 0; i < entitiesCounts.getSize(); i++ ) {
-         auto repeated = grid.getEntitiesCounts( i, i, i, i, i, i, i, i, i, i );
-
-         EXPECT_EQ( repeated.getSize(), 10 ) << "Verify, that all dimension indices are returned";
-
-         for( typename Grid::IndexType j = 0; j < repeated.getSize(); j++ )
-            EXPECT_EQ( repeated[ j ], entitiesCounts[ i ] )
-               << "Verify, that it is possible to request the same dimension multiple times";
+            FAIL() << "Unknown type as real was provided for comparison: " << TNL::getType<Real>();
+         } while (!iterator.next());
       }
-   }
 };
 
+
+template<typename Device>
+class GridAccessorsTestCase: public GridAccessorsTestCaseInterface<Device> {};
+
 template<>
-class GridAccessorsTestCase< TNL::Devices::Cuda > : public GridAccessorsTestCaseInterface< TNL::Devices::Cuda >
-{
-public:
-   template< typename Grid >
-   void
-   verifyDimensionGetters( const Grid& grid, const typename Grid::CoordinatesType& dimensions ) const
-   {
-      this->verifyDimensionByCoordinateGetter< Grid >( grid, dimensions );
-   }
+class GridAccessorsTestCase<TNL::Devices::Sequential>: public GridAccessorsTestCaseInterface<TNL::Devices::Sequential> {
+   public:
+      template<typename Grid>
+      void verifyDimensionGetters(const Grid& grid, const typename Grid::CoordinatesType& dimensions) const {
+         this->verifyDimensionByCoordinateGetter<Grid>(grid, dimensions);
+      }
+
+      template<typename Grid>
+      void verifyEntitiesCountGetters(const Grid& grid, const TNL::Containers::StaticVector<Grid::getMeshDimension() + 1, typename Grid::IndexType>& entitiesCounts) const {
+         this->verifyEntitiesCountByContainerGetter<Grid>(grid, entitiesCounts);
+         this->verifyEntitiesCountByIndexGetter<Grid>(grid, entitiesCounts);
+      }
+
+      template<typename Grid>
+      void verifyOriginGetter(const Grid& grid, const typename Grid::PointType& coordinates) const {
+         auto result = grid.getOrigin();
+
+         EXPECT_EQ(coordinates, result) << "Verify, that the origin was correctly set";
+      }
+
+      template<typename Grid>
+      void verifySpaceStepsGetter(const Grid& grid, const typename Grid::PointType& spaceSteps) const {
+         auto result = grid.getSpaceSteps();
+
+         EXPECT_EQ(spaceSteps, result) << "Verify, that space steps were correctly set";
+      }
+
+      template<typename Grid>
+      void verifyDimensionByCoordinateGetter(const Grid& grid, const typename Grid::CoordinatesType& dimensions) const {
+         auto result = grid.getDimensions();
+
+         EXPECT_EQ(dimensions, result) << "Verify, that dimension container accessor returns valid dimension";
+      }
+
+      template<typename Grid>
+      void verifyEntitiesCountByContainerGetter(const Grid& grid, const TNL::Containers::StaticVector<Grid::getMeshDimension() + 1, typename Grid::IndexType>& entitiesCounts) const {
+         auto result = grid.getEntitiesCounts();
+
+         EXPECT_EQ(entitiesCounts, result) << "Verify, that returns expected entities counts";
+      }
+
+      template<typename Grid>
+      void verifyEntitiesCountByIndexGetter(const Grid& grid, const TNL::Containers::StaticVector<Grid::getMeshDimension() + 1, typename Grid::IndexType>& entitiesCounts) const {
+         for (typename Grid::IndexType i = 0; i < entitiesCounts.getSize(); i++)
+            EXPECT_EQ(grid.getEntitiesCount(i), entitiesCounts[i]) << "Verify, that index access is correct.";
+      }
+};
 
    template< typename Grid >
    void

@@ -254,14 +254,6 @@ Grid< Dimension, Real, Device, Index >::getEntityCoordinates( IndexType entityId
    }
    entityCoordinates[ idx ] = entityIdx % dims[ idx ];
    return entityCoordinates;
-<<<<<<< HEAD
-
-
-   constexpr Index index = firstKCombinationsSum( EntityDimension, Dimension ) + EntityOrientation;
-
-   return this->entitiesCountAlongNormals[ index ];
-=======
->>>>>>> fbb44dd0d (Refactoring grid to work with enitiesIndexesOffsets.)
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
