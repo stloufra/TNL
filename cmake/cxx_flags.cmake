@@ -112,5 +112,6 @@ target_compile_options( TNL_CXX INTERFACE
       $<$<CXX_COMPILER_ID:AppleClang>:-fcolor-diagnostics> ;
       $<$<CXX_COMPILER_ID:IntelLLVM>:-fcolor-diagnostics> ;
       $<$<CXX_COMPILER_ID:GNU>:-fdiagnostics-color> ;
-      $<$<CXX_COMPILER_ID:NVHPC>:-fdiagnostics-color> ;
+      # As of NVHPC 23.11, nvc++ has -fdiagnostics-color, but nvc does not.
+      $<$<COMPILE_LANG_AND_ID:CXX,NVHPC>:-fdiagnostics-color> ;
 )

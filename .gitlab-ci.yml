@@ -70,12 +70,19 @@ workflow:
 # base for NVHPC builds
 .nvhpc:
     image: "archlinux/devel-tnl-nvhpc:latest"
+    # TODO: switch the stage and uncomment tags when USE_CUDA is set to "yes"
+    stage: build:host
+    #stage: build:cuda
+    #tags:
+    #    - docker
+    #    - nvidia
     variables:
         <<: *default_cmake_flags
-        USE_CUDA: "yes"
+        # FIXME: nvc++ does not work as CUDA host compiler for nvcc: https://gitlab.com/-/snippets/3632259
+        USE_CUDA: "no"
         CXX: nvc++
         CC: nvc
-        CUDA_HOST_COMPILER: nvc++
+        CUDAHOSTCXX: nvc++
 
 # base for Clang builds
 .clang:
@@ -84,7 +91,7 @@ workflow:
         <<: *default_cmake_flags
         CXX: clang++
         CC: clang
-        CUDA_HOST_COMPILER: clang++
+        CUDAHOSTCXX: ""
         # also use LLVM's libc++ instead of GCC's libstdc++ (which is used by default)
         CMAKE_CXX_FLAGS: "-stdlib=libc++"
         # use the LLVM linker and link to libc++
@@ -265,16 +272,11 @@ nvcc:
         - .matrix_template
         - .nvcc
 
-# FIXME: builds with NVHPC 23.7 don't pass due to toolchain bugs
-#nvhpc:
-#    stage: build:cuda
-#    tags:
-#        - docker
-#        - nvidia
-#    extends:
-#        - .build_template
-#        - .matrix_template
-#        - .nvhpc
+nvhpc:
+    extends:
+        - .build_template
+        - .matrix_template
+        - .nvhpc
 
 clang_cuda:
     extends:
