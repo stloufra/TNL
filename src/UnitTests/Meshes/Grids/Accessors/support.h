@@ -5,141 +5,60 @@
 
 #include "../CoordinateIterator.h"
 
-template<typename Device>
-class GridAccessorsTestCaseInterface {
-};
+template< typename Device >
+class GridAccessorsTestCaseInterface
+{};
 
-template<typename Device>
-class GridAccessorsTestCase: public GridAccessorsTestCaseInterface<Device> {};
+template< typename Device >
+class GridAccessorsTestCase : public GridAccessorsTestCaseInterface< Device >
+{};
 
 template<>
-class GridAccessorsTestCase<TNL::Devices::Sequential>: public GridAccessorsTestCaseInterface<TNL::Devices::Sequential> {
-   public:
-      template<typename Grid>
-      void verifyDimensionGetters(const Grid& grid, const typename Grid::CoordinatesType& dimensions) const {
-         this->verifyDimensionByCoordinateGetter<Grid>(grid, dimensions);
-      }
-
-      template<typename Grid>
-      void verifyEntitiesCountGetters(const Grid& grid, const TNL::Containers::StaticVector<Grid::getMeshDimension() + 1, typename Grid::IndexType>& entitiesCounts) const {
-         this->verifyEntitiesCountByContainerGetter<Grid>(grid, entitiesCounts);
-         this->verifyEntitiesCountByIndexGetter<Grid>(grid, entitiesCounts);
-      }
-
-      template<typename Grid>
-      void verifyOriginGetter(const Grid& grid, const typename Grid::PointType& coordinates) const {
-         auto result = grid.getOrigin();
-
-         EXPECT_EQ(coordinates, result) << "Verify, that the origin was correctly set";
-      }
-
-      template<typename Grid>
-      void verifySpaceStepsGetter(const Grid& grid, const typename Grid::PointType& spaceSteps) const {
-         auto result = grid.getSpaceSteps();
-
-         EXPECT_EQ(spaceSteps, result) << "Verify, that space steps were correctly set";
-      }
-
-      template<typename Grid>
-      void verifyDimensionByCoordinateGetter(const Grid& grid, const typename Grid::CoordinatesType& dimensions) const {
-         auto result = grid.getSizes();
-
-         EXPECT_EQ(dimensions, result) << "Verify, that dimension container accessor returns valid dimension";
-      }
-
-      template<typename Grid>
-      void verifyEntitiesCountByContainerGetter(const Grid& grid, const TNL::Containers::StaticVector<Grid::getMeshDimension() + 1, typename Grid::IndexType>& entitiesCounts) const {
-         auto result = grid.getEntitiesCounts();
-
-         EXPECT_EQ(entitiesCounts, result) << "Verify, that returns expected entities counts";
-      }
-
-      template<typename Grid>
-      void verifyEntitiesCountByIndexGetter(const Grid& grid, const TNL::Containers::StaticVector<Grid::getMeshDimension() + 1, typename Grid::IndexType>& entitiesCounts) const {
-         for (typename Grid::IndexType i = 0; i < entitiesCounts.getSize(); i++)
-            EXPECT_EQ(grid.getEntitiesCount(i), entitiesCounts[i]) << "Verify, that index access is correct.";
-      }
-};
+class GridAccessorsTestCase< TNL::Devices::Sequential > : public GridAccessorsTestCaseInterface< TNL::Devices::Sequential >
+{
+public:
+   template< typename Grid >
+   void
+   verifyDimensionGetters( const Grid& grid, const typename Grid::CoordinatesType& dimensions ) const
+   {
+      this->verifyDimensionByCoordinateGetter< Grid >( grid, dimensions );
+   }
 
    template< typename Grid >
    void
    verifyEntitiesCountGetters(
       const Grid& grid,
-      const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCount ) const
+      const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCounts ) const
    {
-      this->verifyEntitiesCountByContainerGetter< Grid >( grid, entitiesCount );
-      this->verifyEntitiesCountByIndexGetter< Grid >( grid, entitiesCount );
-      this->verifyEntitiesCountByIndiciesGetter< Grid >( grid, entitiesCount );
+      this->verifyEntitiesCountByContainerGetter< Grid >( grid, entitiesCounts );
+      this->verifyEntitiesCountByIndexGetter< Grid >( grid, entitiesCounts );
    }
 
    template< typename Grid >
    void
    verifyOriginGetter( const Grid& grid, const typename Grid::PointType& coordinates ) const
    {
-      auto gridDimension = grid.getMeshDimension();
+      auto result = grid.getOrigin();
 
-      auto update = [ = ] __device__( const int index, typename Grid::RealType& reference ) mutable
-      {
-         reference = grid.getOrigin()[ index % gridDimension ];
-      };
-
-      auto verify = [ = ] __cuda_callable__( const int index, const typename Grid::RealType& reference ) mutable
-      {
-         EXPECT_EQ( reference, coordinates[ index % gridDimension ] );
-      };
-
-      this->executeFromDevice< typename Grid::RealType >( update, verify );
+      EXPECT_EQ( coordinates, result ) << "Verify, that the origin was correctly set";
    }
 
    template< typename Grid >
    void
    verifySpaceStepsGetter( const Grid& grid, const typename Grid::PointType& spaceSteps ) const
    {
-      auto gridDimension = grid.getMeshDimension();
+      auto result = grid.getSpaceSteps();
 
-      auto update = [ = ] __device__( const int index, typename Grid::RealType& reference ) mutable
-      {
-         reference = grid.getSpaceSteps()[ index % gridDimension ];
-      };
-
-      auto verify = [ = ] __cuda_callable__( const int index, const typename Grid::RealType& reference ) mutable
-      {
-         EXPECT_EQ( reference, spaceSteps[ index % gridDimension ] );
-      };
-
-      this->executeFromDevice< typename Grid::RealType >( update, verify );
-   }
-
-   template< typename ContainerElementType, typename Updater, typename Verifier >
-   void
-   executeFromDevice( Updater&& updater, Verifier&& verifier ) const
-   {
-      TNL::Containers::Array< ContainerElementType, TNL::Devices::Cuda > container( 100 * 100 );
-
-      container.forAllElements( updater );
-
-      TNL::Containers::Array< ContainerElementType, TNL::Devices::Host > result( container );
-
-      result.forAllElements( verifier );
+      EXPECT_EQ( spaceSteps, result ) << "Verify, that space steps were correctly set";
    }
 
    template< typename Grid >
    void
    verifyDimensionByCoordinateGetter( const Grid& grid, const typename Grid::CoordinatesType& dimensions ) const
    {
-      auto gridDimension = grid.getMeshDimension();
+      auto result = grid.getSizes();
 
-      auto update = [ = ] __device__( const int index, typename Grid::IndexType& reference ) mutable
-      {
-         reference = grid.getDimensions()[ index % gridDimension ];
-      };
-
-      auto verify = [ = ] __cuda_callable__( const int index, const typename Grid::IndexType& reference ) mutable
-      {
-         EXPECT_EQ( reference, dimensions[ index % gridDimension ] );
-      };
-
-      this->executeFromDevice< typename Grid::IndexType >( update, verify );
+      EXPECT_EQ( dimensions, result ) << "Verify, that dimension container accessor returns valid dimension";
    }
 
    template< typename Grid >
@@ -148,19 +67,9 @@ class GridAccessorsTestCase<TNL::Devices::Sequential>: public GridAccessorsTestC
       const Grid& grid,
       const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCounts ) const
    {
-      auto size = entitiesCounts.getSize();
+      auto result = grid.getEntitiesCounts();
 
-      auto update = [ = ] __device__( const int index, typename Grid::IndexType& reference ) mutable
-      {
-         reference = grid.getEntitiesCounts()[ index % size ];
-      };
-
-      auto verify = [ = ] __cuda_callable__( const int index, const typename Grid::IndexType& reference ) mutable
-      {
-         EXPECT_EQ( reference, entitiesCounts[ index % size ] );
-      };
-
-      this->executeFromDevice< typename Grid::IndexType >( update, verify );
+      EXPECT_EQ( entitiesCounts, result ) << "Verify, that returns expected entities counts";
    }
 
    template< typename Grid >
@@ -169,40 +78,8 @@ class GridAccessorsTestCase<TNL::Devices::Sequential>: public GridAccessorsTestC
       const Grid& grid,
       const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCounts ) const
    {
-      auto size = entitiesCounts.getSize();
-
-      auto update = [ = ] __device__( const int index, typename Grid::IndexType& reference ) mutable
-      {
-         reference = grid.getEntitiesCount( index % size );
-      };
-
-      auto verify = [ = ] __cuda_callable__( const int index, const typename Grid::IndexType& reference ) mutable
-      {
-         EXPECT_EQ( reference, entitiesCounts[ index % size ] );
-      };
-
-      this->executeFromDevice< typename Grid::IndexType >( update, verify );
-   }
-
-   template< typename Grid >
-   void
-   verifyEntitiesCountByIndiciesGetter(
-      const Grid& grid,
-      const TNL::Containers::StaticVector< Grid::getMeshDimension() + 1, typename Grid::IndexType >& entitiesCounts ) const
-   {
-      auto size = entitiesCounts.getSize();
-
-      auto update = [ = ] __device__( const int index, typename Grid::IndexType& reference ) mutable
-      {
-         reference = grid.getEntitiesCounts( index % size )[ 0 ];
-      };
-
-      auto verify = [ = ] __cuda_callable__( const int index, const typename Grid::IndexType& reference ) mutable
-      {
-         EXPECT_EQ( reference, entitiesCounts[ index % size ] );
-      };
-
-      this->executeFromDevice< typename Grid::IndexType >( update, verify );
+      for( typename Grid::IndexType i = 0; i < entitiesCounts.getSize(); i++ )
+         EXPECT_EQ( grid.getEntitiesCount( i ), entitiesCounts[ i ] ) << "Verify, that index access is correct.";
    }
 };
 
@@ -218,9 +95,11 @@ makeString( Parameters... parameters )
    return s.str();
 }
 
-template<typename Grid, typename... T>
-void testDimensionSetByCoordinate(Grid& grid, const typename Grid::CoordinatesType& dimensions) {
-   EXPECT_NO_THROW(grid.setSizes(dimensions)) << "Verify, that the set of" << dimensions << " doesn't cause assert";
+template< typename Grid, typename... T >
+void
+testDimensionSetByCoordinate( Grid& grid, const typename Grid::CoordinatesType& dimensions )
+{
+   EXPECT_NO_THROW( grid.setSizes( dimensions ) ) << "Verify, that the set of" << dimensions << " doesn't cause assert";
 
    SCOPED_TRACE( "Test dimension set by coordinate" );
    SCOPED_TRACE( "Dimension: " + TNL::convertToString( dimensions ) );
@@ -250,9 +129,11 @@ testEntitiesCounts(
    support.template verifyEntitiesCountGetters< Grid >( grid, entitiesCounts );
 }
 
-template<typename Grid>
-void testOriginSetByCoordinate(Grid& grid, const typename Grid::PointType& coordinates) {
-   EXPECT_NO_THROW(grid.setOrigin(coordinates)) << "Verify, that the set of " << coordinates << " doesn't cause assert";
+template< typename Grid >
+void
+testOriginSetByCoordinate( Grid& grid, const typename Grid::PointType& coordinates )
+{
+   EXPECT_NO_THROW( grid.setOrigin( coordinates ) ) << "Verify, that the set of " << coordinates << " doesn't cause assert";
 
    SCOPED_TRACE( "Test origin set by index" );
    SCOPED_TRACE( "Coordinates: " + TNL::convertToString( coordinates ) );

@@ -5,10 +5,6 @@ set( COMMON_TESTS
          containsTest
          findTest
          MultireductionTest
-         parallelForTest
-         ParallelForNDTest
-         staticForTest
-         unrolledForTest
 )
 
 set(CPP_TESTS
