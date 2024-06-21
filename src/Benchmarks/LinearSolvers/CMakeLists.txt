@@ -35,7 +35,7 @@ if(TNL_BUILD_CPP_TARGETS)
 
     if(Ginkgo_FOUND)
         target_compile_definitions(tnl-benchmark-linear-solvers PUBLIC "-DHAVE_GINKGO")
-        target_link_libraries(tnl-benchmark-linear-solvers TNL::TNL_CXX Ginkgo::ginkgo)
+        target_link_libraries(tnl-benchmark-linear-solvers PUBLIC TNL::TNL_CXX Ginkgo::ginkgo)
     endif()
 endif()
 
