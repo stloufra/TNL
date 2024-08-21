@@ -28,6 +28,7 @@ set(COMMON_TESTS
     SparseMatrixTest_SandboxMatrix
     # SpMV with SandboxMatrix is not tested because it does not use segments
     #SparseMatrixVectorProductTest_SandboxMatrix
+    MatrixOperationsTest
     MatrixWrappingTest
 )
 
