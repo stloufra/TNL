@@ -6,6 +6,7 @@
 #include <type_traits>
 
 #include <TNL/Containers/Vector.h>
+#include <TNL/TypeTraits.h>
 
 #include "CSRView.h"
 
@@ -83,7 +84,7 @@ public:
     *
     * \include SegmentsExample_CSR_constructor_1.out
     */
-   template< typename SizesContainer >
+   template< typename SizesContainer, typename T = std::enable_if_t< IsArrayType< SizesContainer >::value > >
    CSR( const SizesContainer& segmentsSizes );
 
    /**
@@ -183,6 +184,21 @@ public:
 protected:
    OffsetsContainer offsets;
 };
+
+template< typename Segments >
+struct isCSRSegments : std::false_type
+{};
+
+template< typename Device, typename Index, typename IndexAllocator >
+struct isCSRSegments< CSR< Device, Index, IndexAllocator > > : std::true_type
+{};
+
+template< typename Device, typename Index >
+struct isCSRSegments< CSRView< Device, Index > > : std::true_type
+{};
+
+template< typename Segments >
+inline constexpr bool isCSRSegments_v = isCSRSegments< Segments >::value;
 
 }  // namespace TNL::Algorithms::Segments
 
