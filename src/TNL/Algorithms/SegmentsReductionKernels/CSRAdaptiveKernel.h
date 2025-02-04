@@ -6,6 +6,7 @@
 #include "CSRAdaptiveKernelView.h"
 
 #include "detail/FetchLambdaAdapter.h"
+#include "isSegmentsReductionKernel.h"
 
 namespace TNL::Algorithms::SegmentsReductionKernels {
 
@@ -93,6 +94,10 @@ protected:
 
    ViewType view;
 };
+
+template< typename Index, typename Device >
+struct isSegmentsReductionKernel< CSRAdaptiveKernel< Index, Device > > : std::true_type
+{};
 
 }  // namespace TNL::Algorithms::SegmentsReductionKernels
 

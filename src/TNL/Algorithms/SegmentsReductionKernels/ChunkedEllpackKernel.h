@@ -6,6 +6,7 @@
 #include <TNL/Backend.h>
 
 #include "detail/FetchLambdaAdapter.h"
+#include "isSegmentsReductionKernel.h"
 
 namespace TNL::Algorithms::SegmentsReductionKernels {
 
@@ -63,6 +64,10 @@ struct ChunkedEllpackKernel
                       ResultKeeper& keeper,
                       const Value& identity = Reduction::template getIdentity< Value >() );
 };
+
+template< typename Index, typename Device >
+struct isSegmentsReductionKernel< ChunkedEllpackKernel< Index, Device > > : std::true_type
+{};
 
 }  // namespace TNL::Algorithms::SegmentsReductionKernels
 

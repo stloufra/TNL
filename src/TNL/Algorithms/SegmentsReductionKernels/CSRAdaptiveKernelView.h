@@ -8,6 +8,7 @@
 #include "detail/CSRAdaptiveKernelBlockDescriptor.h"
 #include "detail/CSRAdaptiveKernelParameters.h"
 #include "detail/FetchLambdaAdapter.h"
+#include "isSegmentsReductionKernel.h"
 
 namespace TNL::Algorithms::SegmentsReductionKernels {
 
@@ -80,6 +81,10 @@ struct CSRAdaptiveKernelView
 protected:
    BlocksView blocksArray[ MaxValueSizeLog ];
 };
+
+template< typename Index, typename Device >
+struct isSegmentsReductionKernel< CSRAdaptiveKernelView< Index, Device > > : std::true_type
+{};
 
 }  // namespace TNL::Algorithms::SegmentsReductionKernels
 

@@ -6,6 +6,7 @@
 #include <TNL/Backend.h>
 
 #include "detail/FetchLambdaAdapter.h"
+#include "isSegmentsReductionKernel.h"
 
 namespace TNL::Algorithms::SegmentsReductionKernels {
 
@@ -90,6 +91,10 @@ protected:
 
    int threadsPerSegment = 32;
 };
+
+template< typename Index, typename Device >
+struct isSegmentsReductionKernel< CSRLightKernel< Index, Device > > : std::true_type
+{};
 
 }  // namespace TNL::Algorithms::SegmentsReductionKernels
 
