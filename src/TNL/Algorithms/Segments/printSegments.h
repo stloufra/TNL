@@ -23,6 +23,7 @@ namespace TNL::Algorithms::Segments {
  * \include printSegmentsExample-1.out
  */
 template< typename Segments >
+[[deprecated( "Use `operator <<` instead." )]]
 std::ostream&
 printSegments( std::ostream& str, const Segments& segments )
 {
@@ -41,6 +42,7 @@ printSegments( std::ostream& str, const Segments& segments )
 }
 
 template< typename Segments, typename Fetch >
+[[deprecated( "Use `std::ostream << TNL::Algorithms::Segments::print( segments, fetch)` instead." )]]
 std::ostream&
 printSegments( std::ostream& str, const Segments& segments, Fetch&& fetch )
 {
@@ -63,7 +65,7 @@ printSegments( std::ostream& str, const Segments& segments, Fetch&& fetch )
          if( localIdx < segmentSize - 1 )
             str << ", ";
       }
-      str << " ] " << std::endl;
+      str << " ]\n" << std::endl;
    }
    return str;
 }
