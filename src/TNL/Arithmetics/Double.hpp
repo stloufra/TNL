@@ -12,6 +12,7 @@
 #pragma once
 
 #include "Double.h"
+#include <TNL/Assert.h>
 
 namespace TNL::Arithmetics
 {
@@ -22,23 +23,6 @@ namespace TNL::Arithmetics
    {
    	zeroDouble( data );
 	}
-
-	template< typename T >
-   __cuda_callable__
-	Double< T >::Double( const Double< T >& other )
-   {
-   	data[ 0 ] = other.data[ 0 ];
-   	data[ 1 ] = other.data[ 1 ];
-   }
-
-   /*template< typename T >
-   __cuda_callable__
-	Double< T >::Double( const T& value )
-   {
-   	data[ 0 ] = value;
-   	data[ 1 ] = 0.0;
-	}*/
-
 
    template< typename T >
    __cuda_callable__ Double< T >::Double(T hi, T lo)
@@ -68,7 +52,7 @@ namespace TNL::Arithmetics
 		}
 		else
 		{
-			data[ 0 ] = static_cast<T>(rhs);
+			data[ 0 ] = rhs;
 			data[ 1 ] = 0.0;
 		}
 	}
@@ -86,126 +70,75 @@ namespace TNL::Arithmetics
 	   }
 	   else
 	   {
-	      data[ 0 ] = static_cast<T>(rhs);
+	      data[ 0 ] = rhs;
 	      data[ 1 ] = 0.0;
 	   }
 	}
 
-	template< typename T >
+   template< typename T >
    __cuda_callable__
-	Double< T >&
-	Double< T >::operator=( const Double< T >& rhs )
-   	{
-  	 		data[ 0 ] = rhs.data[ 0 ];
- 	  		data[ 1 ] = rhs.data[ 1 ];
-	   	return *this;
-		}
-
-	/*template< typename T >
-	template< typename U, typename std::enable_if_t<!std::is_same_v<U, T>, int>>
-   __cuda_callable__
-   Double< T >&
-   Double< T >::operator=( const U rhs )
+   Double< T >::Double( const Double< T >& other )
    {
-		//special case when filling double-float with double
-		if constexpr ( std::is_same< T, float >::value && std::is_same<U, double>::value){
-			float rhs_lo, rhs_hi;
-			split(rhs, rhs_hi, rhs_lo);
-			data[ 0 ] = rhs_hi;
-			data[ 1 ] = rhs_lo;
-			return *this;
-		}else{
-			data[ 0 ] = static_cast<T>(rhs);
-			data[ 1 ] = 0.0;
-			return *this;
-		}
+      this-> data[ 0 ] = other[ 0 ];
+      this-> data[ 1 ] = other[ 1 ];
+   }
 
-   }*/
-
-   /*template< typename T >
-   inline Double< T >&
-   Double< T >::operator=( const T& rhs)
-   {
-			data[ 0 ] = static_cast<T>(rhs);
-			data[ 1 ] = 0.0;
-			return *this;
-
-	}*/
 
 
    template< typename T >
-   inline Double< T >&
-   Double< T >::operator=( const double rhs)
-	{
-	   if constexpr ( std::is_same< T, float >::value)
-	   {
-	      float rhs_lo, rhs_hi;
-	      split(rhs, rhs_hi, rhs_lo);
-	      data[ 0 ] = rhs_hi;
-	      data[ 1 ] = rhs_lo;
-	      return *this;
-	   }
-	   else
-	   {
-	      data[ 0 ] = static_cast<T>(rhs);
-	      data[ 1 ] = 0.0;
-	      return *this;
-	   }
-	}
-
-	template< typename T >
-   inline Double< T >&
-   Double< T >::operator=( const float rhs)
-	{
-
-	      data[ 0 ] = rhs;
-	      data[ 1 ] = 0.0;
-	      return *this;
-
-	}
-
-
-   template< class T >
    __cuda_callable__
    T& Double< T >::operator[]( int idx )
    {
+      TNL_ASSERT_GE( idx, 0, "Can't access element of TNL::Double<T> at index lower than 0.");
+      TNL_ASSERT_LE( idx, 1, "Can't access element of TNL::Double<T> at index higher than 1.");
       return data[ idx ];
    }
 
-   template< class T >
+   template< typename T >
    __cuda_callable__
    const T& Double< T >::operator[]( int idx ) const
    {
+      TNL_ASSERT_GE( idx, 0, "Can't access element of TNL::Double<T> at index lower than 0.");
+      TNL_ASSERT_LE( idx, 1, "Can't access element of TNL::Double<T> at index higher than 1.");
       return data[ idx ];
    }
 
-//--------------ADDS AND SUBS-------------
+//--------------ADDS-------------
 
-   template< class T >
+   template< typename T>
+   template< typename U >
    __cuda_callable__
-   inline Double < T > &Double < T >::operator+=(const T& a)
+   inline Double < T > &Double < T >::operator+=(const U& a)
    {
-	      double s1, s2;
+	   if constexpr ( std::is_same< T, float >::value && std::is_same< U, double >::value)
+	   {
+         Double<T> A(a);
+         *this += A;
+         return *this;
+      }
+      else
+      {
+         double s1, s2;
 	      s1 = two_sum(data[0], a, s2);
 	      s2 += data[1];
 	      data[0] = quick_two_sum(s1, s2, data[1]);
 	      return *this;
+      }
    }
 
-   /* double-double += double-double */
-   template< class T >
+   template< typename T >
    __cuda_callable__
    inline Double < T > &Double < T >::operator+=(const Double < T > &a)
    {
 	      #ifndef ARITHMETICS_IEEE_ADD
-	         double s, e;
+	         T s, e;
 	         s = two_sum(this->data[0], a.data[0], e);
 	         e += this->data[1];
 	         e += a.data[1];
 	         this->data[0] = quick_two_sum(s, e, this->data[1]);
 	         return *this;
 	      #else
-	         double s1, s2, t1, t2;
+	         T s1, s2, t1, t2;
 	         s1 = two_sum(this->data[0], a.data[0], s2);
 	         t1 = two_sum(this->data[1], a.data[1], t2);
 	         s2 += t1;
@@ -216,7 +149,7 @@ namespace TNL::Arithmetics
 	      #endif
 	}
 
-   template< class T >
+   template< typename T >
    __cuda_callable__
    inline Double < T > Double<T>::add(T a, T b)
    {
@@ -225,7 +158,8 @@ namespace TNL::Arithmetics
 	   return Double < T > (s, e);
    }
 
-   template< class T >
+
+   template< typename T >
    __cuda_callable__
    inline Double < T > Double<T>::ieee_add(const Double< T > &a, const Double< T > &b)
    {
@@ -240,7 +174,7 @@ namespace TNL::Arithmetics
 	   return Double < T > (s1, s2);
    }
 
-   template< class T >
+   template< typename T >
    __cuda_callable__
    inline Double< T > Double<T>::sloppy_add(const Double< T > &a, const Double< T > &b) {
 	   T s, e;
@@ -251,65 +185,141 @@ namespace TNL::Arithmetics
 	   return Double < T > (s, e);
 	}
 
-   template< class T >
-   __cuda_callable__
-   inline Double< T > operator+(const Double< T > &a, T b) {
-	   T s1, s2;
-	   s1 = two_sum(a.data[0], b, s2);
-	   s2 += a.data[1];
-	   s1 = quick_two_sum(s1, s2, s2);
-	   return Double< T >(s1, s2);
-	}
+// end of methods begin of functions
 
-	template<typename T, typename U, typename std::enable_if_t<!std::is_same_v<U, T>, int>>
+   template< typename T, typename U >
    __cuda_callable__
-   inline Double < T > operator+(const Double < T > &a, U b)
-   {
-   	if constexpr ( std::is_same< T, float >::value)
-	   {
-			Double<T> B, SUM;
-			B = b;
-			SUM = a + B;
-			return SUM;
-   	}
-   	else
-   	{
-   		T s1, s2;
-	   	s1 = two_sum(a.data[0], b, s2);
-	   	s2 += a.data[1];
-	   	s1 = quick_two_sum(s1, s2, s2);
-	   	return Double< T >(s1, s2);
-   	}
+   inline Double< T > operator+(const Double< T > &A, const U& b) {
+      if constexpr ( std::is_same< T, float >::value && std::is_same< U, double >::value)
+      {
+	      Double<T> B(b);
+         return( A+B );
+
+      }
+      else
+       {
+         T s1, s2;
+	      s1 = two_sum(A.data[0], b, s2);
+	      s2 += A.data[1];
+	      s1 = quick_two_sum(s1, s2, s2);
+	      return Double< T >(s1, s2);
+	    }
    }
 
-   template< class T >
+
+
+   template< typename T, typename U >
    __cuda_callable__
-   inline Double< T > operator+(T a, const Double< T > &b) {
-	   return (b + a);
+   inline Double< T > operator+(const U& b, const Double< T > &A) {
+	   return (A + b);
 	}
 
-	 template<typename T, typename U, typename std::enable_if_t<!std::is_same_v<U, T>, int>>
-   __cuda_callable__
-   inline Double < T > operator+( U b, const Double < T > &a)
-   {
-		return (b+a);
-   }
 
-   template< class T >
+   template< typename T >
    __cuda_callable__
-   inline Double< T > operator+(const Double< T > &a, const Double< T > &b) {
+   inline Double< T > operator+(const Double< T > &A, const Double< T > &B) {
 	   #ifndef ARITHMETICS_IEEE_ADD
-	   return Double< T >::sloppy_add(a, b);
+	   return Double< T >::sloppy_add(A, B);
 	   #else
-	   return Double< T >::ieee_add(a, b);
+	   return Double< T >::ieee_add(A, B);
 	   #endif
 	}
 
-	template< class T >
+//-----------------SUBS---------------
+
+template< typename T >
+template< typename U>
+   __cuda_callable__
+   inline Double< T > &Double<T>::operator-=(const U& a) {
+	   if constexpr ( std::is_same< T, float >::value && std::is_same< U, double >::value)
+	   {
+	      Double<T> A(a);
+	      *this -= A;
+	      return *this;
+	   }
+	   else{
+	   T s1, s2;
+	   s1 = two_diff(this->data[0], a, s2);
+	   s2 += this->data[1];
+	   this->data[0] = quick_two_sum(s1, s2, this->data[1]);
+	   return *this;
+      }
+	}
+
+template< typename T >
+__cuda_callable__
+inline Double< T > &Double<T>::operator-=(const Double<T> &A) {
+	   #ifndef ARITHMETICS_IEEE_ADD
+	      T s, e;
+	      s = two_diff(this->data[0], A[0], e);
+	      e += this->data[1];
+	      e -= A[1];
+	      this->data[0] = quick_two_sum(s, e, this->data[1]);
+	      return *this;
+	   #else
+	      T s1, s2, t1, t2;
+	      s1 = two_diff(this->data[0], A[0], s2);
+	      t1 = two_diff(this->data[1], A[1], t2);
+	      s2 += t1;
+	      s1 = quick_two_sum(s1, s2, s2);
+	      s2 += t2;
+	      this->data[0] = quick_two_sum(s1, s2, this->data[1]);
+	      return *this;
+	   #endif
+	}
+
+template< typename T, typename U>
+   __cuda_callable__
+   inline Double< T > operator-(const Double< T > &A, const U& b) {
+	   if constexpr ( std::is_same< T, float >::value && std::is_same< U, double >::value)
+	   {
+	      Double<T> B(b);
+	      return A-B;
+	   }
+	   else{
+	      T s1, s2;
+	      s1 = two_diff(A[0], b, s2);
+	      s2 += A[1];
+	      s1 = quick_two_sum(s1, s2, s2);
+	      return  Double< T >(s1, s2);
+      }
+	}
+
+template< typename T >
+   __cuda_callable__
+   inline Double< T > operator-(const Double< T > &A, const Double< T > &B) {
+	   #ifndef QD_IEEE_ADD
+	      T s, e;
+	      s = two_diff(A[0], B[0], e);
+	      e += A[1];
+	      e -= B[1];
+	      s = quick_two_sum(s, e, e);
+	   return  Double< T >(s, e);
+	   #else
+	      T s1, s2, t1, t2;
+	      s1 = two_diff(A[0], B[0], s2);
+	      t1 = two_diff(A[1], B[1], t2);
+	      s2 += t1;
+	      s1 = quick_two_sum(s1, s2, s2);
+	      s2 += t2;
+	      s1 = quick_two_sum(s1, s2, s2);
+	   return  Double< T >(s1, s2);
+	   #endif
+	}
+
+
+template< typename T, typename U>
+   __cuda_callable__
+   inline Double< T >  operator-(const U& b, const Double<T> &A) {
+	      return(A+b);
+	}
+
+
+	/*template< typename T >
 	Double<T>::operator T() const
 {
    return data[ 0 ];
-}
+}*/
 
 
 //----------------HELP FUNCTIONS------------------
@@ -318,8 +328,8 @@ namespace TNL::Arithmetics
    inline __cuda_callable__
    void zeroDouble( T* d ){
 
-      d[0] = (T)0.0;
-      d[1] = (T)0.0;
+      d[0] = 0.0f;
+      d[1] = 0.0f;
 
    }
 
@@ -332,7 +342,7 @@ namespace TNL::Arithmetics
 	      {
 	         U temp;
 	         if (value> DOUBLE_SPLIT_THRESH || value< -DOUBLE_SPLIT_THRESH) {
-	            value*= 3.7252902984619140625e-09;  // 2^-28
+	            value*= 3.7252902984619140625e-09;  // 2^-28 std::numlims
 	            temp = DOUBLE_SPLITTER * value;
 	            high= temp - (temp - value);
 	            low = value- high;

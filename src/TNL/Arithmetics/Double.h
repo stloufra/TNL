@@ -47,77 +47,87 @@
 
 //TODO: FMS
 
+//tnl assert
+
+   //constxepr234
+
+   //tnl cxx
+
+   //solid object oriented
+
 namespace TNL::Arithmetics {
 
 template< typename T = double >
 class alignas(2 * sizeof(T)) Double
 {
 public:
+
+   private:
    T data[ 2 ];
 
+	public:
    //----------ASSIGN AND COPY----------------
 
    __cuda_callable__  Double();
 
-
-   //__cuda_callable__ explicit  Double( const T& );
-	__cuda_callable__  Double( const Double< T >&);
-
    __cuda_callable__ Double(T hi, T lo);
-
-   __cuda_callable__ explicit  Double( int );
-   __cuda_callable__ explicit  Double( float rhs);
-   __cuda_callable__ explicit  Double( double rhs);
-
-
-   //template< typename U, typename std::enable_if_t<!std::is_same_v<U, T>, int>>
-	//__cuda_callable__ inline Double< T >& operator=( const T& );
-	__cuda_callable__ inline Double< T >& operator=( const Double< T >& rhs );
-	__cuda_callable__ inline Double< T >& operator=( const float  rhs );
-   __cuda_callable__ inline Double< T >& operator=( const double rhs );
+   __cuda_callable__ Double( int );
+   __cuda_callable__ Double( float rhs);
+   __cuda_callable__ Double( double rhs);
+	__cuda_callable__ Double( const Double< T >&);
 
    __cuda_callable__ T& operator[]( int idx );
    __cuda_callable__ const T& operator[]( int idx ) const;
 
    //--------------ADDS AND SUBS-------------
-   __cuda_callable__ Double < T > &operator+=(const T& a);
+   template< typename U >
+   __cuda_callable__ Double < T > &operator+=(const U& a);
 	__cuda_callable__ Double < T > &operator+=(const Double < T > &a);
-	__cuda_callable__ Double < T > operator+( const Double < T >& ) const;
-   __cuda_callable__ Double < T > operator+( const T& ) const;
+
+	template< typename U >
+   __cuda_callable__ Double < T > &operator-=(const U& a);
+	__cuda_callable__ Double < T > &operator-=(const Double < T > &a);
 
    /* double-double + double-double */
    __cuda_callable__
-   inline Double < T > add(T a, T b);
+   static inline Double < T > add(T a, T b);
 
    __cuda_callable__
-   inline Double < T > ieee_add(const Double< T > &a, const Double< T > &b);
+   static inline Double < T > ieee_add(const Double< T > &a, const Double< T > &b);
 
    __cuda_callable__
-   inline Double< T > sloppy_add(const Double< T > &a, const Double< T > &b);
+   static inline Double< T > sloppy_add(const Double< T > &a, const Double< T > &b);
 
-   explicit
-   operator T() const;
+   //operator T() const;
 };
 
-   template< typename T >
-   __cuda_callable__
-   inline Double < T > operator+(const Double < T > &a, T b);
+//ADDITION
 
-   template<typename T, typename U, typename std::enable_if_t<!std::is_same_v<U, T>, int>>
+   template<typename T, typename U>
    __cuda_callable__
-   inline Double < T > operator+(const Double < T > &a, U b);
+   inline Double < T > operator+(const Double < T > &A, const U& b);
 
-   template< typename T >
+   template<typename T, typename U>
    __cuda_callable__
-   inline Double < T >  operator+(T a, const Double < T > &b);
-
-   template<typename T, typename U, typename std::enable_if_t<!std::is_same_v<U, T>, int>>
-   __cuda_callable__
-   inline Double < T > operator+( U b, const Double < T > &a);
+   inline Double < T > operator+(const U& b, const Double < T > &A);
 
    template< typename T >
    __cuda_callable__
-   inline Double < T > operator+(const Double < T > &a, const Double < T > &b);
+   inline Double < T > operator+(const Double < T > &A, const Double < T > &B);
+
+//SUBSTRACTION
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline Double < T > operator-(const Double < T > &A, const U& b);
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline Double < T > operator-(const U& b, const Double < T > &A);
+
+   template< typename T >
+   __cuda_callable__
+   inline Double < T > operator-(const Double < T > &A, const Double < T > &B);
 
 //TODO: RENORMALIZE
 //----------------HELP FUNCTIONS------------------
