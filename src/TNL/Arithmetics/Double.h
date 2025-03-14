@@ -180,9 +180,6 @@ public:
    __cuda_callable__
    inline Double < T > operator-(const Double < T > &A, const Double < T > &B);
 
-
-
-
 //MULTIPLICATION
 
    template<typename T, typename U>
@@ -196,7 +193,101 @@ public:
    template< typename T >
    __cuda_callable__
    inline Double < T > operator*(const Double < T > &A, const Double < T > &B);
-//TODO: RENORMALIZE
+
+//DIVISION
+
+template<typename T, typename U>
+__cuda_callable__
+inline Double < T > operator/(const Double < T > &A, const U& b);
+
+template<typename T, typename U>
+__cuda_callable__
+inline Double < T > operator/(const U& b, const Double < T > &A);
+
+template< typename T >
+__cuda_callable__
+inline Double < T > operator/(const Double < T > &A, const Double < T > &B);
+
+//-----------------COMPARISON-----------------
+//EQUALITY
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator==(const Double<T>&a, const U& b);
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator==(const U& a, const Double<T>&b);
+
+   template< typename T >
+   __cuda_callable__
+   inline bool operator==(const Double<T>&a, const Double<T>&b);
+
+//LESS OR EQUAL
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator<=(const Double<T>&a, const U& b);
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator<=(const U& a, const Double<T>&b);
+
+   template< typename T >
+   __cuda_callable__
+   inline bool operator<=(const Double<T>&a, const Double<T>&b);
+
+//GREATER OR EQUAL
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator>=(const Double<T>&a, const U& b);
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator>=(const U& a, const Double<T>&b);
+
+   template< typename T >
+   __cuda_callable__
+   inline bool operator>=(const Double<T>&a, const Double<T>&b);
+
+//LESS THAN
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator<(const Double<T>&a, const U& b);
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator<(const U& a, const Double<T>&b);
+
+   template< typename T >
+   __cuda_callable__
+   inline bool operator<(const Double<T>&a, const Double<T>&b);
+
+//GREATER THAN
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator>(const Double<T>&a, const U& b);
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator>(const U& a, const Double<T>&b);
+
+   template< typename T >
+   __cuda_callable__
+   inline bool operator>(const Double<T>&a, const Double<T>&b);
+
+//NOT EQUAL
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator!=(const Double<T>&a, const U& b);
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator!=(const U& a, const Double<T>&b);
+
+   template< typename T >
+   __cuda_callable__
+   inline bool operator!=(const Double<T>&a, const Double<T>&b);
+
+
 //----------------HELP FUNCTIONS------------------
 
 //TODO: put in a common .h file

@@ -14,6 +14,7 @@
 #include "Double.h"
 #include <TNL/Assert.h>
 
+
 namespace TNL::Arithmetics
 {
 
@@ -511,6 +512,191 @@ template< typename T, typename U>
    __cuda_callable__
    inline Double< T >  operator/(const U& b, const Double<T> &A) {
 	   return(A/b);
+	}
+
+
+//-----------------EQUALITY-----------------Y
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator==(const Double<T>&A, const U& b)
+	{
+	   if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
+	   {
+	      Double<T> B(b);
+	      return A == B;
+	   }
+      else
+      {
+         return (A[0] == b && A[1] == 0);
+      }
+	}
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator==(const U& a, const Double<T>&B)
+	{
+	   return (B == a);
+	}
+
+   template< typename T >
+   __cuda_callable__
+   inline bool operator==(const Double<T>&A, const Double<T>&B)
+	{
+	   return(A[0] == B[0] && A[1] == B[1]);
+	}
+
+//LESS OR EQUAL TO
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator<=(const Double<T>&A, const U& b)
+	{
+	    if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
+	   {
+	      Double<T> B(b);
+	      return A <= B;
+	   }
+      else
+      {
+         return (A[0] < b || (A[0] == b && A[1] <= 0.0));
+      }
+	}
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator<=(const U& a, const Double<T>&B)
+	{
+	   return B <= a;
+	}
+
+   template< typename T >
+   __cuda_callable__
+   inline bool operator<=(const Double<T>&A, const Double<T>&B)
+	{
+	   return (A[0] < B[0] || (A[0] == B[0] && A[1] <= B[1]));
+	}
+
+//GREATER OR EQUAL
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator>=(const Double<T>&A, const U& b)
+	{
+	   if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
+	   {
+	      Double<T> B(b);
+	      return A >= B;
+	   }
+      else
+      {
+         return (A[0] > b || (A[0] == b && A[1] >= 0.0));
+      }
+	}
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator>=(const U& a, const Double<T>&B)
+	{
+	   return B >= a;
+	}
+
+   template< typename T >
+   __cuda_callable__
+   inline bool operator>=(const Double<T>&A, const Double<T>&B)
+	{
+	   return (A[0] > B[0] || (A[0] == B[0] && A[1] >= B[1]));
+	}
+
+//LESS THAN
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator<(const Double<T>&A, const U& b)
+	{
+      if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
+	   {
+	      Double<T> B(b);
+	      return A <= B;
+	   }
+      else
+      {
+         return (A[0] < b || (A[0] == b && A[1] < 0.0));
+      }
+	}
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator<(const U& a, const Double<T>&B)
+	{
+	   return B < a;
+	}
+
+   template< typename T >
+   __cuda_callable__
+   inline bool operator<(const Double<T>&A, const Double<T>&B)
+	{
+	   return (A[0] < B[0] || (A[0] == B[0] && A[1] < B[1]));
+	}
+
+//GREATER THAN
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator>(const Double<T>&A, const U& b)
+	{
+	   if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
+	   {
+	      Double<T> B(b);
+	      return A > B;
+	   }
+      else {
+         return (A[0] > b || (A[0] == b && A[1] > 0.0));
+      }
+	}
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator>(const U& a, const Double<T>&B)
+	{
+	   return B > a;
+	}
+
+   template< typename T >
+   __cuda_callable__
+   inline bool operator>(const Double<T>&A, const Double<T>&B)
+	{
+	   return (A[0] > B[0] || (A[0] == B[0] && A[1] > 0.0));
+	}
+
+//NOT EQUAL
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator!=(const Double<T>&A, const U& b)
+	{
+	   if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
+	   {
+	      Double<T> B(b);
+	      return A != B;
+	   }
+      else
+      {
+         return (A[0] != b || A[1] != 0.0);
+      }
+	}
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline bool operator!=(const U& a, const Double<T>&B)
+	{
+	   return B != a;
+	}
+
+   template< typename T >
+   __cuda_callable__
+   inline bool operator!=(const Double<T>&A, const Double<T>&B)
+	{
+	   return (A[0] != B[0] || (A[0] == B[0] && A[1] != 0.0));
 	}
 
 
