@@ -12,16 +12,17 @@
 
 #pragma once
 
+
 #define DOUBLE_SPLITTER 134217729.0                  // = 2^27 + 1
 #define DOUBLE_SPLIT_THRESH 6.69692879491417e+299    // = 2^996 (1023-27)
 #define FLOAT_SPLITTER 4097.0                        // = 2^12 + 1
 #define FLOAT_SPLIT_THRESH  4.15383748682786e+34     // = 2^115 (127-12)
 
+
 #include <cmath>
 #include <cstdio>
 #include <iostream>
 #include <string>
-#include <limits>
 #include "cuda_runtime.h"
 #include <TNL/Backend/Macros.h>
 
@@ -47,13 +48,43 @@
 
 //TODO: FMS
 
-//tnl assert
+//constxepr234
 
-   //constxepr234
+//tnl cxx
 
-   //tnl cxx
+//solid object-oriented
 
-   //solid object oriented
+/*namespace std {
+
+  template <typename T>
+  class numeric_limits<TNL::Arithmetics::Double<T>> : public numeric_limits<double> {
+  public:
+    static const int digits = 104;
+    static const int digits10 = 31;
+
+    inline static constexpr double Splitter() {
+       if constexpr (std::is_same<T, double>::value)
+       {
+          return 134217729.0;
+       }
+       else if constexpr (std::is_same<T, float>::value)
+       {
+          return 4097.0;
+       }
+     }
+
+    inline static constexpr double Threshold() {
+       if constexpr (std::is_same<T, double>::value)
+       {
+          return 6.69692879491417e+299;
+       }
+       else if constexpr (std::is_same<T, float>::value)
+       {
+          return 4.15383748682786e+34;
+       }
+     }
+  };
+}*/
 
 namespace TNL::Arithmetics {
 
@@ -79,14 +110,28 @@ public:
    __cuda_callable__ T& operator[]( int idx );
    __cuda_callable__ const T& operator[]( int idx ) const;
 
-   //--------------ADDS AND SUBS-------------
+   //--------------SELF ADDS AND SUBS-------------
    template< typename U >
-   __cuda_callable__ Double < T > &operator+=(const U& a);
-	__cuda_callable__ Double < T > &operator+=(const Double < T > &a);
+   inline  __cuda_callable__ Double < T > &operator+=(const U& a);
+	inline __cuda_callable__ Double < T > &operator+=(const Double < T > &a);
 
 	template< typename U >
-   __cuda_callable__ Double < T > &operator-=(const U& a);
-	__cuda_callable__ Double < T > &operator-=(const Double < T > &a);
+   inline __cuda_callable__ Double < T > &operator-=(const U& a);
+	inline __cuda_callable__ Double < T > &operator-=(const Double < T > &a);
+
+   //UNARY MINUS
+   inline __cuda_callable__ Double< T > operator-() const;
+
+   //--------------SELF MULT AND DIVS-------------
+   template< typename U >
+   inline __cuda_callable__ Double < T > &operator*=(const U& a);
+   inline __cuda_callable__ Double < T > &operator*=(const Double < T > &a);
+
+   template< typename U >
+   inline __cuda_callable__ Double < T > &operator/=(const U& a);
+   inline __cuda_callable__ Double < T > &operator/=(const Double < T > &a);
+
+   //--------------HELP FUNCTIONS-------------
 
    /* double-double + double-double */
    __cuda_callable__
@@ -98,7 +143,13 @@ public:
    __cuda_callable__
    static inline Double< T > sloppy_add(const Double< T > &a, const Double< T > &b);
 
-   //operator T() const;
+   __cuda_callable__
+   static inline Double<T> sloppy_div(const Double<T> &a, const Double<T> &b);
+
+   __cuda_callable__
+   static inline Double<T> accurate_div(const Double<T> &a, const Double<T> &b);
+
+   explicit operator T() const;
 };
 
 //ADDITION
@@ -115,7 +166,7 @@ public:
    __cuda_callable__
    inline Double < T > operator+(const Double < T > &A, const Double < T > &B);
 
-//SUBSTRACTION
+//SUBTRACTION
 
    template<typename T, typename U>
    __cuda_callable__
@@ -129,6 +180,22 @@ public:
    __cuda_callable__
    inline Double < T > operator-(const Double < T > &A, const Double < T > &B);
 
+
+
+
+//MULTIPLICATION
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline Double < T > operator*(const Double < T > &A, const U& b);
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline Double < T > operator*(const U& b, const Double < T > &A);
+
+   template< typename T >
+   __cuda_callable__
+   inline Double < T > operator*(const Double < T > &A, const Double < T > &B);
 //TODO: RENORMALIZE
 //----------------HELP FUNCTIONS------------------
 
@@ -179,4 +246,5 @@ inline T aint(T d);
 
 }  // namespace TNL::Arithmetics
 #include <TNL/Arithmetics/Double.hpp>
+
 #endif //TNL_Arithmetics_DOUBLE_H
