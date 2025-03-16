@@ -18,6 +18,8 @@
 namespace TNL::Arithmetics
 {
 
+
+
 	template< typename T >
    __cuda_callable__
 	Double< T >::Double()
@@ -318,6 +320,8 @@ template< typename T >
    inline  __cuda_callable__ Double<T> Double<T>::operator-() const {
       return Double<T>(-this->data[0], -this->data[1]);
    }
+
+
 //-----------------MULT---------------
 
 template< typename T >
@@ -699,12 +703,143 @@ template< typename T, typename U>
 	   return (A[0] != B[0] || (A[0] == B[0] && A[1] != 0.0));
 	}
 
+//-----------------TRANSCENDENTAL-------------------
+
+//SQR AND POWER
+
+   template< typename T >
+   __cuda_callable__
+   inline Double<T> sqr(const Double<T>& A)
+   {
+      T p1;
+      T p2;
+      T s1;
+      T s2;
+      p1 =two_sqr(A[0], p2);
+      p2 += 2.0 * A[0] * A[1];
+      p2 += A[1] * A[1];
+	   s1 = quick_two_sum(p1, p2, s2);
+      return Double<T>(s1, s2);
+   }
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline Double<T> sqr(const U& a)
+   {
+	   if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
+	   {
+         Double<T> B(a);
+	      return sqr(B);
+	   }
+	   else
+	   {
+	      T p1;
+	      T p2;
+	      p1 = two_sqr(a, p2);
+	      return Double<T>(p1, p2);
+	   }
+   }
+
+   template< typename T >
+   __cuda_callable__
+   inline Double<T> operator^(const Double<T>& A, int const n)
+	{
+	   return npwr(A, n);
+	}
+
+//-----------------CHECKS-------------------
+
+
+   template< typename T >
+   __cuda_callable__
+   void Double<T>::error(const char *msg)
+   {
+	   if (!msg) msg="";
+
+	   #ifdef __CUDA_ARCH__
+	   printf("ERROR: %s\n", msg);
+	   assert(false);
+	   #else
+	   throw std::runtime_error(std::string("ERROR: ") + msg);
+	   #endif
+   }
+
+
+   template< typename T >
+   __cuda_callable__
+   inline bool Double<T>::is_zero() const
+   {
+	      return (data[0] == 0.0f);
+   }
+
+   template< typename T >
+   __cuda_callable__
+   inline bool Double<T>::is_one() const
+   {
+	      return (data[0] == 1.0f && data[1] == 0.0f);
+   }
+
+   template< typename T >
+   __cuda_callable__
+   inline bool Double<T>::is_positive() const
+   {
+	      return (data[0] > 0.0f);
+   }
+
+   template< typename T >
+   __cuda_callable__
+   inline bool Double<T>::is_negative() const
+   {
+	      return (data[0] < 0.0f);
+   }
+
+   template< typename T >
+   __cuda_callable__
+   inline Double<T> abs(const Double<T> &A)
+   {
+	      return (A[0] < 0.0f) ? -A : A;
+   }
+
+   template< typename T >
+   __cuda_callable__
+   inline Double<T> npwr(const Double<T> &A, int const n) {
+
+	   if (n == 0) {
+	      if (A.is_zero()) {
+	         Double<T>::error("(Double<T>::npwr): Invalid argument.");
+	         return Double<T>::nan();
+	      }
+	      return 1.0f;
+	   }
+
+	   Double<T> r = A;
+	   Double<T> s = 1.0f;
+	   int N = std::abs(n);
+
+	   if (N > 1) {
+	      while (N > 0) {
+	         if (N % 2 == 1) {
+	            s *= r;
+	         }
+	         N /= 2;
+	         if (N > 0)
+	            r = sqr(r);
+	      }
+	   } else {
+	      s = r;
+	   }
+
+	   if (n < 0) return (1.0 / s);
+
+	   return s;
+	}
+
 
 //----------------HELP FUNCTIONS------------------
   template< typename T >
   Double<T>::operator T() const
    {
-   return data[ 0 ];
+      return data[ 0 ];
    }
 
 

@@ -89,6 +89,11 @@
 namespace TNL::Arithmetics {
 
 template< typename T = double >
+static constexpr T _nan = std::numeric_limits<T>::quiet_NaN();
+template< typename T = double >
+static constexpr T _inf = std::numeric_limits<double>::infinity();
+
+template< typename T = double >
 class alignas(2 * sizeof(T)) Double
 {
 public:
@@ -96,7 +101,31 @@ public:
    private:
    T data[ 2 ];
 
+
+
+
+   __host__ __device__ static constexpr T getNaN()
+   {
+      return std::numeric_limits<T>::quiet_NaN();
+   }
+
+   __host__ __device__ static constexpr T getInf()
+   {
+      return std::numeric_limits<T>::infinity();
+   }
+
 	public:
+
+   __host__ __device__ static constexpr Double<T> nan()
+   {
+      return Double<T>(getNaN(), getNaN());
+   }
+
+   __host__ __device__ static constexpr Double<T> inf()
+   {
+      return Double<T>(getInf(), getInf());
+   }
+
    //----------ASSIGN AND COPY----------------
 
    __cuda_callable__  Double();
@@ -117,7 +146,7 @@ public:
 
 	template< typename U >
    inline __cuda_callable__ Double < T > &operator-=(const U& a);
-	inline __cuda_callable__ Double < T > &operator-=(const Double < T > &a);
+	inline __cuda_callable__ Double < T > &operator-=(const Double < T > &A);
 
    //UNARY MINUS
    inline __cuda_callable__ Double< T > operator-() const;
@@ -125,11 +154,11 @@ public:
    //--------------SELF MULT AND DIVS-------------
    template< typename U >
    inline __cuda_callable__ Double < T > &operator*=(const U& a);
-   inline __cuda_callable__ Double < T > &operator*=(const Double < T > &a);
+   inline __cuda_callable__ Double < T > &operator*=(const Double < T > &A);
 
    template< typename U >
    inline __cuda_callable__ Double < T > &operator/=(const U& a);
-   inline __cuda_callable__ Double < T > &operator/=(const Double < T > &a);
+   inline __cuda_callable__ Double < T > &operator/=(const Double < T > &A);
 
    //--------------HELP FUNCTIONS-------------
 
@@ -144,13 +173,35 @@ public:
    static inline Double< T > sloppy_add(const Double< T > &a, const Double< T > &b);
 
    __cuda_callable__
-   static inline Double<T> sloppy_div(const Double<T> &a, const Double<T> &b);
+   static inline Double<T> sloppy_div(const Double<T> &A, const Double<T> &B);
 
    __cuda_callable__
-   static inline Double<T> accurate_div(const Double<T> &a, const Double<T> &b);
+   static inline Double<T> accurate_div(const Double<T> &A, const Double<T> &B);
 
    explicit operator T() const;
-};
+
+   __cuda_callable__
+   static inline void error(const char *msg);
+
+   __cuda_callable__
+   inline bool is_zero() const;
+
+   __cuda_callable__
+   inline bool is_one() const;
+
+   __cuda_callable__
+   inline bool is_positive() const;
+
+   __cuda_callable__
+   inline bool is_negative() const;
+
+
+}; //------------------------END OF DEFINITION Double<T>---------------------
+
+   template< typename T >
+   __cuda_callable__
+   inline Double<T> abs(const Double<T> &A);
+
 
 //ADDITION
 
@@ -287,10 +338,29 @@ inline Double < T > operator/(const Double < T > &A, const Double < T > &B);
    __cuda_callable__
    inline bool operator!=(const Double<T>&a, const Double<T>&b);
 
+//-----------------TRANSCENDENTAL-------------------
+
+//SQR AND POWER
+
+   template< typename T >
+   __cuda_callable__
+   inline Double<T> sqr(const Double<T>& A);
+
+   template<typename T, typename U>
+   __cuda_callable__
+   inline Double<T> sqr(const U& a);
+
+   template< typename T >
+   __cuda_callable__
+   inline Double<T> operator^( const Double<T>& A, int n);
 
 //----------------HELP FUNCTIONS------------------
 
 //TODO: put in a common .h file
+
+
+
+
 
 //TODO: HALF
 //ulp chyba pri souctu zpet
