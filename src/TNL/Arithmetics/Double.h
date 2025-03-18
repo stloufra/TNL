@@ -101,9 +101,6 @@ public:
    private:
    T data[ 2 ];
 
-
-
-
    __host__ __device__ static constexpr T getNaN()
    {
       return std::numeric_limits<T>::quiet_NaN();
@@ -354,6 +351,23 @@ inline Double < T > operator/(const Double < T > &A, const Double < T > &B);
    __cuda_callable__
    inline Double<T> operator^( const Double<T>& A, int n);
 
+template< typename T >
+   __cuda_callable__
+   inline Double<T> npwr(const Double<T> &A, int n);
+
+//SQRT AND NROOT
+
+template< typename T >
+   __cuda_callable__
+   inline Double<T> sqrt(const Double<T> &A);
+
+template< typename T, typename U >
+   __cuda_callable__
+   inline Double<T> sqrt(U d);
+
+template< typename T>
+   __cuda_callable__
+   inline Double<T> nroot(const Double<T> &A, int n);
 //----------------HELP FUNCTIONS------------------
 
 //TODO: put in a common .h file

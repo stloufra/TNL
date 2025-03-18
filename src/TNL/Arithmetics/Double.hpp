@@ -705,7 +705,7 @@ template< typename T, typename U>
 
 //-----------------TRANSCENDENTAL-------------------
 
-//SQR AND POWER
+//SQR AND NPOWER
 
    template< typename T >
    __cuda_callable__
@@ -745,6 +745,127 @@ template< typename T, typename U>
    inline Double<T> operator^(const Double<T>& A, int const n)
 	{
 	   return npwr(A, n);
+	}
+
+template< typename T >
+   __cuda_callable__
+   inline Double<T> npwr(const Double<T> &A, int n) {
+
+	   if (n == 0) {
+	      if (A.is_zero()) {
+	         Double<T>::error("(Double<T>::npwr): Invalid argument.");
+	         return Double<T>::nan();
+	      }
+	      return 1.0f;
+	   }
+
+	   Double<T> r = A;
+	   Double<T> s = 1.0;
+	   int N = std::abs(n);
+
+	   if (N > 1) {
+	      /* Use binary exponentiation */
+	      while (N > 0) {
+	         if (N % 2 == 1) {
+	            s *= r;
+	         }
+	         N /= 2;
+	         if (N > 0)
+	            r = sqr(r);
+	      }
+	   } else {
+	      s = r;
+	   }
+
+	   /* Compute the reciprocal if n is negative. */
+	   if (n < 0)
+	      return (1.0 / s);
+
+	   return s;
+	}
+
+//SQRT AND NROOT
+template< typename T >
+   __cuda_callable__
+   inline Double<T> sqrt(const Double<T> &A) {
+	   /* Strategy:  Use Karp's trick:  if x is an approximation
+              to sqrt(a), then
+
+                 sqrt(a) = a*x + [a - (a*x)^2] * x / 2   (approx)
+
+              The approximation is accurate to twice the accuracy of x.
+              Also, the multiplication (a*x) and [-]*x can be done with
+              only half the precision.
+           */
+
+	   if (A.is_zero())
+	      return 0.0f;
+
+	   if (A.is_negative()) {
+	      Double<T>::error("(Double<T>::sqrt): Negative argument.");
+	      return Double<T>::nan();
+	   }
+
+	   T x = 1.0f / std::sqrt(A[0]);
+	   T ax = A[0] * x;
+	   return Double<T>::add(ax, (A - sqr<T,T>(ax))[0] * (x * 0.5f));
+	}
+
+/* Computes the square root of a U d in Double<T> precision.
+   NOTE: d must not be negative.                                   */
+template< typename T, typename U >
+   __cuda_callable__
+   inline Double<T> sqrt(U d) {
+	   return sqrt(Double<T>(d));
+	}
+
+/* Computes the n-th root of the Double<T> number A.
+   NOTE: n must be a positive integer.
+   NOTE: If n is even, then A must not be negative.  */
+template< typename T>
+   __cuda_callable__
+   inline Double<T> nroot(const Double<T> &A, int n) {
+	   /* Strategy:  Use Newton iteration for the function
+
+                   f(x) = x^(-n) - a
+
+              to find its root a^{-1/n}.  The iteration is thus
+
+                   x' = x + x * (1 - a * x^n) / n
+
+              which converges quadratically.  We can then find
+             a^{1/n} by taking the reciprocal.
+           */
+
+	   if (n <= 0) {
+	      Double<T>::error("(Double<T>::nroot): N must be positive.");
+	      return Double<T>::nan();
+	   }
+
+	   if (n%2 == 0 && A.is_negative()) {
+	      Double<T>::error("(Double<T>::nroot): Negative argument.");
+	      return Double<T>::nan();
+	   }
+
+	   if (n == 1) {
+	      return A;
+	   }
+	   if (n == 2) {
+	      return sqrt(A);
+	   }
+
+	   if (A.is_zero())
+	      return 0.0f;
+
+	   /* Note  a^{-1/n} = exp(-log(a)/n) */
+	   Double<T> r = abs(A);
+	   Double<T> x = std::exp(-std::log(r[0]) / n);
+
+	   /* Perform Newton's iteration. */
+	   x += x * (1.0f - r * npwr(x, n)) / static_cast<T>(n);
+	   if (A[0] < 0.0f)
+	      x = -x;
+	   return 1.0f/x;
 	}
 
 //-----------------CHECKS-------------------
@@ -800,39 +921,7 @@ template< typename T, typename U>
 	      return (A[0] < 0.0f) ? -A : A;
    }
 
-   template< typename T >
-   __cuda_callable__
-   inline Double<T> npwr(const Double<T> &A, int const n) {
 
-	   if (n == 0) {
-	      if (A.is_zero()) {
-	         Double<T>::error("(Double<T>::npwr): Invalid argument.");
-	         return Double<T>::nan();
-	      }
-	      return 1.0f;
-	   }
-
-	   Double<T> r = A;
-	   Double<T> s = 1.0f;
-	   int N = std::abs(n);
-
-	   if (N > 1) {
-	      while (N > 0) {
-	         if (N % 2 == 1) {
-	            s *= r;
-	         }
-	         N /= 2;
-	         if (N > 0)
-	            r = sqr(r);
-	      }
-	   } else {
-	      s = r;
-	   }
-
-	   if (n < 0) return (1.0 / s);
-
-	   return s;
-	}
 
 
 //----------------HELP FUNCTIONS------------------
