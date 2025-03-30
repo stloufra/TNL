@@ -199,7 +199,13 @@ public:
    __cuda_callable__
    inline Double<T> abs(const Double<T> &A);
 
+ template< typename T >
+   __cuda_callable__
+inline Double<T> floor(const Double<T> &A);
 
+ template< typename T >
+   __cuda_callable__
+inline Double<T> ceil(const Double<T> &A);
 //ADDITION
 
    template<typename T, typename U>

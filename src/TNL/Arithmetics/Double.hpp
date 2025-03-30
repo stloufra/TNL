@@ -925,7 +925,35 @@ template< typename T>
 
 
 //----------------HELP FUNCTIONS------------------
-  template< typename T >
+ template< typename T >
+   __cuda_callable__
+inline Double<T> floor(const Double<T> &A) {
+	   T hi = std::floor(A[0]);
+	   T lo = 0.0f;
+
+	   if (hi == A[0]) {
+	      lo = std::floor(A[1]);
+	      hi = quick_two_sum(hi, lo, lo);
+	   }
+
+	   return Double<T>(hi, lo);
+	}
+
+ template< typename T >
+   __cuda_callable__
+inline Double<T> ceil(const Double<T> &A) {
+	   T hi = std::ceil(A[0]);
+	   T lo = 0.0f;
+
+	   if (hi == A[0]) {
+	      lo = std::ceil(A[1]);
+	      hi = quick_two_sum(hi, lo, lo);
+	   }
+
+	   return Double<T>(hi, lo);
+	}
+
+template< typename T >
   Double<T>::operator T() const
    {
       return data[ 0 ];
