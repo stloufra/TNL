@@ -33,7 +33,7 @@ SeparateDefinitionBlocks: Leave  # 'Always' breaks formatting of __cuda_callable
 
 SpacesInParens: Custom
 SpacesInParensOptions:
-  ExceptDoubleParentheses: false
+  #ExceptDoubleParentheses: false
   InConditionalStatements: true
   InCStyleCasts: false
   InEmptyParentheses: false

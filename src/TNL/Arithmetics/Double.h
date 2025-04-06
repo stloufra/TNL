@@ -353,6 +353,10 @@ public:
 
    template< typename T >
    __cuda_callable__
+   inline Double<T> npwr(const Double<T> &A, int n);
+
+   template< typename T >
+   __cuda_callable__
    inline Double<T> sqr(const Double<T>& A);
 
    template<typename T, typename U>
@@ -365,7 +369,13 @@ public:
 
    template< typename T >
    __cuda_callable__
-   inline Double<T> npwr(const Double<T> &A, int n);
+   inline Double<T> operator^( const Double<T>& A, const Double<T>& B);
+
+   template< typename T >
+   __cuda_callable__ Double<T> pow(const Double<T> &A, const Double<T> &B);
+
+   template< typename T >
+   __cuda_callable__ Double<T> pow(const Double<T> &A, int n);
 
 //SQRT AND NROOT
 
@@ -392,9 +402,6 @@ public:
    Double<T> log(const Double<T> &A);
 
 //----------------HELP FUNCTIONS------------------
-
-//TODO: put in a common .h file
-
    template< typename T >
    __cuda_callable__
    inline T to_T(const Double<T> &A);
@@ -409,7 +416,7 @@ public:
    __cuda_callable__
    Double<T> mul_pwr2(const Double<T> &A, T b);
 
-//TODO: HALF
+//TODO: HALF AND INTO COMMON .H
 //ulp chyba pri souctu zpet
    template< typename T = double, typename U = double >
    __cuda_callable__

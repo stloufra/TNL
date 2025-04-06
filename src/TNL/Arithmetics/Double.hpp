@@ -740,12 +740,6 @@ template< typename T, typename U>
 	   }
    }
 
-   template< typename T >
-   __cuda_callable__
-   inline Double<T> operator^(const Double<T>& A, int const n)
-	{
-	   return npwr(A, n);
-	}
 
 //TODO: pow to double need log()
 
@@ -870,6 +864,31 @@ template< typename T>
 	   return 1.0f/x;
 	}
 
+   template< typename T >
+   __cuda_callable__ Double<T> pow(const Double<T> &A, const Double<T> &B)
+   {
+     return exp(B * log(A));
+   }
+
+   template< typename T >
+   __cuda_callable__ Double<T> pow(const Double<T> &A, const int n)
+	{
+	   return npwr(A, n);
+	}
+
+   template< typename T >
+   __cuda_callable__
+   inline Double<T> operator^(const Double<T>& A, const int n)
+	{
+       return npwr(A, n);
+	}
+
+   template< typename T >
+   __cuda_callable__
+   inline Double<T> operator^(const Double<T>& A, const Double<T>& B)
+	{
+	   return pow(A, B);
+	}
 // EXP AND LOG
 
    template< typename T >
@@ -981,6 +1000,8 @@ template< typename T>
 	{
 	   return log(A) / Double<T>::_log10();
 	}
+
+
 
 //-----------------CHECKS-------------------
 
