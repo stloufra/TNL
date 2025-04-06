@@ -107,9 +107,12 @@ public:
 
 	public:
 
+   //-----DEFINED IN DOUBLECONSTANTS.HPP-----
    __host__ __device__ static constexpr Double<T> _e();
 
    __host__ __device__ static constexpr Double<T> _log2();
+
+   __host__ __device__ static constexpr Double<T> _log10();
 
    __host__ __device__ static constexpr Double<T> _nan();
 

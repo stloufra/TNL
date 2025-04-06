@@ -63,6 +63,19 @@ namespace TNL::Arithmetics
    }
 
    template< typename T >
+   __host__ __device__ constexpr Double<T>  Double< T >::_log10()
+   {
+      if constexpr ( std::is_same<T, double>::value )
+      {
+        return Double<T>(2.302585092994045901e+00,-2.170756223382249351e-16);
+      }
+      else if constexpr ( std::is_same<T, float>::value )
+      {
+         return Double<T> (2.30258512496948e+00f, -3.19754356326030e-08f);
+      }
+   }
+
+   template< typename T >
    __host__ __device__ constexpr Double<T>  Double< T >::_nan()
    {
       return Double<T>(Double< T >::getNaN(), Double< T >::getNaN());

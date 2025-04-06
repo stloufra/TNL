@@ -975,6 +975,13 @@ template< typename T>
 	   return X;
 	}
 
+   template< typename T >
+   __cuda_callable__
+   Double<T> log10(const Double<T> &A)
+	{
+	   return log(A) / Double<T>::_log10();
+	}
+
 //-----------------CHECKS-------------------
 
 
