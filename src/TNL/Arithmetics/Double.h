@@ -88,10 +88,10 @@
 
 namespace TNL::Arithmetics {
 
-template< typename T = double >
+template< typename T = double > //todo remove double
 static constexpr T _nan = std::numeric_limits<T>::quiet_NaN();
 template< typename T = double >
-static constexpr T _inf = std::numeric_limits<double>::infinity();
+static constexpr T _inf = std::numeric_limits<T>::infinity();
 
 template< typename T = double >
 class alignas(2 * sizeof(T)) Double
@@ -101,27 +101,23 @@ public:
    private:
    T data[ 2 ];
 
-   __host__ __device__ static constexpr T getNaN()
-   {
-      return std::numeric_limits<T>::quiet_NaN();
-   }
+   __host__ __device__ static constexpr T getNaN();
 
-   __host__ __device__ static constexpr T getInf()
-   {
-      return std::numeric_limits<T>::infinity();
-   }
+   __host__ __device__ static constexpr T getInf();
 
 	public:
 
-   __host__ __device__ static constexpr Double<T> nan()
-   {
-      return Double<T>(getNaN(), getNaN());
-   }
+   __host__ __device__ static constexpr Double<T> _e();
 
-   __host__ __device__ static constexpr Double<T> inf()
-   {
-      return Double<T>(getInf(), getInf());
-   }
+   __host__ __device__ static constexpr Double<T> _log2();
+
+   __host__ __device__ static constexpr Double<T> _nan();
+
+   __host__ __device__ static constexpr Double<T> _inf();
+
+   __host__ __device__ static constexpr T _eps();
+
+   __host__ __device__ static constexpr Double<T> _inv_factor(int idx);
 
    //----------ASSIGN AND COPY----------------
 
@@ -199,13 +195,14 @@ public:
    __cuda_callable__
    inline Double<T> abs(const Double<T> &A);
 
- template< typename T >
+   template< typename T >
    __cuda_callable__
-inline Double<T> floor(const Double<T> &A);
+   inline Double<T> floor(const Double<T> &A);
 
- template< typename T >
+   template< typename T >
    __cuda_callable__
-inline Double<T> ceil(const Double<T> &A);
+   inline Double<T> ceil(const Double<T> &A);
+
 //ADDITION
 
    template<typename T, typename U>
@@ -250,20 +247,21 @@ inline Double<T> ceil(const Double<T> &A);
 
 //DIVISION
 
-template<typename T, typename U>
-__cuda_callable__
-inline Double < T > operator/(const Double < T > &A, const U& b);
+   template<typename T, typename U>
+   __cuda_callable__
+   inline Double < T > operator/(const Double < T > &A, const U& b);
 
-template<typename T, typename U>
-__cuda_callable__
-inline Double < T > operator/(const U& b, const Double < T > &A);
+   template<typename T, typename U>
+   __cuda_callable__
+   inline Double < T > operator/(const U& b, const Double < T > &A);
 
-template< typename T >
-__cuda_callable__
-inline Double < T > operator/(const Double < T > &A, const Double < T > &B);
+   template< typename T >
+   __cuda_callable__
+   inline Double < T > operator/(const Double < T > &A, const Double < T > &B);
 
 //-----------------COMPARISON-----------------
 //EQUALITY
+
    template<typename T, typename U>
    __cuda_callable__
    inline bool operator==(const Double<T>&a, const U& b);
@@ -277,6 +275,7 @@ inline Double < T > operator/(const Double < T > &A, const Double < T > &B);
    inline bool operator==(const Double<T>&a, const Double<T>&b);
 
 //LESS OR EQUAL
+
    template<typename T, typename U>
    __cuda_callable__
    inline bool operator<=(const Double<T>&a, const U& b);
@@ -290,6 +289,7 @@ inline Double < T > operator/(const Double < T > &A, const Double < T > &B);
    inline bool operator<=(const Double<T>&a, const Double<T>&b);
 
 //GREATER OR EQUAL
+
    template<typename T, typename U>
    __cuda_callable__
    inline bool operator>=(const Double<T>&a, const U& b);
@@ -303,6 +303,7 @@ inline Double < T > operator/(const Double < T > &A, const Double < T > &B);
    inline bool operator>=(const Double<T>&a, const Double<T>&b);
 
 //LESS THAN
+
    template<typename T, typename U>
    __cuda_callable__
    inline bool operator<(const Double<T>&a, const U& b);
@@ -316,6 +317,7 @@ inline Double < T > operator/(const Double < T > &A, const Double < T > &B);
    inline bool operator<(const Double<T>&a, const Double<T>&b);
 
 //GREATER THAN
+
    template<typename T, typename U>
    __cuda_callable__
    inline bool operator>(const Double<T>&a, const U& b);
@@ -329,6 +331,7 @@ inline Double < T > operator/(const Double < T > &A, const Double < T > &B);
    inline bool operator>(const Double<T>&a, const Double<T>&b);
 
 //NOT EQUAL
+
    template<typename T, typename U>
    __cuda_callable__
    inline bool operator!=(const Double<T>&a, const U& b);
@@ -357,75 +360,91 @@ inline Double < T > operator/(const Double < T > &A, const Double < T > &B);
    __cuda_callable__
    inline Double<T> operator^( const Double<T>& A, int n);
 
-template< typename T >
+   template< typename T >
    __cuda_callable__
    inline Double<T> npwr(const Double<T> &A, int n);
 
 //SQRT AND NROOT
 
-template< typename T >
+   template< typename T >
    __cuda_callable__
    inline Double<T> sqrt(const Double<T> &A);
 
-template< typename T, typename U >
+   template< typename T, typename U >
    __cuda_callable__
    inline Double<T> sqrt(U d);
 
-template< typename T>
+   template< typename T>
    __cuda_callable__
    inline Double<T> nroot(const Double<T> &A, int n);
+
+   template< typename T >
+   __cuda_callable__
+   Double<T> exp(const Double<T> &A);
+
+
 //----------------HELP FUNCTIONS------------------
 
 //TODO: put in a common .h file
 
+   template< typename T >
+   __cuda_callable__
+   inline T to_T(const Double<T> &A);
 
+// Double<T> * (2.0 ^ exp)
+   template< typename T >
+   __cuda_callable__
+   Double<T> ldexp(const Double<T> &A, int exp);
 
-
+// Double<T> * T,  where double is a power of 2.
+   template< typename T, typename U >
+   __cuda_callable__
+   Double<T> mul_pwr2(const Double<T> &A, T b);
 
 //TODO: HALF
 //ulp chyba pri souctu zpet
-template< typename T = double, typename U = double >
-__cuda_callable__
-inline void split(T value, U& high, U& low);
+   template< typename T = double, typename U = double >
+   __cuda_callable__
+   inline void split(T value, U& high, U& low);
 
-template< typename T >
-__cuda_callable__
-inline void zeroDouble( T* d );
+   template< typename T >
+   __cuda_callable__
+   inline void zeroDouble( T* d );
 
-template< typename T >
-__cuda_callable__
-inline T quick_two_sum(T a, T b, T &err);
+   template< typename T >
+   __cuda_callable__
+   inline T quick_two_sum(T a, T b, T &err);
 
-template< typename T >
-__cuda_callable__
-inline T quick_two_diff(T a, T b, T &err);
+   template< typename T >
+   __cuda_callable__
+   inline T quick_two_diff(T a, T b, T &err);
 
-template< typename T >
-__cuda_callable__
-inline T two_sum(T a, T b, T &err);
+   template< typename T >
+   __cuda_callable__
+   inline T two_sum(T a, T b, T &err);
 
-template< typename T >
-__cuda_callable__
-inline T two_diff(T a, T b, T &err);
+   template< typename T >
+   __cuda_callable__
+   inline T two_diff(T a, T b, T &err);
 
-template< typename T >
-__cuda_callable__
-inline T two_prod(T a, T b, T &err);
+   template< typename T >
+   __cuda_callable__
+   inline T two_prod(T a, T b, T &err);
 
-template< typename T >
-__cuda_callable__
-inline T two_sqr(T a, T &err);
+   template< typename T >
+   __cuda_callable__
+   inline T two_sqr(T a, T &err);
 
-template< typename T > //nearest int
-__cuda_callable__
-inline T nint(T d);
+   template< typename T > //nearest int
+   __cuda_callable__
+   inline T nint(T d);
 
-template< typename T >
-__cuda_callable__
-inline T aint(T d);
-
+   template< typename T >
+   __cuda_callable__
+   inline T aint(T d);
 
 }  // namespace TNL::Arithmetics
+#include <TNL/Arithmetics/DoubleConst.hpp>
 #include <TNL/Arithmetics/Double.hpp>
 
 #endif //TNL_Arithmetics_DOUBLE_H

@@ -747,6 +747,8 @@ template< typename T, typename U>
 	   return npwr(A, n);
 	}
 
+//TODO: pow to double need log()
+
 template< typename T >
    __cuda_callable__
    inline Double<T> npwr(const Double<T> &A, int n) {
@@ -754,7 +756,7 @@ template< typename T >
 	   if (n == 0) {
 	      if (A.is_zero()) {
 	         Double<T>::error("(Double<T>::npwr): Invalid argument.");
-	         return Double<T>::nan();
+	         return Double<T>::_nan();
 	      }
 	      return 1.0f;
 	   }
@@ -803,7 +805,7 @@ template< typename T >
 
 	   if (A.is_negative()) {
 	      Double<T>::error("(Double<T>::sqrt): Negative argument.");
-	      return Double<T>::nan();
+	      return Double<T>::_nan();
 	   }
 
 	   T x = 1.0f / std::sqrt(A[0]);
@@ -839,12 +841,12 @@ template< typename T>
 
 	   if (n <= 0) {
 	      Double<T>::error("(Double<T>::nroot): N must be positive.");
-	      return Double<T>::nan();
+	      return Double<T>::_nan();
 	   }
 
 	   if (n%2 == 0 && A.is_negative()) {
 	      Double<T>::error("(Double<T>::nroot): Negative argument.");
-	      return Double<T>::nan();
+	      return Double<T>::_nan();
 	   }
 
 	   if (n == 1) {
@@ -867,6 +869,76 @@ template< typename T>
 	      x = -x;
 	   return 1.0f/x;
 	}
+
+// EXP AND LOG
+
+   template< typename T >
+   __cuda_callable__
+   Double<T> exp(const Double<T> &A) {
+     /* Strategy:  We first reduce the size of x by noting that
+
+             exp(kr + m * log(2)) = 2^m * exp(r)^k
+
+        where m and k are integers.  By choosing m appropriately
+        we can make |kr| <= log(2) / 2 = 0.347.  Then exp(r) is
+        evaluated using the familiar Taylor series.  Reducing the
+        argument substantially speeds up the convergence.       */
+
+     const T k = 512.0f;
+     const T inv_k = 1.0f / k;
+
+      if constexpr ( std::is_same_v< T, double >) {
+         if (A[0] <= -709.0f) return 0.0f;
+      }
+      else if constexpr (std::is_same_v< T, float>) {
+         if (A[0] <= -88.0f) return 0.0f;
+      }
+
+      if constexpr ( std::is_same_v< T, double > ) {
+      if (A[0] >= 709.0f) return Double<T>::_inf();
+      }
+      else if constexpr (std::is_same_v< T, float>) {
+         if (A[0] >= 88.0f)  return Double<T>::_inf();
+      }
+
+     if (A.is_zero())
+       return 1.0f;
+
+     if (A.is_one())
+       return Double<T>::_e();
+
+     T m = std::floor(A[0] / Double<T>::_log2()[0] + 0.5f);
+     Double<T> r = mul_pwr2(A - Double<T>::_log2() * m, inv_k);
+     Double<T> s, t, p;
+
+     p = sqr(r);
+     s = r + mul_pwr2(p, 0.5f);
+     p *= r;
+     t = p * Double<T>::_inv_factor(0);
+
+     int i = 0;
+     do {
+       s += t;
+       p *= r;
+       ++i;
+       t = p * Double<T>::_inv_factor(i);
+     } while (std::abs(to_T(t)) > inv_k * Double<T>::_eps() && i < 5); //Taylor series loop
+
+     s += t;
+
+     s = mul_pwr2(s, 2.0f) + sqr(s);
+     s = mul_pwr2(s, 2.0f) + sqr(s);
+     s = mul_pwr2(s, 2.0f) + sqr(s);
+     s = mul_pwr2(s, 2.0f) + sqr(s);
+     s = mul_pwr2(s, 2.0f) + sqr(s);
+     s = mul_pwr2(s, 2.0f) + sqr(s);
+     s = mul_pwr2(s, 2.0f) + sqr(s);
+     s = mul_pwr2(s, 2.0f) + sqr(s);
+     s = mul_pwr2(s, 2.0f) + sqr(s); //because of k = 512.0 = 2^9 todo look into k=32/64
+     s += 1.0f;
+
+     return ldexp(s, static_cast<int>(m));
+   }
 
 //-----------------CHECKS-------------------
 
@@ -925,6 +997,28 @@ template< typename T>
 
 
 //----------------HELP FUNCTIONS------------------
+
+
+ template< typename T >
+   __cuda_callable__
+ inline T to_T(const Double<T> &A) {
+         return A[0];
+ }
+
+// Double<T> * (2.0 ^ exp)
+template< typename T >
+   __cuda_callable__
+   Double<T> ldexp(const Double<T> &A, int exp) {
+  return Double<T>(std::ldexp(A[0], exp), std::ldexp(A[1], exp));
+}
+
+// Double<T> * double,  where double is a power of 2.
+template< typename T >
+   __cuda_callable__
+   Double<T> mul_pwr2(const Double<T> &A, T b) {
+  return Double<T>(A[0] * b, A[1] * b);
+}
+
  template< typename T >
    __cuda_callable__
 inline Double<T> floor(const Double<T> &A) {
