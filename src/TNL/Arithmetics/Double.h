@@ -378,10 +378,15 @@ public:
    __cuda_callable__
    inline Double<T> nroot(const Double<T> &A, int n);
 
+//EXP AND LOG
+
    template< typename T >
    __cuda_callable__
    Double<T> exp(const Double<T> &A);
 
+   template< typename T >
+   __cuda_callable__
+   Double<T> log(const Double<T> &A);
 
 //----------------HELP FUNCTIONS------------------
 

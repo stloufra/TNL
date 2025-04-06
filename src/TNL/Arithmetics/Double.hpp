@@ -940,6 +940,41 @@ template< typename T>
      return ldexp(s, static_cast<int>(m));
    }
 
+   template< typename T >
+   __cuda_callable__
+   Double<T> log(const Double<T> &A)
+	{
+	   /* Strategy.  The Taylor series for log converges much more
+              slowly than that of exp, due to the lack of the factorial
+              term in the denominator.  Hence this routine instead tries
+              to determine the root of the function
+
+                  f(x) = exp(x) - a
+
+              using Newton iteration.  The iteration is given by
+
+                  x' = x - f(x)/f'(x)
+                     = x - (1 - a * exp(-x))
+                     = x + a * exp(-x) - 1.
+
+              Only one iteration is needed, since Newton's iteration
+              approximately doubles the number of digits per iteration. */
+
+	   if (A.is_one()) {
+	      return 0.0f;
+	   }
+
+	   if (A[0] <= 0.0f) {
+	      Double<T>::error("(Double<T>::log): Non-positive argument.");
+	      return Double<T>::_nan();
+	   }
+
+	   Double<T> X = std::log(A[0]);   /* Initial approximation */
+
+	   X = X + A * exp(-X) - 1.0f;
+	   return X;
+	}
+
 //-----------------CHECKS-------------------
 
 
