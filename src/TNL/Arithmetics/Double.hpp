@@ -39,15 +39,24 @@ namespace TNL::Arithmetics
 	Double< T >::Double( int value )
    {
    	data[ 0 ] = static_cast<T>(value);
-   	data[ 1 ] = 0.0;
+   	data[ 1 ] = 0.0F;
 	}
 
 	template< typename T >
    __cuda_callable__
     Double< T >::Double( float rhs)
    {
-			data[ 0 ] = rhs;
-			data[ 1 ] = 0.0;
+	   if constexpr ( std::is_same_v< T, float >)
+	   {
+	      data[ 0 ] = rhs;
+	      data[ 1 ] = 0.0F;
+	   }
+	   else
+	   {
+         data[ 0 ] = static_cast<T>(rhs);
+	      data[ 1 ] = 0.0;
+	   }
+
 	}
 
    template< typename T >
@@ -108,7 +117,17 @@ namespace TNL::Arithmetics
          *this += A;
          return *this;
       }
-      else
+      else if constexpr ( std::is_same_v< U, float > && std::is_same_v< T, double >) //todo everywhere
+      {
+         T s1;
+         T s2;
+         T A = static_cast<T>( a );
+         s1 = two_sum(data[0], A, s2);
+         s2 += data[1];
+         data[0] = quick_two_sum(s1, s2, data[1]);
+         return *this;
+      }
+	   else
       {
          T s1;
          T s2;
@@ -121,14 +140,14 @@ namespace TNL::Arithmetics
 
    template< typename T >
    __cuda_callable__
-   inline Double < T > &Double < T >::operator+=(const Double < T > &a)
+   inline Double < T > &Double < T >::operator+=(const Double < T > &A)
    {
 	      #ifndef ARITHMETICS_IEEE_ADD
 	         T s;
 	         T e;
-	         s = two_sum(this->data[0], a.data[0], e);
+	         s = two_sum(this->data[0], A.data[0], e);
 	         e += this->data[1];
-	         e += a.data[1];
+	         e += A.data[1];
 	         this->data[0] = quick_two_sum(s, e, this->data[1]);
 	         return *this;
 	      #else
@@ -188,22 +207,31 @@ namespace TNL::Arithmetics
    template< typename T, typename U >
    __cuda_callable__
    inline Double< T > operator+(const Double< T > &A, const U& b) {
-      if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
-      {
-	      Double<T> B(b);
-         return( A+B );
-
-      }
-      else
-       {
-         T s1;
-         T s2;
+	   if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
+	   {
+	      Double<T> B(static_cast<T>(b));
+	      return A + B;
+	   }
+	   else if constexpr ( std::is_same_v< U, float > && std::is_same_v< T, double >)
+	   {
+	      T s1;
+	      T s2;
+	      T B = static_cast<T>(b);
+	      s1 = two_sum(A[0], B, s2);
+	      s2 += A[1];
+	      s1 = quick_two_sum(s1, s2, s2);
+	      return Double< T >(s1, s2);
+	   }
+	   else
+	   {
+	      T s1;
+	      T s2;
 	      s1 = two_sum(A[0], b, s2);
 	      s2 += A[1];
 	      s1 = quick_two_sum(s1, s2, s2);
 	      return Double< T >(s1, s2);
-	    }
-   }
+	   }
+	}
 
 
    template< typename T, typename U >
@@ -225,25 +253,35 @@ namespace TNL::Arithmetics
 
 //-----------------SUBS---------------
 
-template< typename T >
-template< typename U>
+   template< typename T >
+   template< typename U>
    __cuda_callable__
    inline Double< T > &Double<T>::operator-=(const U& a) {
 	   if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
 	   {
-	      Double<T> A(a);
+	      Double<T> A(static_cast<T>(a));
 	      *this -= A;
 	      return *this;
 	   }
+	   else if constexpr ( std::is_same_v< U, float > && std::is_same_v< T, double >)
+	   {
+	      T s1;
+	      T s2;
+	      T A = static_cast<T>( a );
+	      s1 = two_diff(this->data[0], A, s2);
+	      s2 += this->data[1];
+	      this->data[0] = quick_two_sum(s1, s2, this->data[1]);
+	      return *this;
+	   }
 	   else{
-	   T s1;
-	   T s2;
-	   s1 = two_diff(this->data[0], a, s2);
-	   s2 += this->data[1];
-	   this->data[0] = quick_two_sum(s1, s2, this->data[1]);
-	   return *this;
-      }
-	}
+	      T s1;
+	      T s2;
+	      s1 = two_diff(this->data[0], a, s2);
+	      s2 += this->data[1];
+	      this->data[0] = quick_two_sum(s1, s2, this->data[1]);
+	      return *this;
+	   }
+   }
 
 template< typename T >
    __cuda_callable__
@@ -268,13 +306,23 @@ template< typename T >
 	      #endif
 	   }
 
-template< typename T, typename U>
+   template< typename T, typename U>
    __cuda_callable__
    inline Double< T > operator-(const Double< T > &A, const U& b) {
 	   if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
 	   {
-	      Double<T> B(b);
-	      return A-B;
+	      Double<T> B(static_cast<T>(b));
+	      return A - B;
+	   }
+	   else if constexpr ( std::is_same_v< U, float > && std::is_same_v< T, double >)
+	   {
+	      T s1;
+	      T s2;
+	      T B = static_cast<T>(b);
+	      s1 = two_diff(A[0], B, s2);
+	      s2 += A[1];
+	      s1 = quick_two_sum(s1, s2, s2);
+	      return Double< T >(s1, s2);
 	   }
 	   else{
 	      T s1;
@@ -283,8 +331,8 @@ template< typename T, typename U>
 	      s2 += A[1];
 	      s1 = quick_two_sum(s1, s2, s2);
 	      return  Double< T >(s1, s2);
-      }
-	}
+	   }
+   }
 
 template< typename T >
    __cuda_callable__
@@ -324,14 +372,24 @@ template< typename T >
 
 //-----------------MULT---------------
 
-template< typename T >
-template< typename U>
+   template< typename T >
+   template< typename U>
    __cuda_callable__
    inline Double< T > &Double<T>::operator*=(const U& a) {
 	   if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
 	   {
-	      Double<T> A(a);
+	      Double<T> A(static_cast<T>(a));
 	      *this *= A;
+	      return *this;
+	   }
+	   else if constexpr ( std::is_same_v< U, float > && std::is_same_v< T, double >)
+	   {
+	      T p1;
+	      T p2;
+	      T A = static_cast<T>( a );
+	      p1 = two_prod(data[0], A, p2);
+	      p2 += data[1] * A;
+	      data[0] = quick_two_sum(p1, p2, data[1]);
 	      return *this;
 	   }
 	   else{
@@ -357,24 +415,34 @@ template< typename T >
       return *this;
   }
 
-template< typename T, typename U>
+   template< typename T, typename U>
    __cuda_callable__
    inline Double< T > operator*(const Double< T > &A, const U& b) {
 	   if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
 	   {
-	      Double<T> B(b);
-	      return A*B;
+	      Double<T> B(static_cast<T>(b));
+	      return A * B;
+	   }
+	   else if constexpr ( std::is_same_v< U, float > && std::is_same_v< T, double >)
+	   {
+	      T p1;
+	      T p2;
+	      T B = static_cast<T>(b);
+	      p1 = two_prod(A[0], B, p2);
+	      p2 += A[1] * B;
+	      p1 = quick_two_sum(p1, p2, p2);
+	      return Double< T >(p1, p2);
 	   }
 	   else{
 	      T p1;
 	      T p2;
 	      p1 = two_prod(A[0], b, p2);
-         p2 += (A[1] * b);
+	      p2 += (A[1] * b);
 	      p1 = quick_two_sum(p1, p2,p2);
 	      return Double< T >(p1, p2);
 	   }
-
 	}
+
 
 
 template< typename T >
@@ -414,13 +482,36 @@ template< typename T >
 	   return *this;
 	}
 
-template< typename T, typename U>
+   template< typename T, typename U>
    __cuda_callable__
    inline Double< T > operator/(const Double< T > &A, const U& b) {
 	   if constexpr ( std::is_same_v< T, float > && std::is_same_v< U, double >)
 	   {
-	      Double<T> B(b);
-	      return A/B;
+	      Double<T> B(static_cast<T>(b));
+	      return A / B;
+	   }
+	   else if constexpr ( std::is_same_v< U, float > && std::is_same_v< T, double >)
+	   {
+	      T q1;
+	      T q2;
+	      T p1;
+	      T p2;
+	      T s;
+	      T e;
+	      Double< T > r;
+
+	      T B = static_cast<T>(b);
+	      q1 = A[0] / B;
+
+	      p1 = two_prod(q1, B, p2);
+	      s = two_diff(A[0], p1, e);
+	      e += A[1];
+	      e -= p2;
+
+	      q2 = (s + e) / B;
+
+	      r[0] = quick_two_sum(q1, q2, r[1]);
+	      return r;
 	   }
 	   else{
 	      T q1;
@@ -431,23 +522,18 @@ template< typename T, typename U>
 	      T e;
 	      Double< T > r;
 
-	      q1 = A[0] / b;   /* approximate quotient. */
+	      q1 = A[0] / b;
 
-	      /* Compute  this - q1 * d */
 	      p1 = two_prod(q1, b, p2);
 	      s = two_diff(A[0], p1, e);
 	      e += A[1];
 	      e -= p2;
 
-	      /* get next approximation. */
 	      q2 = (s + e) / b;
 
-	      /* renormalize */
 	      r[0] = quick_two_sum(q1, q2, r[1]);
-
 	      return r;
 	   }
-
 	}
 
 template< typename T >
@@ -519,7 +605,7 @@ template< typename T, typename U>
 	}
 
 
-//-----------------EQUALITY-----------------Y
+//-----------------EQUALITY-----------------
    template<typename T, typename U>
    __cuda_callable__
    inline bool operator==(const Double<T>&A, const U& b)
@@ -562,7 +648,7 @@ template< typename T, typename U>
 	   }
       else
       {
-         return (A[0] < b || (A[0] == b && A[1] <= 0.0));
+         return (A[0] < b || (A[0] == b && A[1] <= 0.0F));
       }
 	}
 
@@ -593,7 +679,7 @@ template< typename T, typename U>
 	   }
       else
       {
-         return (A[0] > b || (A[0] == b && A[1] >= 0.0));
+         return (A[0] > b || (A[0] == b && A[1] >= 0.0F));
       }
 	}
 
@@ -624,7 +710,7 @@ template< typename T, typename U>
 	   }
       else
       {
-         return (A[0] < b || (A[0] == b && A[1] < 0.0));
+         return (A[0] < b || (A[0] == b && A[1] < 0.0F));
       }
 	}
 
@@ -654,7 +740,7 @@ template< typename T, typename U>
 	      return A > B;
 	   }
       else {
-         return (A[0] > b || (A[0] == b && A[1] > 0.0));
+         return (A[0] > b || (A[0] == b && A[1] > 0.0F));
       }
 	}
 
@@ -669,7 +755,7 @@ template< typename T, typename U>
    __cuda_callable__
    inline bool operator>(const Double<T>&A, const Double<T>&B)
 	{
-	   return (A[0] > B[0] || (A[0] == B[0] && A[1] > 0.0));
+	   return (A[0] > B[0] || (A[0] == B[0] && A[1] > 0.0F));
 	}
 
 //NOT EQUAL
@@ -685,7 +771,7 @@ template< typename T, typename U>
 	   }
       else
       {
-         return (A[0] != b || A[1] != 0.0);
+         return (A[0] != b || A[1] != 0.0F);
       }
 	}
 
@@ -700,7 +786,7 @@ template< typename T, typename U>
    __cuda_callable__
    inline bool operator!=(const Double<T>&A, const Double<T>&B)
 	{
-	   return (A[0] != B[0] || (A[0] == B[0] && A[1] != 0.0));
+	   return (A[0] != B[0] || (A[0] == B[0] && A[1] != 0.0F));
 	}
 
 //-----------------TRANSCENDENTAL-------------------
@@ -716,7 +802,7 @@ template< typename T, typename U>
       T s1;
       T s2;
       p1 =two_sqr(A[0], p2);
-      p2 += 2.0 * A[0] * A[1];
+      p2 += 2.0F * A[0] * A[1];
       p2 += A[1] * A[1];
 	   s1 = quick_two_sum(p1, p2, s2);
       return Double<T>(s1, s2);
@@ -752,11 +838,11 @@ template< typename T >
 	         Double<T>::error("(Double<T>::npwr): Invalid argument.");
 	         return Double<T>::_nan();
 	      }
-	      return 1.0f;
+	      return 1.0F;
 	   }
 
 	   Double<T> r = A;
-	   Double<T> s = 1.0;
+	   Double<T> s = 1.0F;
 	   int N = std::abs(n);
 
 	   if (N > 1) {
@@ -775,7 +861,7 @@ template< typename T >
 
 	   /* Compute the reciprocal if n is negative. */
 	   if (n < 0)
-	      return (1.0 / s);
+	      return (1.0F / s);
 
 	   return s;
 	}
@@ -795,16 +881,16 @@ template< typename T >
            */
 
 	   if (A.is_zero())
-	      return 0.0f;
+	      return 0.0F;
 
 	   if (A.is_negative()) {
 	      Double<T>::error("(Double<T>::sqrt): Negative argument.");
 	      return Double<T>::_nan();
 	   }
 
-	   T x = 1.0f / std::sqrt(A[0]);
+	   T x = 1.0F / std::sqrt(A[0]);
 	   T ax = A[0] * x;
-	   return Double<T>::add(ax, (A - sqr<T,T>(ax))[0] * (x * 0.5f));
+	   return Double<T>::add(ax, (A - sqr<T,T>(ax))[0] * (x * 0.5F));
 	}
 
 /* Computes the square root of a U d in Double<T> precision.
@@ -851,17 +937,17 @@ template< typename T>
 	   }
 
 	   if (A.is_zero())
-	      return 0.0f;
+	      return 0.0F;
 
 	   /* Note  a^{-1/n} = exp(-log(a)/n) */
 	   Double<T> r = abs(A);
 	   Double<T> x = std::exp(-std::log(r[0]) / n);
 
 	   /* Perform Newton's iteration. */
-	   x += x * (1.0f - r * npwr(x, n)) / static_cast<T>(n);
-	   if (A[0] < 0.0f)
+	   x += x * (1.0F - r * npwr(x, n)) / static_cast<T>(n);
+	   if (A[0] < 0.0F)
 	      x = -x;
-	   return 1.0f/x;
+	   return 1.0F/x;
 	}
 
    template< typename T >
@@ -903,35 +989,38 @@ template< typename T>
         evaluated using the familiar Taylor series.  Reducing the
         argument substantially speeds up the convergence.       */
 
-     const T k = 512.0f;
-     const T inv_k = 1.0f / k;
+     const T k = 512.0F;
+     const T inv_k = 1.0F / k;
 
       if constexpr ( std::is_same_v< T, double >) {
-         if (A[0] <= -709.0f) return 0.0f;
+         if (A[0] <= -709.0F) return 0.0F;
       }
       else if constexpr (std::is_same_v< T, float>) {
-         if (A[0] <= -88.0f) return 0.0f;
+         if (A[0] <= -88.0F) return 0.0F;
       }
 
       if constexpr ( std::is_same_v< T, double > ) {
-      if (A[0] >= 709.0f) return Double<T>::_inf();
+      if (A[0] >= 709.0F) return Double<T>::_inf();
       }
       else if constexpr (std::is_same_v< T, float>) {
-         if (A[0] >= 88.0f)  return Double<T>::_inf();
+         if (A[0] >= 88.0F)  return Double<T>::_inf();
       }
 
      if (A.is_zero())
-       return 1.0f;
+       return 1.0F;
 
      if (A.is_one())
        return Double<T>::_e();
 
-     T m = std::floor(A[0] / Double<T>::_log2()[0] + 0.5f);
+     T m = std::floor(A[0] / Double<T>::_log2()[0] + 0.5F);
      Double<T> r = mul_pwr2(A - Double<T>::_log2() * m, inv_k);
-     Double<T> s, t, p;
+     Double<T> s;
+     Double<T> t;
+     Double<T> p;
 
      p = sqr(r);
-     s = r + mul_pwr2(p, 0.5f);
+	  constexpr T multFact = 0.5F;
+     s = r + mul_pwr2(p, multFact);
      p *= r;
      t = p * Double<T>::_inv_factor(0);
 
@@ -945,16 +1034,17 @@ template< typename T>
 
      s += t;
 
-     s = mul_pwr2(s, 2.0f) + sqr(s);
-     s = mul_pwr2(s, 2.0f) + sqr(s);
-     s = mul_pwr2(s, 2.0f) + sqr(s);
-     s = mul_pwr2(s, 2.0f) + sqr(s);
-     s = mul_pwr2(s, 2.0f) + sqr(s);
-     s = mul_pwr2(s, 2.0f) + sqr(s);
-     s = mul_pwr2(s, 2.0f) + sqr(s);
-     s = mul_pwr2(s, 2.0f) + sqr(s);
-     s = mul_pwr2(s, 2.0f) + sqr(s); //because of k = 512.0 = 2^9 todo look into k=32/64
-     s += 1.0f;
+	   constexpr T multFact2 = 2.0F;
+     s = mul_pwr2(s, multFact2) + sqr(s);
+     s = mul_pwr2(s, multFact2) + sqr(s);
+     s = mul_pwr2(s, multFact2) + sqr(s);
+     s = mul_pwr2(s, multFact2) + sqr(s);
+     s = mul_pwr2(s, multFact2) + sqr(s);
+     s = mul_pwr2(s, multFact2) + sqr(s);
+     s = mul_pwr2(s, multFact2) + sqr(s);
+     s = mul_pwr2(s, multFact2) + sqr(s);
+     s = mul_pwr2(s, multFact2) + sqr(s); //because of k = 512.0 = 2^9 todo look into k=32/64
+     s += 1.0F;
 
      return ldexp(s, static_cast<int>(m));
    }
@@ -980,17 +1070,17 @@ template< typename T>
               approximately doubles the number of digits per iteration. */
 
 	   if (A.is_one()) {
-	      return 0.0f;
+	      return 0.0F;
 	   }
 
-	   if (A[0] <= 0.0f) {
+	   if (A[0] <= 0.0F) {
 	      Double<T>::error("(Double<T>::log): Non-positive argument.");
 	      return Double<T>::_nan();
 	   }
 
 	   Double<T> X = std::log(A[0]);   /* Initial approximation */
 
-	   X = X + A * exp(-X) - 1.0f;
+	   X = X + A * exp(-X) - 1.0F;
 	   return X;
 	}
 
@@ -1010,7 +1100,7 @@ template< typename T>
    __cuda_callable__
    void Double<T>::error(const char *msg)
    {
-	   if (!msg) msg="";
+	   if (msg == nullptr) msg="";
 
 	   #ifdef __CUDA_ARCH__
 	   printf("ERROR: %s\n", msg);
@@ -1025,35 +1115,48 @@ template< typename T>
    __cuda_callable__
    inline bool Double<T>::is_zero() const
    {
-	      return (data[0] == 0.0f);
+	      return (data[0] == 0.0F);
    }
 
    template< typename T >
    __cuda_callable__
    inline bool Double<T>::is_one() const
    {
-	      return (data[0] == 1.0f && data[1] == 0.0f);
+	      return (data[0] == 1.0F && data[1] == 0.0F);
    }
 
    template< typename T >
    __cuda_callable__
    inline bool Double<T>::is_positive() const
    {
-	      return (data[0] > 0.0f);
+	      return (data[0] > 0.0F);
    }
 
    template< typename T >
    __cuda_callable__
    inline bool Double<T>::is_negative() const
    {
-	      return (data[0] < 0.0f);
+	      return (data[0] < 0.0F);
    }
 
    template< typename T >
    __cuda_callable__
+   inline bool Double<T>::is_nan() const
+	{
+	   return (std::isnan(this->data[0]) || std::isnan(this->data[1]));
+	}
+
+   template< typename T >
+  __cuda_callable__
+   inline bool Double<T>::is_inf() const
+	{
+	   return (std::isinf(this->data[0]) || std::isinf(this->data[1]));
+	}
+   template< typename T >
+   __cuda_callable__
    inline Double<T> abs(const Double<T> &A)
    {
-	      return (A[0] < 0.0f) ? -A : A;
+	      return (A[0] < 0.0F) ? -A : A;
    }
 
 
@@ -1066,6 +1169,12 @@ template< typename T>
    __cuda_callable__
  inline T to_T(const Double<T> &A) {
          return A[0];
+ }
+
+template< typename T >
+   __cuda_callable__
+ inline int to_int(const Double<T> &A) {
+         return static_cast<int>(A[0]);
  }
 
 // Double<T> * (2.0 ^ exp)
@@ -1086,7 +1195,7 @@ template< typename T >
    __cuda_callable__
 inline Double<T> floor(const Double<T> &A) {
 	   T hi = std::floor(A[0]);
-	   T lo = 0.0f;
+	   T lo = 0.0F;
 
 	   if (hi == A[0]) {
 	      lo = std::floor(A[1]);
@@ -1100,7 +1209,7 @@ inline Double<T> floor(const Double<T> &A) {
    __cuda_callable__
 inline Double<T> ceil(const Double<T> &A) {
 	   T hi = std::ceil(A[0]);
-	   T lo = 0.0f;
+	   T lo = 0.0F;
 
 	   if (hi == A[0]) {
 	      lo = std::ceil(A[1]);
@@ -1121,8 +1230,8 @@ template< typename T >
    inline __cuda_callable__
    void zeroDouble( T* d ){
 
-      d[0] = 0.0f;
-      d[1] = 0.0f;
+      d[0] = 0.0F;
+      d[1] = 0.0F;
 
    }
 
@@ -1151,12 +1260,12 @@ template< typename T >
 	      {
 	         U temp;
 	         if (value> FLOAT_SPLIT_THRESH || value< -FLOAT_SPLIT_THRESH) {
-	            value*= 1.220703125e-04;     // 2^-13
+	            value*= 1.220703125e-04F;     // 2^-13
 	            temp = FLOAT_SPLITTER * value;
 	            high= temp - (temp - value);
 	            low = value- high;
-	            high*= 8192.0;          // 2^13
-	            low *= 8192.0;          // 2^13
+	            high*= 8192.0F;          // 2^13
+	            low *= 8192.0F;          // 2^13
 	         } else {
 	            temp = FLOAT_SPLITTER * value;
 	            high= temp - (temp - value);
@@ -1228,7 +1337,7 @@ template< typename T >
 	      T lo;
 	      T q = a * a;
 	      split(a, hi, lo);
-	      err = ((hi * hi - q) + 2.0 * hi * lo) + lo * lo;
+	      err = ((hi * hi - q) + 2.0F * hi * lo) + lo * lo;
 	      return q;
    }
 
@@ -1238,17 +1347,362 @@ template< typename T >
    {
 	      if (d == std::floor(d))
 	         return d;
-	      return std::floor(d + 0.5);
+	      return std::floor(d + 0.5F);
    }
 
    template< typename T >
    __cuda_callable__
    inline T aint(T d)
    {
-	      return (d >= 0.0) ? std::floor(d) : std::ceil(d);
+	      return (d >= 0.0F) ? std::floor(d) : std::ceil(d);
    }
 
+// I/O functions
 
+   template< typename T >
+   std::ostream &operator<<(std::ostream &os, const Double<T> &DD) {
+     bool showpos = (os.flags() & std::ios_base::showpos) != 0;
+     bool uppercase =  (os.flags() & std::ios_base::uppercase) != 0;
+     return os << DD.to_string(os.precision(), os.width(), os.flags(),
+         showpos, uppercase, os.fill());
+   }
+
+   template< typename T >
+  __cuda_callable__
+    std::string Double<T>::to_string(
+        int precision,
+        int width,
+        std::ios_base::fmtflags fmt,
+        bool showpos,
+        bool uppercase ,
+        char fill
+    ) const {
+
+     std::string s;
+     bool fixed = (fmt & std::ios_base::fixed) != 0;
+     bool sgn = true;
+     int i, e = 0;
+
+     if (this->is_nan()) {
+       s = uppercase ? "NAN" : "nan";
+       sgn = false;
+     } else {
+       if (*this < 0.0F)
+         s += '-';
+       else if (showpos)
+         s += '+';
+       else
+         sgn = false;
+
+       if (this->is_inf()) {
+         s += uppercase ? "INF" : "inf";
+       } else if (this -> is_zero()) {
+         /* Zero case */
+         s += '0';
+         if (precision > 0) {
+           s += '.';
+           s.append(precision, '0');
+         }
+       } else {
+         /* Non-zero case */
+         int off = (fixed ? (1 + to_int(floor(log10(abs(*this))))) : 1);
+         int d = precision + off;
+
+         int d_with_extra = d;
+         if(fixed)
+           d_with_extra = std::max(60, d); // longer than the max accuracy for DD
+
+         // highly special case - fixed mode, precision is zero, abs(*this) < 1.0
+         // without this trap a number like 0.9 printed fixed with 0 precision prints as 0
+         // should be rounded to 1.
+         if(fixed && (precision == 0) && (abs(*this) < 1.0F)){
+           if(abs(*this) >= 0.5F)
+              s += '1';
+           else
+              s += '0';
+
+           return s;
+         }
+
+         // handle near zero to working precision (but not exactly zero)
+         if (fixed && d <= 0) {
+           s += '0';
+           if (precision > 0) {
+             s += '.';
+             s.append(precision, '0');
+           }
+         } else { // default
+
+           char *t; //  = new char[d+1];
+           int j;
+
+           if(fixed){
+            t = new char[d_with_extra+1];
+            to_digits(t, e, d_with_extra);
+           }
+           else{
+            t = new char[d+1];
+            to_digits(t, e, d);
+           }
+
+           if (fixed) {
+             // fix the string if it's been computed incorrectly
+             // round here in the decimal string if required
+             round_string(t, d + 1 , &off);
+
+             if (off > 0) {
+               for (i = 0; i < off; i++) s += t[i];
+               if (precision > 0) {
+                 s += '.';
+                 for (j = 0; j < precision; j++, i++) s += t[i];
+               }
+             } else {
+               s += "0.";
+               if (off < 0) s.append(-off, '0');
+               for (i = 0; i < d; i++) s += t[i];
+             }
+           } else {
+             s += t[0];
+             if (precision > 0) s += '.';
+
+             for (i = 1; i <= precision; i++)
+               s += t[i];
+
+           }
+         delete [] t;
+         }
+       }
+
+       // trap for improper offset with large values
+       // without this trap, output of values of the for 10^j - 1 fail for j > 28
+       // and are output with the point in the wrong place, leading to a dramatically off value
+       if(fixed && (precision > 0)){
+         // make sure that the value isn't dramatically larger
+         double from_string = atof(s.c_str());
+
+         // if this ratio is large, then we've got problems
+         if( fabs( from_string / this->data[0] ) > 3.0F ){
+
+            // loop on the string, find the point, move it up one
+            // don't act on the first character
+            for(i=1; i < s.length(); i++){
+               if(s[i] == '.'){
+                  s[i] = s[i-1] ;
+                  s[i-1] = '.' ;
+                  break;
+               }
+            }
+
+            from_string = atof(s.c_str());
+            // if this ratio is large, then the string has not been fixed
+            if( fabs( from_string / this->data[0] ) > 3.0F ){
+               Double<T>::error("Re-rounding unsuccessful in large number fixed point trap.") ;
+            }
+         }
+       }
+
+
+       if (!fixed && !this->is_inf()) {
+         /* Fill in exponent part */
+         s += uppercase ? 'E' : 'e';
+         append_expn(s, e);
+       }
+     }
+
+     /* Fill in the blanks */
+     int len = s.length();
+     if (len < width) {
+       int delta = width - len;
+       if ((fmt & std::ios_base::internal) != 0) {
+         if (sgn)
+           s.insert(static_cast<std::string::size_type>(1), delta, fill);
+         else
+           s.insert(static_cast<std::string::size_type>(0), delta, fill);
+       } else if ((fmt & std::ios_base::left) != 0) {
+         s.append(delta, fill);
+       } else {
+         s.insert(static_cast<std::string::size_type>(0), delta, fill);
+       }
+     }
+
+     return s;
+   }
+
+   __cuda_callable__
+   inline void round_string(char *s, int precision, int *offset){
+	/*
+	 Input string must be all digits or errors will occur.
+	 */
+
+	int i;
+	int D = precision ;
+
+	/* Round, handle carry */
+	  if (s[D-1] >= '5') {
+	    s[D-2]++;
+
+	    i = D-2;
+	    while (i > 0 && s[i] > '9') {
+	      s[i] -= 10;
+	      s[--i]++;
+	    }
+	  }
+
+	  /* If first digit is 10, shift everything. */
+	  if (s[0] > '9') {
+	    // e++; // don't modify exponent here
+	    for (i = precision; i >= 2; i--) s[i] = s[i-1];
+	    s[0] = '1';
+	    s[1] = '0';
+
+	    (*offset)++ ; // now offset needs to be increased by one
+	    precision++ ;
+	  }
+
+	  s[precision] = 0; // add terminator for array
+}
+
+   template< typename T >
+   void Double<T>::to_digits(char *s, int &expn, const int precision) const {
+     const int D = precision + 1;  /* number of digits to compute */
+
+     Double<T> r = abs(*this);
+       /* exponent */
+     int i;
+     int d;
+
+     if (data[0] == 0.0F) {
+       /* this == 0.0 */
+       expn = 0;
+       for (i = 0; i < precision; i++) s[i] = '0';
+       return;
+     }
+
+     /* First determine the (approximate) exponent. */
+     int e = static_cast<int>(std::floor(std::log10(std::abs(data[0]))));
+
+	   if constexpr (std::is_same_v<T, double>) {
+	      if (e < -300) {
+	         /*r *= Double<T>(10.0F) ^ 300; // *10^300
+	         r /= Double<T>(10.0F) ^ (e + 300);*/
+	         r = ldexp(r, 53);
+	         r *= Double<T>(10.0F) ^ e;
+	         r = ldexp(r, -53);
+	      } else if (e > 300) {
+	         r = ldexp(r, -53);
+	         r /= Double<T>(10.0F) ^ e;
+	         r = ldexp(r, 53);
+	      } else {
+	         r /= Double<T>(10.0F) ^ e;
+	      }
+	   } else if constexpr (std::is_same_v<T, float>) {
+         if (e < -30) {
+             /*r *= Double<T>(10.0F) ^ 15;      // *10^30
+             r /= Double<T>(10.0F) ^ (e + 15);*/
+            r = ldexp(r, 24);
+            r *= Double<T>(10.0F) ^ e;
+            r = ldexp(r, -24);
+         } else if (e > 30) {
+             r = ldexp(r, -24);               // Scale by 2^-24 (float precision)
+             r /= Double<T>(10.0F) ^ e;
+             r = ldexp(r, 24);                // Scale back by 2^24
+         } else {
+             r /= Double<T>(10.0F) ^ e;
+         }
+	   }
+
+     /* Fix exponent if we are off by one */
+     if (r >= 10.0F) {
+       r /= 10.0F;
+       ++e;
+     } else if (r < 1.0F) {
+       r *= 10.0F;
+       --e;
+     }
+
+     if (r >= 10.0F || r < 1.0F) {
+       Double<T>::error("(Double<T>::to_digits): can't compute exponent. exp ");
+       return;
+     }
+
+     /* Extract the digits */
+     for (i = 0; i < D; i++) {
+       d = static_cast<int>(r[0]);
+       r -= static_cast<T>(d);
+       r *= 10.0F;
+
+       s[i] = static_cast<char>(d + '0');
+     }
+
+     /* Fix out of range digits. */
+     for (i = D-1; i > 0; i--) {
+       if (s[i] < '0') {
+         s[i-1]--;
+         s[i] += 10;
+       } else if (s[i] > '9') {
+         s[i-1]++;
+         s[i] -= 10;
+       }
+     }
+
+     if (s[0] <= '0') {
+       Double<T>::error("(Double<T>::to_digits): non-positive leading digit.");
+       return;
+     }
+
+     /* Round, handle carry */
+     if (s[D-1] >= '5') {
+       s[D-2]++;
+
+       i = D-2;
+       while (i > 0 && s[i] > '9') {
+         s[i] -= 10;
+         s[--i]++;
+       }
+     }
+
+     /* If first digit is 10, shift everything. */
+     if (s[0] > '9') {
+       ++e;
+       for (i = precision; i >= 2; i--) s[i] = s[i-1];
+       s[0] = '1';
+       s[1] = '0';
+     }
+
+     s[precision] = 0;
+     expn = e;
+   }
+
+   __cuda_callable__
+   inline void append_expn(std::string &str, int expn) {
+     int k;
+
+     str += (expn < 0 ? '-' : '+');
+     expn = std::abs(expn);
+
+     if (expn >= 100) {
+       k = (expn / 100);
+       str += '0' + k;
+       expn -= 100*k;
+     }
+
+     k = (expn / 10);
+     str += '0' + k;
+     expn -= 10*k;
+
+     str += '0' + expn;
+   }
+
+   template< typename T >
+   __cuda_callable__
+     constexpr int Double<T>::get_default_precision() {
+           if constexpr (std::is_same_v<T, float>)
+               return 14;
+           else if constexpr (std::is_same_v<T, double>)
+               return 32;
+           else
+               return 6; // fallback for other types
+       }
 
 }  // namespace TNL::Arithmetics
 
