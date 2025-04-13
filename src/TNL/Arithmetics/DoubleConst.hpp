@@ -1,9 +1,16 @@
-//
-// Created by stloufra on 4/5/25.
-//
+// SPDX-FileComment: This file is part of TNL - Template Numerical Library (https://tnl-project.org/)
+// SPDX-License-Identifier: MIT
+
+/***
+ * Authors:
+ * Oberhuber Tomas, tomas.oberhuber@fjfi.cvut.cz
+ * Stloukal Frantisek, fstlouka@cern.ch
+ */
 
 #ifndef DOUBLECONST_H
 #define DOUBLECONST_H
+
+#pragma once
 
 #include "Double.h"
 #include <TNL/Assert.h>
@@ -33,6 +40,8 @@ namespace TNL::Arithmetics
       {
          return Double<float>(2.71828174591064453e+00f, 8.25484036681700672e-08f);
       }
+
+      return Double<T>::_nan();
    }
 
    template< typename T >
@@ -47,6 +56,7 @@ namespace TNL::Arithmetics
       {
          return 1.42108547152020e-14f; //2^-46
       }
+     return Double<T>::_nan();
    }
 
   template< typename T >
@@ -60,6 +70,7 @@ namespace TNL::Arithmetics
       {
          return Double<T> (6.93147182464599609e-01f, -1.90465421212593355e-09f);
       }
+      return Double<T>::_nan();
    }
 
    template< typename T >
@@ -73,7 +84,156 @@ namespace TNL::Arithmetics
       {
          return Double<T> (2.30258512496948e+00f, -3.19754356326030e-08f);
       }
+      return Double<T>::_nan();
    }
+
+//--------------------------- PI ---------------------------
+
+   template< typename T >
+   __host__ __device__ constexpr Double<T>  Double< T >::_2pi()
+   {
+      if constexpr ( std::is_same<T, double>::value )
+      {
+        return Double<T>(6.283185307179586232e+00,2.449293598294706414e-16);
+      }
+      else if constexpr ( std::is_same<T, float>::value )
+      {
+         return Double<T> (6.2831854820e+00f, -1.7484555315e-07f);
+      }
+      return Double<T>::_nan();
+   }
+
+   template< typename T >
+   __host__ __device__ constexpr Double<T>  Double< T >::_pi2()
+   {
+      if constexpr ( std::is_same<T, double>::value )
+      {
+        return Double<T>(1.570796326794896558e+00,6.123233995736766036e-17);
+      }
+      else if constexpr ( std::is_same<T, float>::value )
+      {
+         return Double<T> (1.5707963705e+00f, -4.3711388287e-08f);
+      }
+      return Double<T>::_nan();
+   }
+
+   template< typename T >
+   __host__ __device__ constexpr Double<T>  Double< T >::_pi16()
+   {
+      if constexpr ( std::is_same<T, double>::value )
+      {
+        return Double<T>(1.963495408493620697e-01,7.654042494670957545e-18);
+      }
+      else if constexpr ( std::is_same<T, float>::value )
+      {
+         return Double<T> (1.9634954631e-01f, -5.4639235358e-09f );
+      }
+      return Double<T>::_nan();
+   }
+
+   template< typename T >
+   __host__ __device__ constexpr Double<T>  Double< T >::_pi()
+   {
+      if constexpr ( std::is_same<T, double>::value )
+      {
+        return Double<T>(3.141592653589793116e+00, 1.224646799147353207e-16);
+      }
+      else if constexpr ( std::is_same<T, float>::value )
+      {
+         return Double<T> (3.1415927410e+00f, -8.7422776573e-08f);
+      }
+      return Double<T>::_nan();
+   }
+
+   template< typename T >
+   __host__ __device__ constexpr Double<T>  Double< T >::_pi4()
+   {
+      if constexpr ( std::is_same<T, double>::value )
+      {
+        return Double<T>(7.853981633974482790e-01,3.061616997868383018e-17);
+      }
+      else if constexpr ( std::is_same<T, float>::value ) {
+         return Double<T> (7.8539818525e-01f, -2.1855694143e-08f);
+      }
+      return Double<T>::_nan();
+   }
+
+   template< typename T >
+   __host__ __device__ constexpr Double<T>  Double< T >::_3pi4()
+   {
+      if constexpr ( std::is_same<T, double>::value )
+      {
+         return Double<T>(2.356194490192344837e+00,9.1848509936051484375e-17);
+      }
+      else if constexpr ( std::is_same<T, float>::value ) {
+         return Double<T> (2.3561944962e+00f, -5.9624403193e-09f );
+      }
+      return Double<T>::_nan();
+   }
+
+
+     template< typename T>
+   __host__ __device__
+    constexpr Double<T> Double< T >::sin_table(const int idx)
+   {
+          TNL_ASSERT_GE( idx, 0, "Can't access element of TNL::Double<T>::sin_table() at index lower than 0.");
+     TNL_ASSERT_LE( idx, 4, "Can't access element of TNL::Double<T>::sin_table() at index higher than its size-1.");
+
+     if constexpr ( std::is_same<T, double>::value )
+      {
+        constexpr double sin_tab[4][2] = {
+           {1.950903220161282758e-01, -7.991079068461731263e-18},
+           {3.826834323650897818e-01, -1.005077269646158761e-17},
+           {5.555702330196021776e-01,  4.709410940561676821e-17},
+           {7.071067811865475727e-01, -4.833646656726456726e-17}
+         };
+
+        return Double<double> (sin_tab[idx][0], sin_tab[idx][1]);
+      }
+      else if constexpr ( std::is_same<T, float>::value )
+      {
+        constexpr float sin_tab[4][2] = {
+            { 1.9509032369e-01f, -1.6704714279e-09f },
+            { 3.8268342614e-01f, 6.2233507236e-09f },
+            { 5.5557024479e-01f, -1.1769521358e-08f },
+            { 7.0710676908e-01f, 1.2101617486e-08f }};
+
+        return Double<float> (sin_tab[idx][0], sin_tab[idx][1]);
+      }
+      return Double<T>::_nan();
+   };
+
+template< typename T>
+   __host__ __device__
+    constexpr Double<T> Double< T >::cos_table(const int idx)
+   {
+
+     TNL_ASSERT_GE( idx, 0, "Can't access element of TNL::Double<T>::cos_table() at index lower than 0.");
+     TNL_ASSERT_LE( idx, 4, "Can't access element of TNL::Double<T>::cos_table() at index higher than its size-1.");
+
+     if constexpr ( std::is_same<T, double>::value )
+      {
+        constexpr double cos_tab[4][2] = {
+           {1.950903220161282758e-01, -7.991079068461731263e-18},
+           {3.826834323650897818e-01, -1.005077269646158761e-17},
+           {5.555702330196021776e-01,  4.709410940561676821e-17},
+           {7.071067811865475727e-01, -4.833646656726456726e-17}
+         };
+
+        return Double<double> (cos_tab[idx][0], cos_tab[idx][1]);
+      }
+      else if constexpr ( std::is_same<T, float>::value )
+      {
+        constexpr float cos_tab[4][2] = {
+            { 1.9509032369e-01f, -1.6704714279e-09f },
+            { 3.8268342614e-01f, 6.2233507236e-09f },
+            { 5.5557024479e-01f, -1.1769521358e-08f },
+            { 7.0710676908e-01f, 1.2101617486e-08f }};
+
+        return Double<float> (cos_tab[idx][0], cos_tab[idx][1]);
+      }
+      return Double<T>::_nan();
+   };
 
    template< typename T >
    __host__ __device__ constexpr Double<T>  Double< T >::_nan()
@@ -136,7 +296,7 @@ namespace TNL::Arithmetics
 
         return Double<float> (invFac[idx][0], invFac[idx][1]);
       }
-
+      return Double::_nan();
    };
 
 }

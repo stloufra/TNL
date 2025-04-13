@@ -102,21 +102,27 @@ public:
    T data[ 2 ];
 
    __host__ __device__ static constexpr T getNaN();
-
    __host__ __device__ static constexpr T getInf();
 
 	public:
 
    //-----DEFINED IN DOUBLECONSTANTS.HPP-----
+
    __host__ __device__ static constexpr Double<T> _e();
-
    __host__ __device__ static constexpr Double<T> _log2();
-
    __host__ __device__ static constexpr Double<T> _log10();
 
    __host__ __device__ static constexpr Double<T> _nan();
-
    __host__ __device__ static constexpr Double<T> _inf();
+
+   __host__ __device__ static constexpr Double<T> _2pi();
+   __host__ __device__ static constexpr Double<T> _pi();
+   __host__ __device__ static constexpr Double<T> _pi2();
+   __host__ __device__ static constexpr Double<T> _pi4();
+   __host__ __device__ static constexpr Double<T> _pi16();
+   __host__ __device__ static constexpr Double<T> _3pi4();
+   __host__ __device__ static constexpr Double<T> sin_table(int idx);
+   __host__ __device__ static constexpr Double<T> cos_table(int idx);
 
    __host__ __device__ static constexpr T _eps();
 
@@ -197,7 +203,7 @@ public:
    __cuda_callable__
     [[nodiscard]] bool is_nan() const;
 
-   __cuda_callable__
+   __host__
     [[nodiscard]] std::string to_string( int precision = get_default_precision(),
         int width = 0,
         std::ios_base::fmtflags fmt = std::ios_base::fmtflags(0),
@@ -205,6 +211,10 @@ public:
         bool uppercase = false,
         char fill = ' ') const;
 
+   __host__ __device__
+    [[nodiscard]] char* to_cstr(  int precision = get_default_precision(),
+       bool uppercase = false,
+       bool showpos = false) const;
    __cuda_callable__
     void to_digits(char *s, int &expn, int precision) const;
 
@@ -419,6 +429,60 @@ public:
    template< typename T >
    __cuda_callable__
    Double<T> log(const Double<T> &A);
+//-------------GONIOMETRIC FUNCTIONS--------------
+
+
+
+   template< typename T >
+   __cuda_callable__
+   Double<T> sin(const Double<T>  &A);
+
+   template< typename T >
+   __cuda_callable__
+   Double<T> cos(const Double<T>  &A);
+
+   template< typename T >
+   __cuda_callable__
+   Double<T> tan(const Double<T>  &A);
+
+
+/*QD_API void sincos(const Double<T>  &a, Double<T>  &sin_a, Double<T>  &cos_a);
+
+ template< typename T >
+   __cuda_callable__
+   Double<T> asin(const Double<T>  &a);
+ template< typename T >
+   __cuda_callable__
+   Double<T> acos(const Double<T>  &a);
+ template< typename T >
+   __cuda_callable__
+   Double<T> atan(const Double<T>  &a);
+ template< typename T >
+   __cuda_callable__
+   Double<T> atan2(const Double<T>  &y, const Double<T>  &x);
+
+ template< typename T >
+   __cuda_callable__
+   Double<T> sinh(const Double<T>  &a);
+ template< typename T >
+   __cuda_callable__
+   Double<T> cosh(const Double<T>  &a);
+ template< typename T >
+   __cuda_callable__
+   Double<T> tanh(const Double<T>  &a);
+QD_API void sincosh(const Double<T>  &a,
+                      Double<T>  &sinh_a, Double<T>  &cosh_a);
+
+ template< typename T >
+   __cuda_callable__
+   Double<T> asinh(const Double<T>  &a);
+ template< typename T >
+   __cuda_callable__
+   Double<T> acosh(const Double<T>  &a);
+ template< typename T >
+   __cuda_callable__
+   Double<T> atanh(const Double<T>  &a); */
+
 
 //----------------HELP FUNCTIONS------------------
    template< typename T >
@@ -493,6 +557,8 @@ public:
 
 }  // namespace TNL::Arithmetics
 #include <TNL/Arithmetics/DoubleConst.hpp>
+#include <TNL/Arithmetics/DoubleIO.h>
+#include <TNL/Arithmetics/DoubleGonio.h>
 #include <TNL/Arithmetics/Double.hpp>
 
 #endif //TNL_Arithmetics_DOUBLE_H
