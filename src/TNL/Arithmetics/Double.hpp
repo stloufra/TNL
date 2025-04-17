@@ -907,6 +907,11 @@ template< typename T, typename U >
 template< typename T>
    __cuda_callable__
    inline Double<T> nroot(const Double<T> &A, int n) {
+      //BUGGY SO hot fix
+
+	   Double<T> N(1/static_cast<double>(n));
+	   return pow(A,N);
+
 	   /* Strategy:  Use Newton iteration for the function
 
                    f(x) = x^(-n) - a
@@ -919,7 +924,7 @@ template< typename T>
              a^{1/n} by taking the reciprocal.
            */
 
-	   if (n <= 0) {
+	  /* if (n <= 0) {
 	      Double<T>::error("(Double<T>::nroot): N must be positive.");
 	      return Double<T>::_nan();
 	   }
@@ -939,15 +944,15 @@ template< typename T>
 	   if (A.is_zero())
 	      return 0.0F;
 
-	   /* Note  a^{-1/n} = exp(-log(a)/n) */
+	   //Note  a^{-1/n} = exp(-log(a)/n)
 	   Double<T> r = abs(A);
 	   Double<T> x = std::exp(-std::log(r[0]) / n);
 
-	   /* Perform Newton's iteration. */
+	   // Perform Newton's iteration.
 	   x += x * (1.0F - r * npwr(x, n)) / static_cast<T>(n);
 	   if (A[0] < 0.0F)
 	      x = -x;
-	   return 1.0F/x;
+	   return 1.0F/x;*/
 	}
 
    template< typename T >
@@ -1234,6 +1239,31 @@ template< typename T >
       d[1] = 0.0F;
 
    }
+
+ template< typename T >
+    __cuda_callable__
+inline Double<T> nint(const Double<T> &A) {
+  double hi = nint(A[0]);
+  double lo;
+
+  if (hi == A[0]) {
+    /* High word is an integer already.  Round the low word.*/
+    lo = nint(A[1]);
+
+    /* Renormalize. This is needed if x[0] = some integer, x[1] = 1/2.*/
+    hi = quick_two_sum(hi, lo, lo);
+  } else {
+    /* High word is not an integer. */
+    lo = 0.0;
+    if (std::abs(hi-A[0]) == 0.5 && A[1] < 0.0) {
+      /* There is a tie in the high word, consult the low word
+         to break the tie. */
+      hi -= 1.0;      /* NOTE: This does not cause INEXACT. */
+    }
+  }
+
+  return Double<T>(hi, lo);
+}
 
    template< typename T , typename U >
    inline __cuda_callable__

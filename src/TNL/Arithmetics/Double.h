@@ -446,8 +446,11 @@ public:
    Double<T> tan(const Double<T>  &A);
 
 
-/*QD_API void sincos(const Double<T>  &a, Double<T>  &sin_a, Double<T>  &cos_a);
+ template< typename T >
+   __cuda_callable__ void sincos(const Double<T>  &a, Double<T>  &sin_a, Double<T>  &cos_a);
 
+
+/*
  template< typename T >
    __cuda_callable__
    Double<T> asin(const Double<T>  &a);
@@ -483,6 +486,15 @@ QD_API void sincosh(const Double<T>  &a,
    __cuda_callable__
    Double<T> atanh(const Double<T>  &a); */
 
+//-------------I/O functions--------------
+   template<typename T>
+   std::ostream &operator<<(std::ostream &os, const Double<T> &DD);
+
+   __cuda_callable__
+   inline void append_expn(std::string &str, int expn);
+
+   __cuda_callable__
+   inline void round_string(char *s, int precision, int *offset);
 
 //----------------HELP FUNCTIONS------------------
    template< typename T >
@@ -503,15 +515,9 @@ QD_API void sincosh(const Double<T>  &a,
    __cuda_callable__
    Double<T> mul_pwr2(const Double<T> &A, T b);
 
-//-------------I/O functions--------------
-   template<typename T>
-   std::ostream &operator<<(std::ostream &os, const Double<T> &DD);
-
-   __cuda_callable__
-   inline void append_expn(std::string &str, int expn);
-
-   __cuda_callable__
-   inline void round_string(char *s, int precision, int *offset);
+   template< typename T >
+    __cuda_callable__
+   inline Double<T> nint(const Double<T> &A);
 
 //TODO: HALF AND INTO COMMON .H
 //ulp chyba pri souctu zpet

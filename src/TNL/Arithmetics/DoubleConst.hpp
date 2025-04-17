@@ -56,7 +56,7 @@ namespace TNL::Arithmetics
       {
          return 1.42108547152020e-14f; //2^-46
       }
-     return Double<T>::_nan();
+     return std::numeric_limits<T>::quiet_NaN();
    }
 
   template< typename T >
@@ -68,7 +68,7 @@ namespace TNL::Arithmetics
       }
       else if constexpr ( std::is_same<T, float>::value )
       {
-         return Double<T> (6.93147182464599609e-01f, -1.90465421212593355e-09f);
+         return Double<T>(6.93147182464599609e-01f, -1.90465421212593355e-09f);
       }
       return Double<T>::_nan();
    }
@@ -82,7 +82,7 @@ namespace TNL::Arithmetics
       }
       else if constexpr ( std::is_same<T, float>::value )
       {
-         return Double<T> (2.30258512496948e+00f, -3.19754356326030e-08f);
+         return Double<T>(2.30258512496948e+00f, -3.19754356326030e-08f);
       }
       return Double<T>::_nan();
    }
@@ -98,7 +98,7 @@ namespace TNL::Arithmetics
       }
       else if constexpr ( std::is_same<T, float>::value )
       {
-         return Double<T> (6.2831854820e+00f, -1.7484555315e-07f);
+         return Double<T>(6.2831854820e+00f, -1.7484555315e-07f);
       }
       return Double<T>::_nan();
    }
@@ -112,7 +112,7 @@ namespace TNL::Arithmetics
       }
       else if constexpr ( std::is_same<T, float>::value )
       {
-         return Double<T> (1.5707963705e+00f, -4.3711388287e-08f);
+         return Double<T>(1.5707963705e+00f, -4.3711388287e-08f);
       }
       return Double<T>::_nan();
    }
