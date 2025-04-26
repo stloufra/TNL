@@ -14,6 +14,7 @@
 #pragma once
 
 #include "Double.h"
+
 #include <TNL/Assert.h>
 
 namespace TNL::Arithmetics {
@@ -81,9 +82,50 @@ Double< T >::Double( double rhs )
 }
 
 template< typename T >
+template< typename U >
 __cuda_callable__
-constexpr
-T&
+constexpr Double< T >::Double( const Double< U >& Other )
+{
+   if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
+      T rhs_lo;
+      T rhs_hi;
+      split( Other[ 0 ], rhs_hi, rhs_lo );
+      data[ 0 ] = rhs_hi;
+      data[ 1 ] = rhs_lo;
+   }
+   else if constexpr( std::is_same_v< U, float > && std::is_same_v< T, double > ) {
+      data[ 0 ] = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ), data[ 1 ] );
+   }
+   else {
+      TNL_ASSERT_TRUE( 1, "Can't convert Double<T> from Double<U> for this specific set." );
+   }
+}
+
+template< typename T >
+template< typename U >
+__cuda_callable__
+constexpr Double< T >&
+Double< T >::operator=( const Double< U >& Other )
+{
+   if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
+      T rhs_lo;
+      T rhs_hi;
+      split( Other[ 0 ], rhs_hi, rhs_lo );
+      data[ 0 ] = rhs_hi;
+      data[ 1 ] = rhs_lo;
+   }
+   else if constexpr( std::is_same_v< U, float > && std::is_same_v< T, double > ) {
+      data[ 0 ] = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ), data[ 1 ] );
+   }
+   else {
+      TNL_ASSERT_TRUE( 1, "Can't convert Double<T> from Double<U> for this specific set." );
+   }
+   return *this;
+}
+
+template< typename T >
+__cuda_callable__
+constexpr T&
 Double< T >::operator[]( int idx )
 {
    TNL_ASSERT_GE( idx, 0, "Can't access element of TNL::Double<T> at index lower than 0." );
@@ -1311,8 +1353,7 @@ ceil( const Double< T >& A )
 
 template< typename T >
 __cuda_callable__
-constexpr
-Double< T >::operator T() const
+constexpr Double< T >::operator T() const
 {
    return data[ 0 ];
 }

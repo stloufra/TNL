@@ -8,43 +8,43 @@
  */
 
 #ifndef TNL_Arithmetics_DOUBLE_H
-#define TNL_Arithmetics_DOUBLE_H
+   #define TNL_Arithmetics_DOUBLE_H
 
-#pragma once
+   #pragma once
 
-#define DOUBLE_SPLITTER 134217729.0                // = 2^27 + 1
-#define DOUBLE_SPLIT_THRESH 6.69692879491417e+299  // = 2^996 (1023-27)
-#define FLOAT_SPLITTER 4097.0                      // = 2^12 + 1
-#define FLOAT_SPLIT_THRESH 4.15383748682786e+34    // = 2^115 (127-12)
+   #define DOUBLE_SPLITTER 134217729.0                // = 2^27 + 1
+   #define DOUBLE_SPLIT_THRESH 6.69692879491417e+299  // = 2^996 (1023-27)
+   #define FLOAT_SPLITTER 4097.0                      // = 2^12 + 1
+   #define FLOAT_SPLIT_THRESH 4.15383748682786e+34    // = 2^115 (127-12)
 
-#include <cmath>
-#include <cstdio>
-#include <iostream>
-#include <string>
-#include <TNL/Backend/Macros.h>
-#include <TNL/Math.h>
-#include <TNL/MPI/getDataType.h>
-#include <limits>
+   #include <cmath>
+   #include <cstdio>
+   #include <iostream>
+   #include <string>
+   #include <TNL/Backend/Macros.h>
+   #include <TNL/Math.h>
+   #include <TNL/MPI/getDataType.h>
+   #include <limits>
 
-#ifdef isnan
-   #undef isnan
-#endif
+   #ifdef isnan
+      #undef isnan
+   #endif
 
-#ifdef isfinite
-   #undef isfinite
-#endif
+   #ifdef isfinite
+      #undef isfinite
+   #endif
 
-#ifdef isinf
-   #undef isinf
-#endif
+   #ifdef isinf
+      #undef isinf
+   #endif
 
-#ifdef max
-   #undef max
-#endif
+   #ifdef max
+      #undef max
+   #endif
 
-#ifdef min
-   #undef min
-#endif
+   #ifdef min
+      #undef min
+   #endif
 
 //TODO: FMS
 
@@ -198,16 +198,24 @@ public:
    constexpr Double( const Double& other ) = default;
    __cuda_callable__
    constexpr Double( Double&& other ) noexcept = default;
+   template< typename U >
+   __cuda_callable__
+   constexpr Double( const Double< U >& other );
+
    __cuda_callable__
    constexpr Double&
    operator=( const Double& other ) = default;
    __cuda_callable__
    constexpr Double&
    operator=( Double&& other ) noexcept = default;
+   template< typename U >
+   __cuda_callable__
+   constexpr Double&
+   operator=( const Double< U >& Other );
 
    __cuda_callable__
-   explicit
-   constexpr operator T() const;
+   explicit constexpr
+   operator T() const;
 
    __cuda_callable__
    constexpr T&
@@ -279,7 +287,7 @@ public:
    static Double< T >
    accurate_div( const Double< T >& A, const Double< T >& B );
 
-    __cuda_callable__
+   __cuda_callable__
    static void
    error( const char* msg );
 
@@ -764,13 +772,13 @@ struct IsScalarType< Arithmetics::Double< T > > : public std::true_type
 {};
 }  // namespace TNL
 
-#ifdef HAVE_MPI
+   #ifdef HAVE_MPI
 namespace TNL::MPI {
 template< typename T >
 struct TypeResolver< Arithmetics::Double< T > > : public TypeResolver< T >
 {};
 }  // namespace TNL::MPI
-#endif
+   #endif
 
 #endif  //TNL_Arithmetics_DOUBLE_H
 
@@ -784,4 +792,3 @@ struct TypeResolver< Arithmetics::Double< T > > : public TypeResolver< T >
 #undef DOUBLE_SPLIT_THRESH
 #undef FLOAT_SPLITTER
 #undef FLOAT_SPLIT_THRESH
-
