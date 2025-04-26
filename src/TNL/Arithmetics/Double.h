@@ -786,7 +786,7 @@ struct TypeResolver< Arithmetics::Double< T > > : public TypeResolver< T >
 #include <TNL/Arithmetics/DoubleIO.h>
 #include <TNL/Arithmetics/DoubleGonio.h>
 #include <TNL/Arithmetics/Double.hpp>
-#include <TNL/Arithmetics/DoubleTNLcomp.h>
+//#include <TNL/Arithmetics/DoubleTNLcomp.h>
 
 #undef DOUBLE_SPLITTER
 #undef DOUBLE_SPLIT_THRESH
