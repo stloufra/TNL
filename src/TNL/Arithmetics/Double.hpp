@@ -247,7 +247,7 @@ Double< T >::sloppy_add( const Double< T >& a, const Double< T >& b )
 
 // end of methods begin of functions
 
-template< typename T, typename U >
+template< typename T, typename U , std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline Double< T >
 operator+( const Double< T >& A, const U& b )
@@ -275,7 +275,7 @@ operator+( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline Double< T >
 operator+( const U& b, const Double< T >& A )
@@ -352,7 +352,7 @@ Double< T >::operator-=( const Double< T >& A )
 #endif
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline Double< T >
 operator-( const Double< T >& A, const U& b )
@@ -405,7 +405,7 @@ operator-( const Double< T >& A, const Double< T >& B )
 #endif
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline Double< T >
 operator-( const U& b, const Double< T >& A )
@@ -468,7 +468,7 @@ Double< T >::operator*=( const Double< T >& A )
    return *this;
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline Double< T >
 operator*( const Double< T >& A, const U& b )
@@ -510,7 +510,7 @@ operator*( const Double< T >& A, const Double< T >& B )
    return Double< T >( p1, p2 );
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline Double< T >
 operator*( const U& b, const Double< T >& A )
@@ -539,7 +539,7 @@ Double< T >::operator/=( const Double< T >& A )
    return *this;
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline Double< T >
 operator/( const Double< T >& A, const U& b )
@@ -654,7 +654,7 @@ operator/( const Double< T >& A, const Double< T >& B )
 #endif
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline Double< T >
 operator/( const U& b, const Double< T >& A )
@@ -663,7 +663,7 @@ operator/( const U& b, const Double< T >& A )
 }
 
 //-----------------EQUALITY-----------------
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline bool
 operator==( const Double< T >& A, const U& b )
@@ -677,7 +677,7 @@ operator==( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline bool
 operator==( const U& a, const Double< T >& B )
@@ -695,7 +695,7 @@ operator==( const Double< T >& A, const Double< T >& B )
 
 //LESS OR EQUAL TO
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline bool
 operator<=( const Double< T >& A, const U& b )
@@ -709,7 +709,7 @@ operator<=( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline bool
 operator<=( const U& a, const Double< T >& B )
@@ -727,7 +727,7 @@ operator<=( const Double< T >& A, const Double< T >& B )
 
 //GREATER OR EQUAL
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline bool
 operator>=( const Double< T >& A, const U& b )
@@ -741,7 +741,7 @@ operator>=( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline bool
 operator>=( const U& a, const Double< T >& B )
@@ -759,7 +759,7 @@ operator>=( const Double< T >& A, const Double< T >& B )
 
 //LESS THAN
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline bool
 operator<( const Double< T >& A, const U& b )
@@ -773,7 +773,7 @@ operator<( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline bool
 operator<( const U& a, const Double< T >& B )
@@ -791,7 +791,7 @@ operator<( const Double< T >& A, const Double< T >& B )
 
 //GREATER THAN
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline bool
 operator>( const Double< T >& A, const U& b )
@@ -805,7 +805,7 @@ operator>( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline bool
 operator>( const U& a, const Double< T >& B )
@@ -823,7 +823,7 @@ operator>( const Double< T >& A, const Double< T >& B )
 
 //NOT EQUAL
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline bool
 operator!=( const Double< T >& A, const U& b )
@@ -837,7 +837,7 @@ operator!=( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline bool
 operator!=( const U& a, const Double< T >& B )
@@ -873,7 +873,7 @@ sqr( const Double< T >& A )
    return Double< T >( s1, s2 );
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline Double< T >
 sqr( const U& a )
@@ -962,7 +962,7 @@ sqrt( const Double< T >& A )
 
 /* Computes the square root of a U d in Double<T> precision.
    NOTE: d must not be negative.                                   */
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 __cuda_callable__
 inline Double< T >
 sqrt( U d )
@@ -1395,7 +1395,7 @@ nint( const Double< T >& A )
    return Double< T >( hi, lo );
 }
 
-template< typename T, typename U >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int >  >
 inline __cuda_callable__
 void
 split( T value, U& high, U& low )
