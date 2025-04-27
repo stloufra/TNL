@@ -42,13 +42,13 @@ Double< T >::Double( int value )
    data[ 1 ] = 0.0F;
 }
 
-template< typename T >
+/*template< typename T >
 __cuda_callable__
 Double< T >::Double( u_int32_t value )
 {
    data[ 0 ] = static_cast< T >( value );
    data[ 1 ] = 0.0F;
-}
+}*/
 
 template< typename T >
 __cuda_callable__
@@ -71,7 +71,7 @@ Double< T >::Double( double rhs )
    if constexpr( std::is_same_v< T, float > ) {
       T rhs_lo;
       T rhs_hi;
-      split( rhs, rhs_hi, rhs_lo );
+      split( rhs, rhs_hit , rhs_lo );
       data[ 0 ] = rhs_hi;
       data[ 1 ] = rhs_lo;
    }
@@ -122,6 +122,34 @@ Double< T >::operator=( const Double< U >& Other )
    }
    return *this;
 }
+
+/*template< typename T >
+__cuda_callable__
+constexpr Double<T>&
+Double<T>::operator=( const float& other )
+{
+   *this = Double< T >( other );
+   return *this;
+}
+
+
+template< typename T >
+__cuda_callable__
+constexpr Double<T>&
+Double<T>::operator=( const double& other )
+{
+   *this = Double< T >( other );
+   return *this;
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Double<T>&
+Double<T>::operator=( const int& other )
+{
+   *this = Double< T >( other );
+   return *this;
+}*/
 
 template< typename T >
 __cuda_callable__

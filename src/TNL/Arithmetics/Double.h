@@ -49,7 +49,6 @@
 //TODO: FMS
 
 //constxepr234
-
 //tnl cxx
 
 //solid object-oriented
@@ -112,6 +111,8 @@ private:
    getInf();
 
 public:
+   using BaseType = T;
+
    //-----DEFINED IN DOUBLECONSTANTS.HPP-----
 
    __host__
@@ -187,8 +188,8 @@ public:
    Double( T hi, T lo );
    __cuda_callable__
    Double( int );
-   __cuda_callable__
-   Double( u_int32_t );
+   //__cuda_callable__
+   //Double( u_int32_t );
    __cuda_callable__
    Double( float rhs );
    __cuda_callable__
@@ -212,6 +213,18 @@ public:
    __cuda_callable__
    constexpr Double&
    operator=( const Double< U >& Other );
+
+   /*__cuda_callable__
+   constexpr Double&
+   operator=( const float& other );
+
+   __cuda_callable__
+   constexpr Double&
+   operator=( const double& other );
+
+   __cuda_callable__
+   constexpr Double&
+   operator=( const int& other );*/
 
    __cuda_callable__
    explicit constexpr
@@ -781,13 +794,18 @@ struct TypeResolver< Arithmetics::Double< T > > : public TypeResolver< T >
 }  // namespace TNL::MPI
    #endif
 
+template<typename Test, template<typename...> class Ref>
+struct is_instantiation_of : std::false_type {};
+
+template<template<typename...> class Ref, typename... Args>
+struct is_instantiation_of<Ref<Args...>, Ref> : std::true_type {};
 #endif  //TNL_Arithmetics_DOUBLE_H
 
 #include <TNL/Arithmetics/DoubleConst.hpp>
 #include <TNL/Arithmetics/DoubleIO.h>
 #include <TNL/Arithmetics/DoubleGonio.h>
 #include <TNL/Arithmetics/Double.hpp>
-//#include <TNL/Arithmetics/DoubleTNLcomp.h>
+#include <TNL/Arithmetics/DoubleTNLcomp.h>
 
 #undef DOUBLE_SPLITTER
 #undef DOUBLE_SPLIT_THRESH
