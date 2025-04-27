@@ -15,8 +15,13 @@ namespace TNL::Meshes::Writers::detail {
 
 template< typename T >
 void
-writeValue( VTK::FileFormat format, std::ostream& str, T value )
-{
+writeValue( VTK::FileFormat format, std::ostream& str, T value_ ){
+
+   using ValueType = typename std::conditional_t<std::is_integral_v<T>,
+                                                   int,
+                                                   typename std::conditional_t<std::is_fundamental_v<T>, T, float>>;
+
+   ValueType value = ValueType( value_ );
    if( format == VTK::FileFormat::binary ) {
       value = forceBigEndian( value );
       str.write( reinterpret_cast< const char* >( &value ), sizeof( T ) );
