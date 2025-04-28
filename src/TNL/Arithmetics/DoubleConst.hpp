@@ -201,7 +201,7 @@ namespace TNL::Arithmetics
         return Double<float> (sin_tab[idx][0], sin_tab[idx][1]);
       }
       return Double<T>::_nan();
-   };
+   }
 
 template< typename T>
    __host__ __device__
@@ -233,7 +233,7 @@ template< typename T>
         return Double<float> (cos_tab[idx][0], cos_tab[idx][1]);
       }
       return Double<T>::_nan();
-   };
+   }
 
    template< typename T >
    __host__ __device__ constexpr Double<T>  Double< T >::_nan()
@@ -297,7 +297,7 @@ template< typename T>
         return Double<float> (invFac[idx][0], invFac[idx][1]);
       }
       return Double::_nan();
-   };
+   }
 
 }
 #endif //DOUBLECONST_H

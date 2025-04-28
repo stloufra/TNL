@@ -416,7 +416,6 @@ Double< T >::to_cstr( int precision, bool uppercase, bool showpos ) const
          realPrecision = precision <= 8 ? precision : 8;
 
       maxPrecision = precision <= 15 ? precision : 15;
-      ;
    }
    else if constexpr( std::is_same_v< T, double > ) {
       if( this->data[ 1 ] != 0.0F )

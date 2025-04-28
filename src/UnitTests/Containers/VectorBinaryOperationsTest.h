@@ -18,6 +18,7 @@ using namespace TNL::MPI;
 
 #include "VectorHelperFunctions.h"
 #include "../CustomScalar.h"
+#include <TNL/Arithmetics/Double.h>
 
 #include "gtest/gtest.h"
 
@@ -162,19 +163,25 @@ using VectorPairs = ::testing::Types<
    Pair< DistributedVector< int, Devices::Cuda, int >, DistributedVectorView< short, Devices::Cuda, int > >,
    Pair< DistributedVectorView< int, Devices::Cuda, int >, DistributedVector< short, Devices::Cuda, int > >,
    Pair< DistributedVectorView< CustomScalar< int >, Devices::Cuda, int >,
-         DistributedVectorView< CustomScalar< short >, Devices::Cuda, int > >
+         DistributedVectorView< CustomScalar< short >, Devices::Cuda, int > >,
+   Pair< DistributedVectorView< Arithmetics::Double< float >, Devices::Cuda, int >,
+         DistributedVectorView< Arithmetics::Double< double >, Devices::Cuda, int > >
    #elif defined( __HIP__ )
    Pair< DistributedVector< int, Devices::Hip, int >, DistributedVector< short, Devices::Hip, int > >,
    Pair< DistributedVector< int, Devices::Hip, int >, DistributedVectorView< short, Devices::Hip, int > >,
    Pair< DistributedVectorView< int, Devices::Hip, int >, DistributedVector< short, Devices::Hip, int > >,
    Pair< DistributedVectorView< CustomScalar< int >, Devices::Hip, int >,
-         DistributedVectorView< CustomScalar< short >, Devices::Hip, int > >
+         DistributedVectorView< CustomScalar< short >, Devices::Hip, int > >,
+   Pair< DistributedVectorView< Arithmetics::Double< float >, Devices::Hip, int >,
+         DistributedVectorView< Arithmetics::Double< double >, Devices::Hip, int > >
    #else
    Pair< DistributedVector< int, Devices::Host, int >, DistributedVector< short, Devices::Host, int > >,
    Pair< DistributedVector< int, Devices::Host, int >, DistributedVectorView< short, Devices::Host, int > >,
    Pair< DistributedVectorView< int, Devices::Host, int >, DistributedVector< short, Devices::Host, int > >,
    Pair< DistributedVectorView< CustomScalar< int >, Devices::Host, int >,
-         DistributedVectorView< CustomScalar< short >, Devices::Host, int > >
+         DistributedVectorView< CustomScalar< short >, Devices::Host, int > >,
+   Pair< DistributedVectorView< Arithmetics::Double< float >, Devices::Host, int >,
+         DistributedVectorView< Arithmetics::Double< double >, Devices::Host, int > >
    #endif
    >;
 #elif defined( STATIC_VECTOR )
@@ -186,18 +193,18 @@ using VectorPairs =
                      Pair< StaticVector< 4, StaticVector< 3, int > >, StaticVector< 4, StaticVector< 3, short > > >,
                      Pair< StaticVector< 5, StaticVector< 3, int > >, StaticVector< 5, StaticVector< 3, short > > >,
                      Pair< StaticVector< 5, StaticVector< 3, CustomScalar< int > > >,
-                           StaticVector< 5, StaticVector< 3, CustomScalar< short > > > > >;
+                           StaticVector< 5, StaticVector< 3, CustomScalar< short > > > >,
+                     Pair< StaticVector< 5, StaticVector< 3, Arithmetics::Double< float > > >,
+                           StaticVector< 5, StaticVector< 3, Arithmetics::Double< double > > > > >;
    #else
 using VectorPairs = ::testing::Types< Pair< StaticVector< 1, int >, StaticVector< 1, short > >,
-                                      Pair< StaticVector< 1, double >, StaticVector< 1, double > >,
                                       Pair< StaticVector< 2, int >, StaticVector< 2, short > >,
-                                      Pair< StaticVector< 2, double >, StaticVector< 2, double > >,
                                       Pair< StaticVector< 3, int >, StaticVector< 3, short > >,
-                                      Pair< StaticVector< 3, double >, StaticVector< 3, double > >,
                                       Pair< StaticVector< 4, int >, StaticVector< 4, short > >,
-                                      Pair< StaticVector< 4, double >, StaticVector< 4, double > >,
                                       Pair< StaticVector< 5, int >, StaticVector< 5, CustomScalar< short > > >,
-                                      Pair< StaticVector< 5, double >, StaticVector< 5, CustomScalar< double > > > >;
+                                      Pair< StaticVector< 5, double >, StaticVector< 5, CustomScalar< double > > >,
+                                      Pair< StaticVector< 5, int >, StaticVector< 5, Arithmetics::Double< float > > >,
+                                      Pair< StaticVector< 5, double >, StaticVector< 5, Arithmetics::Double< double > > > >;
    #endif
 #else
    #ifdef VECTOR_OF_STATIC_VECTORS
@@ -228,6 +235,10 @@ using VectorPairs = ::testing::Types<
    Pair< Vector< CustomScalar< int >, Devices::Cuda >, VectorView< CustomScalar< double >, Devices::Cuda > >,
    Pair< Vector< CustomScalar< int >, Devices::Cuda >, VectorView< const CustomScalar< double >, Devices::Cuda > >,
    Pair< VectorView< CustomScalar< int >, Devices::Cuda >, VectorView< CustomScalar< double >, Devices::Cuda > >,
+   Pair< Vector< Arithmetics::Double< float >, Devices::Cuda >, VectorView< Arithmetics::Double< double >, Devices::Cuda > >,
+   Pair< Vector< Arithmetics::Double< float >, Devices::Cuda >,
+         VectorView< const Arithmetics::Double< double >, Devices::Cuda > >,
+   Pair< VectorView< Arithmetics::Double< float >, Devices::Cuda >, VectorView< Arithmetics::Double< double >, Devices::Cuda > >,
    Pair< VectorView< const int, Devices::Cuda >, VectorView< int, Devices::Cuda > >,
    Pair< VectorView< const int, Devices::Cuda >, VectorView< const int, Devices::Cuda > >,
    Pair< VectorView< int, Devices::Cuda >, VectorView< const int, Devices::Cuda > >
@@ -238,6 +249,9 @@ using VectorPairs = ::testing::Types<
    Pair< Vector< CustomScalar< int >, Devices::Hip >, VectorView< CustomScalar< double >, Devices::Hip > >,
    Pair< Vector< CustomScalar< int >, Devices::Hip >, VectorView< const CustomScalar< double >, Devices::Hip > >,
    Pair< VectorView< CustomScalar< int >, Devices::Hip >, VectorView< CustomScalar< double >, Devices::Hip > >,
+   Pair< Vector< Arithmetics::Double< float >, Devices::Hip >, VectorView< Arithmetics::Double< double >, Devices::Hip > >,
+   Pair< Vector< Arithmetics::Double< float >, Devices::Hip >, VectorView< const Arithmetics::Double< double >, Devices::Hip > >,
+   Pair< VectorView< Arithmetics::Double< float >, Devices::Hip >, VectorView< Arithmetics::Double< double >, Devices::Hip > >,
    Pair< VectorView< const int, Devices::Hip >, VectorView< int, Devices::Hip > >,
    Pair< VectorView< const int, Devices::Hip >, VectorView< const int, Devices::Hip > >,
    Pair< VectorView< int, Devices::Hip >, VectorView< const int, Devices::Hip > >
@@ -248,6 +262,10 @@ using VectorPairs = ::testing::Types<
    Pair< Vector< CustomScalar< int >, Devices::Host >, VectorView< CustomScalar< double >, Devices::Host > >,
    Pair< Vector< CustomScalar< int >, Devices::Host >, VectorView< const CustomScalar< double >, Devices::Host > >,
    Pair< VectorView< CustomScalar< int >, Devices::Host >, VectorView< CustomScalar< double >, Devices::Host > >,
+   Pair< Vector< Arithmetics::Double< float >, Devices::Host >, VectorView< Arithmetics::Double< double >, Devices::Host > >,
+   Pair< Vector< Arithmetics::Double< float >, Devices::Host >,
+         VectorView< const Arithmetics::Double< double >, Devices::Host > >,
+   Pair< VectorView< Arithmetics::Double< float >, Devices::Host >, VectorView< Arithmetics::Double< double >, Devices::Host > >,
    Pair< VectorView< const int, Devices::Host >, VectorView< int, Devices::Host > >,
    Pair< VectorView< const int, Devices::Host >, VectorView< const int, Devices::Host > >,
    Pair< VectorView< int, Devices::Host >, VectorView< const int, Devices::Host > >

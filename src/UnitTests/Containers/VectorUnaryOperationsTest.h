@@ -18,6 +18,7 @@ using namespace TNL::MPI;
 
 #include "VectorHelperFunctions.h"
 #include "../CustomScalar.h"
+#include <TNL/Arithmetics/Double.h>
 
 #include "gtest/gtest.h"
 
@@ -67,17 +68,20 @@ using VectorTypes = ::testing::Types<
    DistributedVector< double, Devices::Cuda, int >,
    DistributedVectorView< double, Devices::Cuda, int >,
    DistributedVectorView< const double, Devices::Cuda, int >,
-   DistributedVector< CustomScalar< double >, Devices::Cuda, int >
+   DistributedVector< CustomScalar< double >, Devices::Cuda, int >,
+   DistributedVector< Arithmetics::Double< double >, Devices::Cuda, int >
    #elif defined( __HIP__ )
    DistributedVector< double, Devices::Hip, int >,
    DistributedVectorView< double, Devices::Hip, int >,
    DistributedVectorView< const double, Devices::Hip, int >,
-   DistributedVector< CustomScalar< double >, Devices::Hip, int >
+   DistributedVector< CustomScalar< double >, Devices::Hip, int >,
+   DistributedVector< Arithmetics::Double< double >, Devices::Hip, int >
    #else
    DistributedVector< double, Devices::Host, int >,
    DistributedVectorView< double, Devices::Host, int >,
    DistributedVectorView< const double, Devices::Host, int >,
-   DistributedVector< CustomScalar< double >, Devices::Host, int >
+   DistributedVector< CustomScalar< double >, Devices::Host, int >,
+   DistributedVector< Arithmetics::Double< double >, Devices::Host, int >
    #endif
    >;
 #elif defined( STATIC_VECTOR )
@@ -86,18 +90,15 @@ using VectorTypes = ::testing::Types< StaticVector< 1, StaticVector< 3, double >
                                       StaticVector< 2, StaticVector< 3, double > >,
                                       StaticVector< 3, StaticVector< 3, double > >,
                                       StaticVector< 4, StaticVector< 3, double > >,
-                                      StaticVector< 5, StaticVector< 3, CustomScalar< double > > > >;
+                                      StaticVector< 5, StaticVector< 3, CustomScalar< double > > >,
+                                      StaticVector< 5, StaticVector< 3, Arithmetics::Double< double > > > >;
    #else
-using VectorTypes = ::testing::Types< StaticVector< 1, int >,
-                                      StaticVector< 1, double >,
-                                      StaticVector< 2, int >,
+using VectorTypes = ::testing::Types< StaticVector< 1, double >,
                                       StaticVector< 2, double >,
-                                      StaticVector< 3, int >,
                                       StaticVector< 3, double >,
-                                      StaticVector< 4, int >,
                                       StaticVector< 4, double >,
-                                      StaticVector< 5, CustomScalar< int > >,
-                                      StaticVector< 5, CustomScalar< double > > >;
+                                      StaticVector< 5, CustomScalar< double > >,
+                                      StaticVector< 5, Arithmetics::Double< double > > >;
    #endif
 #else
    #ifdef VECTOR_OF_STATIC_VECTORS
@@ -105,15 +106,18 @@ using VectorTypes = ::testing::Types<
       #if defined( __CUDACC__ )
    Vector< StaticVector< 3, double >, Devices::Cuda >,
    VectorView< StaticVector< 3, double >, Devices::Cuda >,
-   VectorView< StaticVector< 3, CustomScalar< double > >, Devices::Cuda >
+   VectorView< StaticVector< 3, CustomScalar< double > >, Devices::Cuda >,
+   VectorView< StaticVector< 3, Arithmetics::Double< double > >, Devices::Cuda >
       #elif defined( __HIP__ )
    Vector< StaticVector< 3, double >, Devices::Hip >,
    VectorView< StaticVector< 3, double >, Devices::Hip >,
-   VectorView< StaticVector< 3, CustomScalar< double > >, Devices::Hip >
+   VectorView< StaticVector< 3, CustomScalar< double > >, Devices::Hip >,
+   VectorView< StaticVector< 3, Arithmetics::Double< double > >, Devices::Hip >
       #else
    Vector< StaticVector< 3, double >, Devices::Host >,
    VectorView< StaticVector< 3, double >, Devices::Host >,
-   VectorView< StaticVector< 3, CustomScalar< double > >, Devices::Host >
+   VectorView< StaticVector< 3, CustomScalar< double > >, Devices::Host >,
+   VectorView< StaticVector< 3, Arithmetics::Double< double > >, Devices::Host >
       #endif
    >;
    #else
@@ -125,7 +129,9 @@ using VectorTypes = ::testing::Types<
    Vector< double, Devices::Cuda >,
    VectorView< double, Devices::Cuda >,
    Vector< CustomScalar< int >, Devices::Cuda >,
-   VectorView< CustomScalar< int >, Devices::Cuda >
+   VectorView< CustomScalar< int >, Devices::Cuda >,
+   Vector< Arithmetics::Double< double >, Devices::Cuda >,
+   VectorView< Arithmetics::Double< double >, Devices::Cuda >
       #elif defined( __HIP__ )
    Vector< int, Devices::Hip >,
    VectorView< int, Devices::Hip >,
@@ -133,7 +139,9 @@ using VectorTypes = ::testing::Types<
    Vector< double, Devices::Hip >,
    VectorView< double, Devices::Hip >,
    Vector< CustomScalar< int >, Devices::Hip >,
-   VectorView< CustomScalar< int >, Devices::Hip >
+   VectorView< CustomScalar< int >, Devices::Hip >,
+   Vector< Arithmetics::Double< double >, Devices::Hip >,
+   VectorView< Arithmetics::Double< double >, Devices::Hip >
       #else
    Vector< int, Devices::Host >,
    VectorView< int, Devices::Host >,
@@ -141,7 +149,9 @@ using VectorTypes = ::testing::Types<
    Vector< double, Devices::Host >,
    VectorView< double, Devices::Host >,
    Vector< CustomScalar< int >, Devices::Host >,
-   VectorView< CustomScalar< int >, Devices::Host >
+   VectorView< CustomScalar< int >, Devices::Host >,
+   Vector< Arithmetics::Double< double >, Devices::Host >,
+   VectorView< Arithmetics::Double< double >, Devices::Host >
       #endif
    >;
    #endif

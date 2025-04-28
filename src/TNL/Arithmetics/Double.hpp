@@ -806,7 +806,7 @@ __cuda_callable__
 inline bool
 operator<( const U& a, const Double< T >& B )
 {
-   return B < a;
+   return B > a;
 }
 
 template< typename T >
@@ -838,7 +838,7 @@ __cuda_callable__
 inline bool
 operator>( const U& a, const Double< T >& B )
 {
-   return B > a;
+   return B < a;
 }
 
 template< typename T >
@@ -879,6 +879,74 @@ inline bool
 operator!=( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] != B[ 0 ] || ( A[ 0 ] == B[ 0 ] && A[ 1 ] != 0.0F );
+}
+
+//MIN / MAX
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+__cuda_callable__
+Double< T >
+min( const Double< T >& a, const U& b )
+{
+   if( a < b )
+      return a;
+   else
+      return b;
+}
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+__cuda_callable__
+Double< T >
+min( const U& a, const Double< T >& b )
+{
+   if( a < b )
+      return a;
+   else
+      return b;
+}
+
+template< typename T, typename U >
+__cuda_callable__
+Double< std::common_type_t< T, U > >
+min( const Double< T >& a, const Double< U >& b )
+{
+   if( a < b )
+      return a;
+   else
+      return b;
+}
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+__cuda_callable__
+Double< T >
+max( const Double< T >& a, const U& b )
+{
+   if( a < b )
+      return b;
+   else
+      return a;
+}
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+__cuda_callable__
+Double< T >
+max( const U& a, const Double< T >& b )
+{
+   if( a < b )
+      return b;
+   else
+      return a;
+}
+
+template< typename T, typename U >
+__cuda_callable__
+Double< std::common_type_t< T, U > >
+max( const Double< T >& a, const Double< U >& b )
+{
+   if( a < b )
+      return b;
+   else
+      return a;
 }
 
 //-----------------TRANSCENDENTAL-------------------
