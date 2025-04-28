@@ -21,7 +21,9 @@ operator<<( std::ostream& os, const Double< T >& DD )
 {
    bool showpos = ( os.flags() & std::ios_base::showpos ) != 0;
    bool uppercase = ( os.flags() & std::ios_base::uppercase ) != 0;
-   return os << DD.to_string( os.precision(), os.width(), os.flags(), showpos, uppercase, os.fill() );
+   //return os << DD.to_string( os.precision(), os.width(), os.flags(), showpos, uppercase, os.fill() );
+   //TODO: hotfix
+   return os << to_T(DD);
 }
 
 template< typename T >
@@ -416,7 +418,6 @@ Double< T >::to_cstr( int precision, bool uppercase, bool showpos ) const
          realPrecision = precision <= 8 ? precision : 8;
 
       maxPrecision = precision <= 15 ? precision : 15;
-      ;
    }
    else if constexpr( std::is_same_v< T, double > ) {
       if( this->data[ 1 ] != 0.0F )

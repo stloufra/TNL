@@ -201,7 +201,7 @@ namespace TNL::Arithmetics
         return Double<float> (sin_tab[idx][0], sin_tab[idx][1]);
       }
       return Double<T>::_nan();
-   };
+   }
 
 template< typename T>
    __host__ __device__
@@ -214,9 +214,9 @@ template< typename T>
      if constexpr ( std::is_same<T, double>::value )
       {
         constexpr double cos_tab[4][2] = {
-           {1.950903220161282758e-01, -7.991079068461731263e-18},
-           {3.826834323650897818e-01, -1.005077269646158761e-17},
-           {5.555702330196021776e-01,  4.709410940561676821e-17},
+           {9.807852804032304306e-01, 1.854693999782500573e-17},
+           {9.238795325112867385e-01, 1.764504708433667706e-17},
+           {8.314696123025452357e-01, 1.407385698472802389e-18},
            {7.071067811865475727e-01, -4.833646656726456726e-17}
          };
 
@@ -225,15 +225,15 @@ template< typename T>
       else if constexpr ( std::is_same<T, float>::value )
       {
         constexpr float cos_tab[4][2] = {
-            { 1.9509032369e-01f, -1.6704714279e-09f },
-            { 3.8268342614e-01f, 6.2233507236e-09f },
-            { 5.5557024479e-01f, -1.1769521358e-08f },
-            { 7.0710676908e-01f, 1.2101617486e-08f }};
+            {9.807852506638e-01, 2.973947310636e-08},
+            {9.238795042038e-01, 2.830748968563e-08},
+            {8.314695954323e-01, 1.687026340846e-08},
+            {7.071067690849e-01, 1.210161748588e-08}};
 
         return Double<float> (cos_tab[idx][0], cos_tab[idx][1]);
       }
       return Double<T>::_nan();
-   };
+   }
 
    template< typename T >
    __host__ __device__ constexpr Double<T>  Double< T >::_nan()
@@ -297,7 +297,7 @@ template< typename T>
         return Double<float> (invFac[idx][0], invFac[idx][1]);
       }
       return Double::_nan();
-   };
+   }
 
 }
 #endif //DOUBLECONST_H

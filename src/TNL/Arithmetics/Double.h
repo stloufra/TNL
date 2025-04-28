@@ -350,6 +350,12 @@ public:
    static constexpr int
    get_default_precision();
 
+   __cuda_callable__
+   operator bool() const
+   {
+      return ! is_zero();
+   }
+
 };  //------------------------END OF DEFINITION Double<T>---------------------
 
 template< typename T >
@@ -552,6 +558,40 @@ template< typename T >
 __cuda_callable__
 bool
 operator!=( const Double< T >& a, const Double< T >& b );
+
+//MIN / MAX
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
+__cuda_callable__
+Double< T >
+min( const Double< T >& a, const U& b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
+__cuda_callable__
+Double< T >
+min( const U& a, const Double< T >& b );
+
+template< typename T, typename U >
+__cuda_callable__
+Double< std::common_type_t< T, U > >
+min( const Double< T >& a, const Double< U >& b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
+__cuda_callable__
+Double< T >
+max( const Double< T >& a, const U& b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
+__cuda_callable__
+Double< T >
+max( const U& a, const Double< T >& b );
+
+template< typename T, typename U >
+__cuda_callable__
+Double< std::common_type_t< T, U > >
+max( const Double< T >& a, const Double< U >& b );
+
+//TODO: argMin, argMax, argAbsMin, argAbsMax
 
 //-----------------TRANSCENDENTAL-------------------
 
@@ -773,6 +813,14 @@ T
 aint( T d );
 
 }  // namespace TNL::Arithmetics
+
+namespace TNL {
+
+// TODO: add all functions here
+using TNL::Arithmetics::min;
+using TNL::Arithmetics::max;
+
+}
 
 namespace std {
 template< typename T >
