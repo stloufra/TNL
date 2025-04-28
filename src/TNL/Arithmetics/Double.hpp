@@ -71,7 +71,7 @@ Double< T >::Double( double rhs )
    if constexpr( std::is_same_v< T, float > ) {
       T rhs_lo;
       T rhs_hi;
-      split( rhs, rhs_hit , rhs_lo );
+      split( rhs, rhs_hi , rhs_lo );
       data[ 0 ] = rhs_hi;
       data[ 1 ] = rhs_lo;
    }
@@ -438,7 +438,7 @@ __cuda_callable__
 inline Double< T >
 operator-( const U& b, const Double< T >& A )
 {
-   return A - b;
+   return -A + b;
 }
 
 template< typename T >
@@ -687,7 +687,7 @@ __cuda_callable__
 inline Double< T >
 operator/( const U& b, const Double< T >& A )
 {
-   return A / b;
+   return Double<T>(b) / A;
 }
 
 //-----------------EQUALITY-----------------

@@ -8,9 +8,8 @@
 
 #pragma once
 
-//448.358307
 namespace TNL::Arithmetics {
-
+//#define DEBUG
 /* Computes sin(a) using Taylor series.
    Assumes |a| <= pi/32.                           */
 template< typename T >
@@ -18,7 +17,7 @@ __cuda_callable__
 static Double< T >
 sin_taylor( const Double< T >& a )
 {
-   const double thresh = 0.5 * std::abs( to_T( a ) ) * Double< T >::_eps();
+   const T thresh = 0.5f * std::abs( to_T( a ) ) * Double< T >::_eps();
    Double< T > r;
    Double< T > s;
    Double< T > t;
@@ -37,7 +36,10 @@ sin_taylor( const Double< T >& a )
       t = r * Double< T >( Double< T >::_inv_factor( i )[ 0 ], Double< T >::_inv_factor( i )[ 1 ] );
       s += t;
       i += 2;
-   } while( i < 4 && std::abs( to_T( t ) ) > thresh );
+   } while( i < 15 && std::abs( to_T( t ) ) > thresh );
+#ifdef DEBUG
+   printf("sin_taylor( %e ) = %e, A should be less then %e\n", to_T( a ), to_T( s ), to_T( Double< T >::_pi16()/2) );
+#endif
 
    return s;
 }
@@ -47,7 +49,7 @@ __cuda_callable__
 static Double< T >
 cos_taylor( const Double< T >& a )
 {
-   const double thresh = 0.5f * Double< T >::_eps();
+   const T thresh = 0.5f * Double< T >::_eps();
    Double< T > r;
    Double< T > s;
    Double< T > t;
@@ -59,14 +61,15 @@ cos_taylor( const Double< T >& a )
 
    x = -sqr( a );
    r = x;
-   s = 1.0f + mul_pwr2( r, 0.5f );
+   const T mul = 0.5f;
+   s = 1.0f + mul_pwr2( r, mul );
    int i = 1;
    do {
       r *= x;
       t = r * Double< T >( Double< T >::_inv_factor( i )[ 0 ], Double< T >::_inv_factor( i )[ 1 ] );
       s += t;
       i += 2;
-   } while( i < 4 && std::abs( to_T( t ) ) > thresh );
+   } while( i < 15 && std::abs( to_T( t ) ) > thresh );
 
    return s;
 }
@@ -83,7 +86,13 @@ sincos_taylor( const Double< T >& a, Double< T >& sin_a, Double< T >& cos_a )
    }
 
    sin_a = sin_taylor( a );
+#ifdef DEBUG
+   printf("My sin_a = %e, its sqr %e, 1- sqr = %e\n", to_T(sin_a), to_T(sqr(sin_a)), to_T(1.0f - sqr(sin_a)) );
+#endif
    cos_a = sqrt( 1.0f - sqr( sin_a ) );
+   #ifdef DEBUG
+   printf("Got here after sqrt().\n");
+#endif
 }
 
 template< typename T >
@@ -112,7 +121,7 @@ sin( const Double< T >& A )
 
    // approximately reduce modulo pi/2 and then modulo pi/16.
    Double< T > t;
-   double q = std::floor( r[ 0 ] / Double< T >::_pi2()[ 0 ] + 0.5f );
+   T q = std::floor( r[ 0 ] / Double< T >::_pi2()[ 0 ] + 0.5f );
    t = r - Double< T >::_pi2() * q;
    const int j = static_cast< int >( q );
    q = std::floor( t[ 0 ] / Double< T >::_pi16()[ 0 ] + 0.5f );
@@ -142,7 +151,9 @@ sin( const Double< T >& A )
             return -sin_taylor( t );
       }
    }
-
+#ifdef DEBUG
+   printf("Got here.\n");
+#endif
    Double< T > u( Double< T >::cos_table( abs_k - 1 )[ 0 ], Double< T >::cos_table( abs_k - 1 )[ 1 ] );
    Double< T > v( Double< T >::sin_table( abs_k - 1 )[ 0 ], Double< T >::sin_table( abs_k - 1 )[ 1 ] );
    Double< T > sin_t;
@@ -199,7 +210,7 @@ cos( const Double< T >& A )
 
    // approximately reduce modulo pi/2 and then modulo pi/16
    Double< T > t;
-   double q = std::floor( r[ 0 ] / Double< T >::_pi2()[ 0 ] + 0.5f );
+   T q = std::floor( r[ 0 ] / Double< T >::_pi2()[ 0 ] + 0.5f );
    t = r - Double< T >::_pi2() * q;
    const int j = static_cast< int >( q );
    q = std::floor( t[ 0 ] / Double< T >::_pi16()[ 0 ] + 0.5f );
@@ -300,7 +311,7 @@ sincos( const Double< T >& A, Double< T >& sin_A, Double< T >& cos_A )
 
    // approximately reduce module pi/2 and pi/16
    Double< T > t;
-   double q = std::floor( r[ 0 ] / Double< T >::_pi2()[ 0 ] + 0.5f );
+   T q = std::floor( r[ 0 ] / Double< T >::_pi2()[ 0 ] + 0.5f );
    t = r - Double< T >::_pi2() * q;
    const int j = static_cast< int >( q );
    const int abs_j = std::abs( j );
