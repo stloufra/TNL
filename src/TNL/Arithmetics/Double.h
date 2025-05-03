@@ -247,22 +247,29 @@ public:
    //--------------SELF ADDS AND SUBS-------------
    template< typename U >
    __cuda_callable__
+   constexpr
    Double< T >&
    operator+=( const U& a );
+
    __cuda_callable__
+   constexpr
    Double< T >&
    operator+=( const Double< T >& A );
 
    template< typename U >
    __cuda_callable__
+   constexpr
    Double< T >&
    operator-=( const U& a );
+
    __cuda_callable__
+   constexpr
    Double< T >&
    operator-=( const Double< T >& A );
 
    //UNARY MINUS
    __cuda_callable__
+   constexpr
    Double< T >
    operator-() const;
 
@@ -287,22 +294,27 @@ public:
 
    /* double-double + double-double */
    __cuda_callable__
+   constexpr
    static Double< T >
    add( T a, T b );
 
    __cuda_callable__
+   constexpr
    static Double< T >
    ieee_add( const Double< T >& a, const Double< T >& b );
 
    __cuda_callable__
+   constexpr
    static Double< T >
    sloppy_add( const Double< T >& a, const Double< T >& b );
 
    __cuda_callable__
+   constexpr
    static Double< T >
    sloppy_div( const Double< T >& A, const Double< T >& B );
 
    __cuda_callable__
+   constexpr
    static Double< T >
    accurate_div( const Double< T >& A, const Double< T >& B );
 
@@ -395,16 +407,19 @@ ceil( const Double< T >& A );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
+constexpr
 Double< T >
 operator+( const Double< T >& A, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
+constexpr
 Double< T >
 operator+( const U& b, const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
+constexpr
 Double< T >
 operator+( const Double< T >& A, const Double< T >& B );
 
@@ -412,16 +427,19 @@ operator+( const Double< T >& A, const Double< T >& B );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
+constexpr
 Double< T >
 operator-( const Double< T >& A, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
+constexpr
 Double< T >
 operator-( const U& b, const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
+constexpr
 Double< T >
 operator-( const Double< T >& A, const Double< T >& B );
 
@@ -809,12 +827,12 @@ two_sqr( T a);
 
 template< typename T >  //nearest int
 __cuda_callable__
-T
+constexpr inline  T
 nint( T d );
 
 template< typename T >
 __cuda_callable__
-T
+constexpr inline  T
 aint( T d );
 
 }  // namespace TNL::Arithmetics
