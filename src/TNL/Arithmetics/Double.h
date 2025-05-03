@@ -87,12 +87,18 @@
 
 namespace TNL::Arithmetics {
 
+template<typename T>
+struct rne  {
+    T sum;
+    T error;
+};
+
 template< typename T = double >  //todo remove double
 static constexpr T _nan = std::numeric_limits< T >::quiet_NaN();
 template< typename T = double >
 static constexpr T _inf = std::numeric_limits< T >::infinity();
 
-template< typename T = double >
+template< typename T  >
 class alignas( 2 * sizeof( T ) ) Double
 {
    static_assert( std::is_same_v< T, float > || std::is_same_v< T, double >,
@@ -185,15 +191,15 @@ public:
    constexpr Double();
 
    __cuda_callable__
-   Double( T hi, T lo );
+   constexpr Double( T hi, T lo );
    __cuda_callable__
-   Double( int );
+   constexpr Double( int );
    //__cuda_callable__
    //Double( u_int32_t );
    __cuda_callable__
-   Double( float rhs );
+   constexpr Double( float rhs );
    __cuda_callable__
-   Double( double rhs );
+   constexpr Double( double rhs );
 
    __cuda_callable__
    constexpr Double( const Double& other ) = default;
@@ -769,25 +775,27 @@ __cuda_callable__
 void
 zeroDouble( T* d );
 
-template< typename T >
-__cuda_callable__
-T
-quick_two_sum( T a, T b, T& err );
+//---------------------------------------------------
 
 template< typename T >
 __cuda_callable__
-T
-quick_two_diff( T a, T b, T& err );
+constexpr rne<T>
+quick_two_sum( T a, T b);
 
 template< typename T >
 __cuda_callable__
-T
-two_sum( T a, T b, T& err );
+constexpr rne<T>
+quick_two_diff( T a, T b );
 
 template< typename T >
 __cuda_callable__
-T
-two_diff( T a, T b, T& err );
+constexpr rne<T>
+two_sum( T a, T b);
+
+template< typename T >
+__cuda_callable__
+constexpr rne<T>
+two_diff( T a, T b);
 
 template< typename T >
 __cuda_callable__
