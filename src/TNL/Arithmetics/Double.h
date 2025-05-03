@@ -361,7 +361,7 @@ public:
 template< typename T >
 __cuda_callable__
 Double< T >
-absD( const Double< T >& A );
+abs( const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
@@ -373,10 +373,7 @@ __cuda_callable__
 Double< T >
 ceilD( const Double< T >& A );
 
-template< typename T >
-__cuda_callable__
-int
-abs( const Double< T >& A );
+
 
 template< typename T >
 __cuda_callable__

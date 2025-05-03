@@ -1345,7 +1345,7 @@ Double< T >::is_inf() const
 template< typename T >
 __cuda_callable__
 inline Double< T >
-absD( const Double< T >& A )
+abs( const Double< T >& A )
 {
    return ( A[ 0 ] < 0.0F ) ? -A : A;
 }
@@ -1421,14 +1421,6 @@ ceilD( const Double< T >& A )
    }
 
    return Double< T >( hi, lo );
-}
-
-template< typename T >
-__cuda_callable__
-int
-abs( const Double< T >& A )
-{
-   return to_int( absD( A ) );
 }
 
 template< typename T >

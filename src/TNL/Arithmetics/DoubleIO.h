@@ -59,7 +59,7 @@ Double< T >::to_string( int precision, int width, std::ios_base::fmtflags fmt, b
       }
       else {
          /* Non-zero case */
-         int off = ( fixed ? ( 1 + to_int( floorD( log10( absD( *this ) ) ) ) ) : 1 );
+         int off = ( fixed ? ( 1 + to_int( floorD( log10( abs( *this ) ) ) ) ) : 1 );
          int d = precision + off;
 
          int d_with_extra = d;
@@ -69,8 +69,8 @@ Double< T >::to_string( int precision, int width, std::ios_base::fmtflags fmt, b
          // highly special case - fixed mode, precision is zero, abs(*this) < 1.0
          // without this trap a number like 0.9 printed fixed with 0 precision prints as 0
          // should be rounded to 1.
-         if( fixed && ( precision == 0 ) && ( absD( *this ) < 1.0F ) ) {
-            if( absD( *this ) >= 0.5F )
+         if( fixed && ( precision == 0 ) && ( abs( *this ) < 1.0F ) ) {
+            if( abs( *this ) >= 0.5F )
                s += '1';
             else
                s += '0';
@@ -232,7 +232,7 @@ Double< T >::to_digits( char* s, int& expn, const int precision ) const
 {
    const int D = precision + 1; /* number of digits to compute */
 
-   Double< T > r = absD( *this );
+   Double< T > r = abs( *this );
    /* exponent */
    int i;
    int d;
