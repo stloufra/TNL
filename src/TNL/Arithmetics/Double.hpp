@@ -27,16 +27,16 @@ constexpr Double< T >::Double()
 }
 
 template< typename T >
-__cuda_callable__ constexpr
-Double< T >::Double( T hi, T lo )
+__cuda_callable__
+constexpr Double< T >::Double( T hi, T lo )
 {
    data[ 0 ] = hi;
    data[ 1 ] = lo;
 }
 
 template< typename T >
-__cuda_callable__ constexpr
-Double< T >::Double( int value )
+__cuda_callable__
+constexpr Double< T >::Double( int value )
 {
    data[ 0 ] = static_cast< T >( value );
    data[ 1 ] = 0.0F;
@@ -51,8 +51,8 @@ Double< T >::Double( u_int32_t value )
 }*/
 
 template< typename T >
-__cuda_callable__ constexpr
-Double< T >::Double( float rhs )
+__cuda_callable__
+constexpr Double< T >::Double( float rhs )
 {
    if constexpr( std::is_same_v< T, float > ) {
       data[ 0 ] = rhs;
@@ -65,13 +65,15 @@ Double< T >::Double( float rhs )
 }
 
 template< typename T >
-__cuda_callable__ constexpr
-Double< T >::Double( double rhs )
+__cuda_callable__
+constexpr Double< T >::Double( double rhs )
 {
    if constexpr( std::is_same_v< T, float > ) {
       T rhs_lo;
       T rhs_hi;
-      split( rhs, rhs_hi, rhs_lo );
+      auto sp = split<double,float>( rhs );
+      rhs_hi = sp.sum;
+      rhs_lo = sp.error;
       data[ 0 ] = rhs_hi;
       data[ 1 ] = rhs_lo;
    }
@@ -89,14 +91,16 @@ constexpr Double< T >::Double( const Double< U >& Other )
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
       T rhs_lo;
       T rhs_hi;
-      split( Other[ 0 ], rhs_hi, rhs_lo );
+      auto sp = split<double,float>( Other[ 0 ]);
+      rhs_hi = sp.sum;
+      rhs_lo = sp.error;
       data[ 0 ] = rhs_hi;
       data[ 1 ] = rhs_lo;
    }
    else if constexpr( std::is_same_v< U, float > && std::is_same_v< T, double > ) {
-     auto tsRes = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ) );
-     data[ 0 ] = tsRes.sum;
-     data[ 1 ] = tsRes.error;
+      auto tsRes = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ) );
+      data[ 0 ] = tsRes.sum;
+      data[ 1 ] = tsRes.error;
    }
    else {
       TNL_ASSERT_TRUE( 1, "Can't convert Double<T> from Double<U> for this specific set." );
@@ -112,7 +116,9 @@ Double< T >::operator=( const Double< U >& Other )
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
       T rhs_lo;
       T rhs_hi;
-      split( Other[ 0 ], rhs_hi, rhs_lo );
+      auto sp = split<double,float>( Other[ 0 ]);
+      rhs_hi = sp.sum;
+      rhs_lo = sp.error;
       data[ 0 ] = rhs_hi;
       data[ 1 ] = rhs_lo;
    }
@@ -191,7 +197,7 @@ Double< T >::operator+=( const U& a )
       T s1;
       T s2;
       T A = static_cast< T >( a );
-      auto tsRes = two_sum( data[ 0 ], A);
+      auto tsRes = two_sum( data[ 0 ], A );
       s1 = tsRes.sum;
       s2 = tsRes.error;
       s2 += data[ 1 ];
@@ -203,7 +209,7 @@ Double< T >::operator+=( const U& a )
    else {
       T s1;
       T s2;
-      auto tsRes = two_sum( data[ 0 ], a);
+      auto tsRes = two_sum( data[ 0 ], a );
       s1 = tsRes.sum;
       s2 = tsRes.error;
       s2 += data[ 1 ];
@@ -222,7 +228,7 @@ Double< T >::operator+=( const Double< T >& A )
 #ifndef ARITHMETICS_IEEE_ADD
    T s;
    T e;
-   auto tsRes = two_sum( this->data[ 0 ], A.data[ 0 ]);
+   auto tsRes = two_sum( this->data[ 0 ], A.data[ 0 ] );
    s = tsRes.sum;
    e = tsRes.error;
    e += this->data[ 1 ];
@@ -233,10 +239,10 @@ Double< T >::operator+=( const Double< T >& A )
    return *this;
 #else
    T s1, s2, t1, t2;
-   auto tsRes = two_sum( this->data[ 0 ], a.data[ 0 ]);
+   auto tsRes = two_sum( this->data[ 0 ], a.data[ 0 ] );
    s1 = tsRes.sum;
    s2 = tsRes.error;
-   auto tsRes2 = two_sum( this->data[ 1 ], a.data[ 1 ]);
+   auto tsRes2 = two_sum( this->data[ 1 ], a.data[ 1 ] );
    t1 = tsRes2.sum;
    t2 = tsRes2.error;
    s2 += t1;
@@ -258,7 +264,7 @@ Double< T >::add( T a, T b )
 {
    T s;
    T e;
-   auto tsRes = two_sum( a, b);
+   auto tsRes = two_sum( a, b );
    s = tsRes.sum;
    e = tsRes.error;
    return Double< T >( s, e );
@@ -274,10 +280,10 @@ Double< T >::ieee_add( const Double< T >& a, const Double< T >& b )
    T t1;
    T t2;
 
-   auto tsRes = two_sum( a[ 0 ], b[ 0 ]);
+   auto tsRes = two_sum( a[ 0 ], b[ 0 ] );
    s1 = tsRes.sum;
    s2 = tsRes.error;
-   auto tsRes2 = two_sum( a[ 1 ], b[ 1 ]);
+   auto tsRes2 = two_sum( a[ 1 ], b[ 1 ] );
    t1 = tsRes2.sum;
    t2 = tsRes2.error;
    s2 += t1;
@@ -299,7 +305,7 @@ Double< T >::sloppy_add( const Double< T >& a, const Double< T >& b )
    T s;
    T e;
 
-   auto tsRes = two_sum( a[ 0 ], b[ 0 ]);
+   auto tsRes = two_sum( a[ 0 ], b[ 0 ] );
    s = tsRes.sum;
    e = tsRes.error;
    e += ( a[ 1 ] + b[ 1 ] );
@@ -334,7 +340,7 @@ operator+( const Double< T >& A, const U& b )
    else {
       T s1;
       T s2;
-       auto tsRes = two_sum( A[ 0 ], b );
+      auto tsRes = two_sum( A[ 0 ], b );
       s1 = tsRes.sum;
       s2 = tsRes.error;
       s2 += A[ 1 ];
@@ -382,7 +388,7 @@ Double< T >::operator-=( const U& a )
       T s1;
       T s2;
       T A = static_cast< T >( a );
-      auto tdRes = two_diff( this->data[ 0 ], A);
+      auto tdRes = two_diff( this->data[ 0 ], A );
       s1 = tdRes.sum;
       s2 = tdRes.error;
       s2 += this->data[ 1 ];
@@ -395,7 +401,7 @@ Double< T >::operator-=( const U& a )
    else {
       T s1;
       T s2;
-      auto tdRes = two_diff( this->data[ 0 ], a);
+      auto tdRes = two_diff( this->data[ 0 ], a );
       s1 = tdRes.sum;
       s2 = tdRes.error;
       s2 += this->data[ 1 ];
@@ -414,7 +420,7 @@ Double< T >::operator-=( const Double< T >& A )
 #ifndef ARITHMETICS_IEEE_ADD
    T s;
    T e;
-   auto td = two_diff( this->data[ 0 ], A[ 0 ]);
+   auto td = two_diff( this->data[ 0 ], A[ 0 ] );
    s = td.sum;
    e = td.error;
    e += this->data[ 1 ];
@@ -428,7 +434,7 @@ Double< T >::operator-=( const Double< T >& A )
    auto td1 = two_diff( this->data[ 0 ], A[ 0 ] );
    s1 = td1.sum;
    s2 = td1.error;
-   auto td2 = two_diff( this->data[ 1 ], A[ 1 ]);
+   auto td2 = two_diff( this->data[ 1 ], A[ 1 ] );
    t1 = td2.sum;
    t2 = td2.error;
    s2 += t1;
@@ -495,7 +501,7 @@ operator-( const Double< T >& A, const Double< T >& B )
    auto td1 = two_diff( A[ 0 ], B[ 0 ] );
    s1 = td1.sum;
    s2 = td1.error;
-   auto td2 = two_diff( A[ 1 ], B[ 1 ]);
+   auto td2 = two_diff( A[ 1 ], B[ 1 ] );
    t1 = td2.sum;
    t2 = td2.error;
    s2 += t1;
@@ -543,7 +549,9 @@ Double< T >::operator*=( const U& a )
       T p1;
       T p2;
       T A = static_cast< T >( a );
-      p1 = two_prod( data[ 0 ], A, p2 );
+      auto tp = two_prod( data[ 0 ], A);
+      p1 = tp.sum;
+      p2 = tp.error;
       p2 += data[ 1 ] * A;
       auto qtsRes = quick_two_sum( p1, p2 );
       this->data[ 0 ] = qtsRes.sum;
@@ -553,7 +561,9 @@ Double< T >::operator*=( const U& a )
    else {
       T p1;
       T p2;
-      p1 = two_prod( data[ 0 ], a, p2 );
+      auto tp = two_prod( data[ 0 ], a);
+      p1 = tp.sum;
+      p2 = tp.error;
       p2 += data[ 1 ] * a;
       auto qtsRes = quick_two_sum( p1, p2 );
       this->data[ 0 ] = qtsRes.sum;
@@ -569,7 +579,9 @@ Double< T >::operator*=( const Double< T >& A )
 {
    T p1;
    T p2;
-   p1 = two_prod( this->data[ 0 ], A[ 0 ], p2 );
+   auto tp = two_prod( this->data[ 0 ], A[ 0 ] );
+   p1 = tp.sum;
+   p2 = tp.error;
    p2 += A[ 1 ] * this->data[ 0 ];
    p2 += A[ 0 ] * this->data[ 1 ];
 
@@ -592,7 +604,9 @@ operator*( const Double< T >& A, const U& b )
       T p1;
       T p2;
       T B = static_cast< T >( b );
-      p1 = two_prod( A[ 0 ], B, p2 );
+      auto tp = two_prod( A[ 0 ], B );
+      p1 = tp.sum;
+      p2 = tp.sum;
       p2 += A[ 1 ] * B;
       auto qtsRes = quick_two_sum( p1, p2 );
       return Double< T >( qtsRes.sum, qtsRes.error );
@@ -600,7 +614,9 @@ operator*( const Double< T >& A, const U& b )
    else {
       T p1;
       T p2;
-      p1 = two_prod( A[ 0 ], b, p2 );
+      auto tp = two_prod( A[ 0 ], b );
+      p1 = tp.sum;
+      p2 = tp.error;
       p2 += ( A[ 1 ] * b );
       auto qtsRes = quick_two_sum( p1, p2 );
       return Double< T >( qtsRes.sum, qtsRes.error );
@@ -615,7 +631,9 @@ operator*( const Double< T >& A, const Double< T >& B )
    T p1;
    T p2;
 
-   p1 = two_prod( A[ 0 ], B[ 0 ], p2 );
+   auto tp = two_prod( A[ 0 ], B[ 0 ] );
+   p1 = tp.sum;
+   p2 = tp.error;
    p2 += ( A[ 0 ] * B[ 1 ] + A[ 1 ] * B[ 0 ] );
    auto qtsRes = quick_two_sum( p1, p2 );
    return Double< T >( qtsRes.sum, qtsRes.error );
@@ -671,7 +689,9 @@ operator/( const Double< T >& A, const U& b )
       T B = static_cast< T >( b );
       q1 = A[ 0 ] / B;
 
-      p1 = two_prod( q1, B, p2 );
+      auto tp = two_prod( q1, B);
+      p1 = tp.sum;
+      p2 = tp.error;
       auto td = two_diff( A[ 0 ], p1 );
       s = td.sum;
       e = td.error;
@@ -696,8 +716,10 @@ operator/( const Double< T >& A, const U& b )
 
       q1 = A[ 0 ] / b;
 
-      p1 = two_prod( q1, b, p2 );
-      auto td = two_diff( A[ 0 ], p1);
+      auto tp = two_prod( q1, b );
+      p1 = tp.sum;
+      p2 = tp.error;
+      auto td = two_diff( A[ 0 ], p1 );
       s = td.sum;
       e = td.error;
       e += A[ 1 ];
@@ -1057,7 +1079,9 @@ sqr( const Double< T >& A )
 {
    T p1;
    T p2;
-   p1 = two_sqr( A[ 0 ], p2 );
+   auto ts = two_sqr( A[ 0 ] );
+   p1 = ts.sum;
+   p2 = ts.error;
    p2 += 2.0F * A[ 0 ] * A[ 1 ];
    p2 += A[ 1 ] * A[ 1 ];
    auto qtsRes = quick_two_sum( p1, p2 );
@@ -1076,7 +1100,9 @@ sqr( const U& a )
    else {
       T p1;
       T p2;
-      p1 = two_sqr( a, p2 );
+      auto ts = two_sqr( a);
+      p1 = ts.sum;
+      p2 = ts.error;
       return Double< T >( p1, p2 );
    }
 }
@@ -1584,11 +1610,13 @@ nint( const Double< T >& A )
    return Double< T >( hi, lo );
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U , std::enable_if_t< std::is_arithmetic_v< U > , int > >
 inline __cuda_callable__
-void
-split( T value, U& high, U& low )
+constexpr rne< U >
+split( T value )
 {
+   U high;
+   U low;
    if constexpr( std::is_same_v< T, double > ) {
       U temp;
       if( value > DOUBLE_SPLIT_THRESH || value < -DOUBLE_SPLIT_THRESH ) {
@@ -1604,6 +1632,7 @@ split( T value, U& high, U& low )
          high = temp - ( temp - value );
          low = value - high;
       }
+      return { high, low };
    }
    else if constexpr( std::is_same_v< T, float > ) {
       U temp;
@@ -1620,8 +1649,8 @@ split( T value, U& high, U& low )
          high = temp - ( temp - value );
          low = value - high;
       }
+      return { high, low };
    }
-
    //TODO: HALF
 }
 
@@ -1637,8 +1666,8 @@ quick_two_sum( T a, T b )
 
 template< typename T >
 __cuda_callable__
-constexpr inline rne<T>
-quick_two_diff( T a, T b)
+constexpr inline rne< T >
+quick_two_diff( T a, T b )
 {
    T s = a - b;
    T err = ( a - s ) - b;
@@ -1647,8 +1676,8 @@ quick_two_diff( T a, T b)
 
 template< typename T >
 __cuda_callable__
-constexpr inline rne<T>
-two_sum( T a, T b)
+constexpr inline rne< T >
+two_sum( T a, T b )
 {
    T s = a + b;
    T bb = s - a;
@@ -1658,8 +1687,8 @@ two_sum( T a, T b)
 
 template< typename T >
 __cuda_callable__
-constexpr inline rne<T>
-two_diff( T a, T b)
+constexpr inline rne< T >
+two_diff( T a, T b )
 {
    T s = a - b;
    T bb = s - a;
@@ -1669,31 +1698,37 @@ two_diff( T a, T b)
 
 template< typename T >
 __cuda_callable__
-inline T
-two_prod( T a, T b, T& err )
+constexpr inline rne< T >
+two_prod( T a, T b)
 {
    T a_hi;
    T a_lo;
    T b_hi;
    T b_lo;
    T p = a * b;
-   split( a, a_hi, a_lo );
-   split( b, b_hi, b_lo );
-   err = ( ( a_hi * b_hi - p ) + a_hi * b_lo + a_lo * b_hi ) + a_lo * b_lo;
-   return p;
+   auto sp = split( a );
+   a_hi = sp.sum;
+   a_lo = sp.error;
+   auto sp2 = split( b );
+   b_hi = sp2.sum;
+   b_lo = sp2.error;
+   T err = ( ( a_hi * b_hi - p ) + a_hi * b_lo + a_lo * b_hi ) + a_lo * b_lo;
+   return {p,err};
 }
 
 template< typename T >
 __cuda_callable__
-inline T
-two_sqr( T a, T& err )
+constexpr rne< T >
+two_sqr( T a)
 {
    T hi;
    T lo;
    T q = a * a;
-   split( a, hi, lo );
-   err = ( ( hi * hi - q ) + 2.0F * hi * lo ) + lo * lo;
-   return q;
+   auto sp = split( a );
+   hi = sp.sum;
+   lo = sp.error;
+   T err = ( ( hi * hi - q ) + 2.0F * hi * lo ) + lo * lo;
+   return {q, err};
 }
 
 template< typename T >

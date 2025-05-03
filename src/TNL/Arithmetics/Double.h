@@ -765,10 +765,10 @@ nint( const Double< T >& A );
 //TODO: HALF AND INTO COMMON .H
 //ulp chyba pri souctu zpet
 //template< typename T = double, typename U = double >
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
+template< typename T, typename U = T, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
 __cuda_callable__
-void
-split( T value, U& high, U& low );
+constexpr rne<U>
+split( T value);
 
 template< typename T >
 __cuda_callable__
@@ -799,13 +799,13 @@ two_diff( T a, T b);
 
 template< typename T >
 __cuda_callable__
-T
-two_prod( T a, T b, T& err );
+constexpr rne<T>
+two_prod( T a, T b );
 
 template< typename T >
 __cuda_callable__
-T
-two_sqr( T a, T& err );
+constexpr rne<T>
+two_sqr( T a);
 
 template< typename T >  //nearest int
 __cuda_callable__
