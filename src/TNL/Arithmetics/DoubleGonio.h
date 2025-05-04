@@ -9,12 +9,20 @@
 #pragma once
 
 namespace TNL::Arithmetics {
+
+template< typename T >
+struct twoD
+{
+   Double< T > first;
+   Double< T > second;
+};
+
 //#define DEBUG
 /* Computes sin(a) using Taylor series.
    Assumes |a| <= pi/32.                           */
 template< typename T >
 __cuda_callable__
-static Double< T >
+constexpr static Double< T >
 sin_taylor( const Double< T >& a )
 {
    const T thresh = 0.5f * std::abs( to_T( a ) ) * Double< T >::_eps();
@@ -38,7 +46,7 @@ sin_taylor( const Double< T >& a )
       i += 2;
    } while( i < 15 && std::abs( to_T( t ) ) > thresh );
 #ifdef DEBUG
-   printf("sin_taylor( %e ) = %e, A should be less then %e\n", to_T( a ), to_T( s ), to_T( Double< T >::_pi16()/2) );
+   printf( "sin_taylor( %e ) = %e, A should be less then %e\n", to_T( a ), to_T( s ), to_T( Double< T >::_pi16() / 2 ) );
 #endif
 
    return s;
@@ -46,7 +54,7 @@ sin_taylor( const Double< T >& a )
 
 template< typename T >
 __cuda_callable__
-static Double< T >
+constexpr static Double< T >
 cos_taylor( const Double< T >& a )
 {
    const T thresh = 0.5f * Double< T >::_eps();
@@ -76,27 +84,32 @@ cos_taylor( const Double< T >& a )
 
 template< typename T >
 __cuda_callable__
-static void
-sincos_taylor( const Double< T >& a, Double< T >& sin_a, Double< T >& cos_a )
+constexpr static twoD< T >
+sincos_taylor( const Double< T >& a )
 {
+   Double< T > sin_a;
+   Double< T > cos_a;
    if( a.is_zero() ) {
       sin_a = 0.0f;
       cos_a = 1.0f;
-      return;
+      return { sin_a, cos_a };
    }
 
    sin_a = sin_taylor( a );
 #ifdef DEBUG
-   printf("My sin_a = %e, its sqr %e, 1- sqr = %e\n", to_T(sin_a), to_T(sqr(sin_a)), to_T(1.0f - sqr(sin_a)) );
+   printf( "My sin_a = %e, its sqr %e, 1- sqr = %e\n", to_T( sin_a ), to_T( sqr( sin_a ) ), to_T( 1.0f - sqr( sin_a ) ) );
 #endif
    cos_a = sqrt( 1.0f - sqr( sin_a ) );
-   #ifdef DEBUG
-   printf("Got here after sqrt().\n");
+#ifdef DEBUG
+   printf( "Got here after sqrt().\n" );
 #endif
+
+   return { sin_a, cos_a };
 }
 
 template< typename T >
 __cuda_callable__
+constexpr
 Double< T >
 sin( const Double< T >& A )
 {
@@ -152,13 +165,15 @@ sin( const Double< T >& A )
       }
    }
 #ifdef DEBUG
-   printf("Got here.\n");
+   printf( "Got here.\n" );
 #endif
    Double< T > u( Double< T >::cos_table( abs_k - 1 )[ 0 ], Double< T >::cos_table( abs_k - 1 )[ 1 ] );
    Double< T > v( Double< T >::sin_table( abs_k - 1 )[ 0 ], Double< T >::sin_table( abs_k - 1 )[ 1 ] );
    Double< T > sin_t;
    Double< T > cos_t;
-   sincos_taylor( t, sin_t, cos_t );
+   auto sct = sincos_taylor( t);
+   sin_t = sct.first;
+   cos_t = sct.second;
    if( j == 0 ) {
       if( k > 0 ) {
          r = u * sin_t + v * cos_t;
@@ -197,7 +212,7 @@ sin( const Double< T >& A )
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 cos( const Double< T >& A )
 {
    if( A.is_zero() ) {
@@ -243,7 +258,9 @@ cos( const Double< T >& A )
 
    Double< T > sin_t;
    Double< T > cos_t;
-   sincos_taylor( t, sin_t, cos_t );
+   auto sct = sincos_taylor( t);
+   sin_t = sct.first;
+   cos_t = sct.second;
    Double< T > u( Double< T >::cos_table( abs_k - 1 )[ 0 ], Double< T >::cos_table( abs_k - 1 )[ 1 ] );
    Double< T > v( Double< T >::sin_table( abs_k - 1 )[ 0 ], Double< T >::sin_table( abs_k - 1 )[ 1 ] );
 
@@ -285,24 +302,27 @@ cos( const Double< T >& A )
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 tan( const Double< T >& A )
 {
    Double< T > s;
    Double< T > c;
-   sincos( A, s, c );
-   return s / c;
+   auto sc = sincos( A );
+   return sc.first / sc.second;
 }
 
 template< typename T >
 __cuda_callable__
-void
-sincos( const Double< T >& A, Double< T >& sin_A, Double< T >& cos_A )
+constexpr twoD< T >
+sincos( const Double< T >& A )
 {
+   Double< T > sin_A;
+   Double< T > cos_A;
+
    if( A.is_zero() ) {
       sin_A = 0.0f;
       cos_A = 1.0f;
-      return;
+      return {sin_A, cos_A};
    }
 
    // approximately reduce modulo 2*pi
@@ -323,13 +343,13 @@ sincos( const Double< T >& A, Double< T >& sin_A, Double< T >& cos_A )
    if( abs_j > 2 ) {
       Double< T >::error( "(Double<T>::sincos): Cannot reduce modulo pi/2." );
       cos_A = sin_A = Double< T >::_nan();
-      return;
+      return {sin_A, cos_A};
    }
 
    if( abs_k > 4 ) {
       Double< T >::error( "(Double<T>::sincos): Cannot reduce modulo pi/16." );
       cos_A = sin_A = Double< T >::_nan();
-      return;
+      return {sin_A, cos_A};
    }
 
    Double< T > sin_t;
@@ -337,7 +357,9 @@ sincos( const Double< T >& A, Double< T >& sin_A, Double< T >& cos_A )
    Double< T > s;
    Double< T > c;
 
-   sincos_taylor( t, sin_t, cos_t );
+   auto sct = sincos_taylor( t);
+   sin_t = sct.first;
+   cos_t = sct.second;
 
    if( abs_k == 0 ) {
       s = sin_t;
@@ -373,6 +395,7 @@ sincos( const Double< T >& A, Double< T >& sin_A, Double< T >& cos_A )
       sin_A = -s;
       cos_A = -c;
    }
+   return { sin_A, cos_A };
 }
 }  //namespace TNL::Arithmetics
 
