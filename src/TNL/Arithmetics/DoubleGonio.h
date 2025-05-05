@@ -502,6 +502,12 @@ atan2( const Double< T >& y, const Double< T >& x )
 
    return z;
 }
+template< typename T >
+  __cuda_callable__
+  Double<T> atan(const Double<T>  &a)
+{
+   return atan2(a, Double<T>(1.0));
+}
 }  //namespace TNL::Arithmetics
 
 #endif  //DOUBLEGONIO_H

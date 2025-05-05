@@ -702,10 +702,10 @@ __cuda_callable__
 constexpr Double< T >
 acos( const Double< T >& a );
 
-/*template< typename T >
+template< typename T >
   __cuda_callable__
   Double<T> atan(const Double<T>  &a);
-*/template< typename T >
+template< typename T >
   __cuda_callable__
    constexpr
   Double<T> atan2(const Double<T>  &y, const Double<T>  &x);
