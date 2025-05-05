@@ -1543,6 +1543,14 @@ abs( const Double< T >& A )
    return ( A[ 0 ] < 0.0F ) ? -A : A;
 }
 
+template<typename T>
+__cuda_callable__
+constexpr Double< T >
+inv(const Double< T >& A )
+{
+   return(1.0f/A);
+}
+
 //----------------HELP FUNCTIONS------------------
 
 template< typename T >

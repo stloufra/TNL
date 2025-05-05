@@ -502,12 +502,98 @@ atan2( const Double< T >& y, const Double< T >& x )
 
    return z;
 }
+
 template< typename T >
   __cuda_callable__
   Double<T> atan(const Double<T>  &a)
 {
    return atan2(a, Double<T>(1.0));
 }
-}  //namespace TNL::Arithmetics
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+sinh( const Double< T >& a ){
+
+   if (a.is_zero()) {
+      return 0.0f;
+   }
+
+   if (abs(a) > 0.05f) {
+      Double<T> ea = exp(a);
+      return mul_pwr2(ea - inv(ea), 0.5f);
+   }
+
+   /* since a is small, using the above formula gives
+      a lot of cancellation.  So use Taylor series.   */
+   Double<T> s = a;
+   Double<T> t = a;
+   Double<T> r = sqr(t);
+   double m = 1.0f;
+   double thresh = std::abs((to_T(a)) * Double<T>::_eps());
+
+   do {
+      m += 2.0f;
+      t *= r;
+      t /= (m-1) * m;
+
+      s += t;
+   } while (abs(t) > thresh);
+
+   return s;
+
+}
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+cosh(const Double<T> &a) {
+   if (a.is_zero()) {
+      return 1.0f;
+   }
+
+   Double<T> ea = exp(a);
+   return mul_pwr2(ea + inv(ea), 0.5f);
+}
+
+   template< typename T >
+__cuda_callable__
+constexpr Double< T >
+tanh( const Double< T >& a ){
+
+   if (a.is_zero()) {
+      return 0.0f;
+   }
+
+   if (std::abs(to_T(a)) > 0.05f) {
+      Double<T> ea = exp(a);
+      Double<T> inv_ea = inv(ea);
+      return (ea - inv_ea) / (ea + inv_ea);
+   } else {
+      Double<T> s, c;
+      s = sinh(a);
+      c = sqrt(1.0f + sqr(s));
+      return s / c;
+   }
+}
+
+template< typename T >
+__cuda_callable__
+constexpr twoD< T >
+sincosh(const Double<T>  &a){
+   Double<T> s, c;
+   if (std::abs(to_T(a)) <= 0.05f) {
+      s = sinh(a);
+      c = sqrt(1.0f + sqr(s));
+   } else {
+      Double<T> ea = exp(a);
+      Double<T> inv_ea = inv(ea);
+      s = mul_pwr2(ea - inv_ea, 0.5f);
+      c = mul_pwr2(ea + inv_ea, 0.5f);
+   }
+   return {s,c};
+}
+
+
+}  //namespace TNL::Arithmetics;
 
 #endif  //DOUBLEGONIO_H
