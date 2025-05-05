@@ -736,7 +736,7 @@ __cuda_callable__
 constexpr twoD< T >
 sincosh( const Double< T >& a );
 
-/*template< typename T >
+template< typename T >
 __cuda_callable__
 constexpr Double< T >
 asinh( const Double< T >& a );
@@ -749,7 +749,7 @@ acosh( const Double< T >& a );
 template< typename T >
 __cuda_callable__
 constexpr Double< T >
-atanh( const Double< T >& a );*/
+atanh( const Double< T >& a );
 
 //-------------I/O functions--------------
 template< typename T >

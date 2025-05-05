@@ -459,42 +459,42 @@ atan2( const Double< T >& y, const Double< T >& x )
    if( x.is_zero() ) {
       if( y.is_zero() ) {
          /* Both x and y is zero. */
-         Double<T>::error( "(Double<T>::atan2): Both arguments zero." );
-         return Double<T>::_nan();
+         Double< T >::error( "(Double<T>::atan2): Both arguments zero." );
+         return Double< T >::_nan();
       }
 
-      return ( y.is_positive() ) ? Double<T>::_pi2() : -Double<T>::_pi2();
+      return ( y.is_positive() ) ? Double< T >::_pi2() : -Double< T >::_pi2();
    }
    else if( y.is_zero() ) {
-      return ( x.is_positive() ) ? Double<T>( 0.0 ) : Double<T>::_pi();
+      return ( x.is_positive() ) ? Double< T >( 0.0 ) : Double< T >::_pi();
    }
 
    if( x == y ) {
-      return ( y.is_positive() ) ? Double<T>::_pi4() : -Double<T>::_3pi4();
+      return ( y.is_positive() ) ? Double< T >::_pi4() : -Double< T >::_3pi4();
    }
 
    if( x == -y ) {
-      return ( y.is_positive() ) ? Double<T>::_3pi4() : -Double<T>::_pi4();
+      return ( y.is_positive() ) ? Double< T >::_3pi4() : -Double< T >::_pi4();
    }
 
-   Double<T> r = sqrt( sqr( x ) + sqr( y ) );
-   Double<T> xx = x / r;
-   Double<T> yy = y / r;
+   Double< T > r = sqrt( sqr( x ) + sqr( y ) );
+   Double< T > xx = x / r;
+   Double< T > yy = y / r;
 
    /* Compute double precision approximation to atan. */
-   Double<T> z = std::atan2( to_T( y ), to_T( x ) );
-   Double<T> sin_z, cos_z;
+   Double< T > z = std::atan2( to_T( y ), to_T( x ) );
+   Double< T > sin_z, cos_z;
 
    if( std::abs( xx[ 0 ] ) > std::abs( yy[ 0 ] ) ) {
       /* Use Newton iteration 1.  z' = z + (y - sin(z)) / cos(z)  */
-      auto sc = sincos( z);
+      auto sc = sincos( z );
       sin_z = sc.first;
       cos_z = sc.second;
       z += ( yy - sin_z ) / cos_z;
    }
    else {
       /* Use Newton iteration 2.  z' = z - (x - cos(z)) / sin(z)  */
-      auto sc = sincos( z);
+      auto sc = sincos( z );
       sin_z = sc.first;
       cos_z = sc.second;
       z -= ( xx - cos_z ) / sin_z;
@@ -504,74 +504,76 @@ atan2( const Double< T >& y, const Double< T >& x )
 }
 
 template< typename T >
-  __cuda_callable__
-  Double<T> atan(const Double<T>  &a)
+__cuda_callable__
+Double< T >
+atan( const Double< T >& a )
 {
-   return atan2(a, Double<T>(1.0));
+   return atan2( a, Double< T >( 1.0 ) );
 }
 
 template< typename T >
 __cuda_callable__
 constexpr Double< T >
-sinh( const Double< T >& a ){
-
-   if (a.is_zero()) {
+sinh( const Double< T >& a )
+{
+   if( a.is_zero() ) {
       return 0.0f;
    }
 
-   if (abs(a) > 0.05f) {
-      Double<T> ea = exp(a);
-      return mul_pwr2(ea - inv(ea), 0.5f);
+   if( abs( a ) > 0.05f ) {
+      Double< T > ea = exp( a );
+      return mul_pwr2( ea - inv( ea ), 0.5f );
    }
 
    /* since a is small, using the above formula gives
       a lot of cancellation.  So use Taylor series.   */
-   Double<T> s = a;
-   Double<T> t = a;
-   Double<T> r = sqr(t);
+   Double< T > s = a;
+   Double< T > t = a;
+   Double< T > r = sqr( t );
    double m = 1.0f;
-   double thresh = std::abs((to_T(a)) * Double<T>::_eps());
+   double thresh = std::abs( ( to_T( a ) ) * Double< T >::_eps() );
 
    do {
       m += 2.0f;
       t *= r;
-      t /= (m-1) * m;
+      t /= ( m - 1 ) * m;
 
       s += t;
-   } while (abs(t) > thresh);
+   } while( abs( t ) > thresh );
 
    return s;
-
 }
 template< typename T >
 __cuda_callable__
 constexpr Double< T >
-cosh(const Double<T> &a) {
-   if (a.is_zero()) {
+cosh( const Double< T >& a )
+{
+   if( a.is_zero() ) {
       return 1.0f;
    }
 
-   Double<T> ea = exp(a);
-   return mul_pwr2(ea + inv(ea), 0.5f);
+   Double< T > ea = exp( a );
+   return mul_pwr2( ea + inv( ea ), 0.5f );
 }
 
-   template< typename T >
+template< typename T >
 __cuda_callable__
 constexpr Double< T >
-tanh( const Double< T >& a ){
-
-   if (a.is_zero()) {
+tanh( const Double< T >& a )
+{
+   if( a.is_zero() ) {
       return 0.0f;
    }
 
-   if (std::abs(to_T(a)) > 0.05f) {
-      Double<T> ea = exp(a);
-      Double<T> inv_ea = inv(ea);
-      return (ea - inv_ea) / (ea + inv_ea);
-   } else {
-      Double<T> s, c;
-      s = sinh(a);
-      c = sqrt(1.0f + sqr(s));
+   if( std::abs( to_T( a ) ) > 0.05f ) {
+      Double< T > ea = exp( a );
+      Double< T > inv_ea = inv( ea );
+      return ( ea - inv_ea ) / ( ea + inv_ea );
+   }
+   else {
+      Double< T > s, c;
+      s = sinh( a );
+      c = sqrt( 1.0f + sqr( s ) );
       return s / c;
    }
 }
@@ -579,21 +581,56 @@ tanh( const Double< T >& a ){
 template< typename T >
 __cuda_callable__
 constexpr twoD< T >
-sincosh(const Double<T>  &a){
-   Double<T> s, c;
-   if (std::abs(to_T(a)) <= 0.05f) {
-      s = sinh(a);
-      c = sqrt(1.0f + sqr(s));
-   } else {
-      Double<T> ea = exp(a);
-      Double<T> inv_ea = inv(ea);
-      s = mul_pwr2(ea - inv_ea, 0.5f);
-      c = mul_pwr2(ea + inv_ea, 0.5f);
+sincosh( const Double< T >& a )
+{
+   Double< T > s, c;
+   if( std::abs( to_T( a ) ) <= 0.05f ) {
+      s = sinh( a );
+      c = sqrt( 1.0f + sqr( s ) );
    }
-   return {s,c};
+   else {
+      Double< T > ea = exp( a );
+      Double< T > inv_ea = inv( ea );
+      s = mul_pwr2( ea - inv_ea, 0.5f );
+      c = mul_pwr2( ea + inv_ea, 0.5f );
+   }
+   return { s, c };
 }
 
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+asinh( const Double< T >& a )
+{
+   return log( a + sqrt( sqr( a ) + 1.0 ) );
+}
 
-}  //namespace TNL::Arithmetics;
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+acosh( const Double< T >& a )
+{
+   if( a < 1.0f ) {
+      Double< T >::error( "(Double<T>::acosh): Argument out of domain." );
+      return Double< T >::_nan();
+   }
+
+   return log( a + sqrt( sqr( a ) - 1.0f ) );
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+atanh( const Double< T >& a )
+{
+   if( abs( a ) >= 1.0f ) {
+      Double< T >::error( "(Double<T>::atanh): Argument out of domain." );
+      return Double< T >::_nan();
+   }
+
+   return mul_pwr2( log( ( 1.0f + a ) / ( 1.0f - a ) ), 0.5f );
+}
+
+}  //namespace TNL::Arithmetics
 
 #endif  //DOUBLEGONIO_H
