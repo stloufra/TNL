@@ -109,8 +109,7 @@ sincos_taylor( const Double< T >& a )
 
 template< typename T >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 sin( const Double< T >& A )
 {
    /* Strategy.  To compute sin(x), we choose integers a, b so that
@@ -171,7 +170,7 @@ sin( const Double< T >& A )
    Double< T > v( Double< T >::sin_table( abs_k - 1 )[ 0 ], Double< T >::sin_table( abs_k - 1 )[ 1 ] );
    Double< T > sin_t;
    Double< T > cos_t;
-   auto sct = sincos_taylor( t);
+   auto sct = sincos_taylor( t );
    sin_t = sct.first;
    cos_t = sct.second;
    if( j == 0 ) {
@@ -258,7 +257,7 @@ cos( const Double< T >& A )
 
    Double< T > sin_t;
    Double< T > cos_t;
-   auto sct = sincos_taylor( t);
+   auto sct = sincos_taylor( t );
    sin_t = sct.first;
    cos_t = sct.second;
    Double< T > u( Double< T >::cos_table( abs_k - 1 )[ 0 ], Double< T >::cos_table( abs_k - 1 )[ 1 ] );
@@ -322,7 +321,7 @@ sincos( const Double< T >& A )
    if( A.is_zero() ) {
       sin_A = 0.0f;
       cos_A = 1.0f;
-      return {sin_A, cos_A};
+      return { sin_A, cos_A };
    }
 
    // approximately reduce modulo 2*pi
@@ -343,13 +342,13 @@ sincos( const Double< T >& A )
    if( abs_j > 2 ) {
       Double< T >::error( "(Double<T>::sincos): Cannot reduce modulo pi/2." );
       cos_A = sin_A = Double< T >::_nan();
-      return {sin_A, cos_A};
+      return { sin_A, cos_A };
    }
 
    if( abs_k > 4 ) {
       Double< T >::error( "(Double<T>::sincos): Cannot reduce modulo pi/16." );
       cos_A = sin_A = Double< T >::_nan();
-      return {sin_A, cos_A};
+      return { sin_A, cos_A };
    }
 
    Double< T > sin_t;
@@ -357,7 +356,7 @@ sincos( const Double< T >& A )
    Double< T > s;
    Double< T > c;
 
-   auto sct = sincos_taylor( t);
+   auto sct = sincos_taylor( t );
    sin_t = sct.first;
    cos_t = sct.second;
 
@@ -396,6 +395,112 @@ sincos( const Double< T >& A )
       cos_A = -c;
    }
    return { sin_A, cos_A };
+}
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+asin( const Double< T >& a )
+{
+   Double< T > abs_a = abs( a );
+
+   if( abs_a > 1.0f ) {
+      Double< T >::error( "(Double<T>::asin): Argument out of domain." );
+      return Double< T >::_nan();
+   }
+
+   if( abs_a.is_one() ) {
+      return ( a.is_positive() ) ? Double< T >::_pi2() : -Double< T >::_pi2();
+   }
+
+   return atan2( a, sqrt( 1.0f - sqr( a ) ) );
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+acos( const Double< T >& a )
+{
+   Double< T > abs_a = abs( a );
+
+   if( abs_a > 1.0f ) {
+      Double< T >::error( "(Double<T>::acos): Argument out of domain." );
+      return Double< T >::_nan();
+   }
+
+   if( abs_a.is_one() ) {
+      return ( a.is_positive() ) ? Double< T >( 0.0 ) : Double< T >::_pi();
+   }
+
+   return atan2( sqrt( 1.0f - sqr( a ) ), a );
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+atan2( const Double< T >& y, const Double< T >& x )
+{
+   /* Strategy: Instead of using Taylor series to compute
+      arctan, we instead use Newton's iteration to solve
+      the equation
+
+         sin(z) = y/r    or    cos(z) = x/r
+
+      where r = sqrt(x^2 + y^2).
+      The iteration is given by
+
+         z' = z + (y - sin(z)) / cos(z)          (for equation 1)
+         z' = z - (x - cos(z)) / sin(z)          (for equation 2)
+
+      Here, x and y are normalized so that x^2 + y^2 = 1.
+      If |x| > |y|, then first iteration is used since the
+      denominator is larger.  Otherwise, the second is used.
+   */
+
+   if( x.is_zero() ) {
+      if( y.is_zero() ) {
+         /* Both x and y is zero. */
+         Double<T>::error( "(Double<T>::atan2): Both arguments zero." );
+         return Double<T>::_nan();
+      }
+
+      return ( y.is_positive() ) ? Double<T>::_pi2() : -Double<T>::_pi2();
+   }
+   else if( y.is_zero() ) {
+      return ( x.is_positive() ) ? Double<T>( 0.0 ) : Double<T>::_pi();
+   }
+
+   if( x == y ) {
+      return ( y.is_positive() ) ? Double<T>::_pi4() : -Double<T>::_3pi4();
+   }
+
+   if( x == -y ) {
+      return ( y.is_positive() ) ? Double<T>::_3pi4() : -Double<T>::_pi4();
+   }
+
+   Double<T> r = sqrt( sqr( x ) + sqr( y ) );
+   Double<T> xx = x / r;
+   Double<T> yy = y / r;
+
+   /* Compute double precision approximation to atan. */
+   Double<T> z = std::atan2( to_T( y ), to_T( x ) );
+   Double<T> sin_z, cos_z;
+
+   if( std::abs( xx[ 0 ] ) > std::abs( yy[ 0 ] ) ) {
+      /* Use Newton iteration 1.  z' = z + (y - sin(z)) / cos(z)  */
+      auto sc = sincos( z);
+      sin_z = sc.first;
+      cos_z = sc.second;
+      z += ( yy - sin_z ) / cos_z;
+   }
+   else {
+      /* Use Newton iteration 2.  z' = z - (x - cos(z)) / sin(z)  */
+      auto sc = sincos( z);
+      sin_z = sc.first;
+      cos_z = sc.second;
+      z -= ( xx - cos_z ) / sin_z;
+   }
+
+   return z;
 }
 }  //namespace TNL::Arithmetics
 

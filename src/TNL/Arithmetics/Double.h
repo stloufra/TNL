@@ -692,41 +692,45 @@ __cuda_callable__
 constexpr twoD< T >
 sincos( const Double< T >& a );
 
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+asin( const Double< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+acos( const Double< T >& a );
+
+/*template< typename T >
+  __cuda_callable__
+  Double<T> atan(const Double<T>  &a);
+*/template< typename T >
+  __cuda_callable__
+   constexpr
+  Double<T> atan2(const Double<T>  &y, const Double<T>  &x);
 /*
- template< typename T >
-   __cuda_callable__
-   Double<T> asin(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> acos(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> atan(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> atan2(const Double<T>  &y, const Double<T>  &x);
-
- template< typename T >
-   __cuda_callable__
-   Double<T> sinh(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> cosh(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> tanh(const Double<T>  &a);
+template< typename T >
+  __cuda_callable__
+  Double<T> sinh(const Double<T>  &a);
+template< typename T >
+  __cuda_callable__
+  Double<T> cosh(const Double<T>  &a);
+template< typename T >
+  __cuda_callable__
+  Double<T> tanh(const Double<T>  &a);
 QD_API void sincosh(const Double<T>  &a,
-                      Double<T>  &sinh_a, Double<T>  &cosh_a);
+                     Double<T>  &sinh_a, Double<T>  &cosh_a);
 
- template< typename T >
-   __cuda_callable__
-   Double<T> asinh(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> acosh(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> atanh(const Double<T>  &a); */
+template< typename T >
+  __cuda_callable__
+  Double<T> asinh(const Double<T>  &a);
+template< typename T >
+  __cuda_callable__
+  Double<T> acosh(const Double<T>  &a);
+template< typename T >
+  __cuda_callable__
+  Double<T> atanh(const Double<T>  &a); */
 
 //-------------I/O functions--------------
 template< typename T >
