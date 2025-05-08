@@ -429,26 +429,15 @@ Double< T >::operator*=( const U& a )
       return *this;
    }
    else if constexpr( ! std::is_same_v< U, T > ) {
-      T p1;
-      T p2;
-      T A = static_cast< T >( a );
-      auto tp = two_prod( data[ 0 ], A);
-      p1 = tp.sum;
-      p2 = tp.error;
-      p2 += data[ 1 ] * A;
-      auto qtsRes = quick_two_sum( p1, p2 );
+      auto tp = two_prod( data[ 0 ], static_cast<T>(a));
+      auto qtsRes = quick_two_sum( tp.sum, tp.error + data[ 1 ]*static_cast<T>(a) );
       this->data[ 0 ] = qtsRes.sum;
       this->data[ 1 ] = qtsRes.error;
       return *this;
    }
    else {
-      T p1;
-      T p2;
       auto tp = two_prod( data[ 0 ], a);
-      p1 = tp.sum;
-      p2 = tp.error;
-      p2 += data[ 1 ] * a;
-      auto qtsRes = quick_two_sum( p1, p2 );
+      auto qtsRes = quick_two_sum( tp.sum, tp.error + data[ 1 ]*a );
       this->data[ 0 ] = qtsRes.sum;
       this->data[ 1 ] = qtsRes.error;
       return *this;
@@ -461,15 +450,8 @@ constexpr
 inline Double< T >&
 Double< T >::operator*=( const Double< T >& A )
 {
-   T p1;
-   T p2;
    auto tp = two_prod( this->data[ 0 ], A[ 0 ] );
-   p1 = tp.sum;
-   p2 = tp.error;
-   p2 += A[ 1 ] * this->data[ 0 ];
-   p2 += A[ 0 ] * this->data[ 1 ];
-
-   auto qtsRes = quick_two_sum( p1, p2 );
+   auto qtsRes = quick_two_sum( tp.sum, tp.error + A[ 1 ]*this->data[ 0 ] + A[ 0 ]*this->data[ 1 ] );
    this->data[ 0 ] = qtsRes.sum;
    this->data[ 1 ] = qtsRes.error;
    return *this;
@@ -486,27 +468,17 @@ operator*( const Double< T >& A, const U& b )
       return A * B;
    }
    else if constexpr( ! std::is_same_v< U, T > ) {
-      T p1;
-      T p2;
-      T B = static_cast< T >( b );
-      auto tp = two_prod( A[ 0 ], B );
-      p1 = tp.sum;
-      p2 = tp.sum;
-      p2 += A[ 1 ] * B;
-      auto qtsRes = quick_two_sum( p1, p2 );
+      auto tp = two_prod( A[ 0 ], static_cast< T >( b ));
+      auto qtsRes = quick_two_sum( tp.sum, tp.error + A[ 1 ]*static_cast< T >( b ) );
       return Double< T >( qtsRes.sum, qtsRes.error );
    }
    else {
-      T p1;
-      T p2;
-      auto tp = two_prod( A[ 0 ], b );
-      p1 = tp.sum;
-      p2 = tp.error;
-      p2 += ( A[ 1 ] * b );
-      auto qtsRes = quick_two_sum( p1, p2 );
+      auto tp = two_prod( A[ 0 ], b);
+      auto qtsRes = quick_two_sum( tp.sum, tp.error + A[ 1 ]*b );
       return Double< T >( qtsRes.sum, qtsRes.error );
    }
 }
+
 
 template< typename T >
 __cuda_callable__
@@ -514,14 +486,8 @@ constexpr
 inline Double< T >
 operator*( const Double< T >& A, const Double< T >& B )
 {
-   T p1;
-   T p2;
-
    auto tp = two_prod( A[ 0 ], B[ 0 ] );
-   p1 = tp.sum;
-   p2 = tp.error;
-   p2 += ( A[ 0 ] * B[ 1 ] + A[ 1 ] * B[ 0 ] );
-   auto qtsRes = quick_two_sum( p1, p2 );
+   auto qtsRes = quick_two_sum( tp.sum, tp.error + ( A[ 0 ] * B[ 1 ] + A[ 1 ] * B[ 0 ] )  );
    return Double< T >( qtsRes.sum, qtsRes.error );
 }
 
@@ -533,6 +499,7 @@ operator*( const U& b, const Double< T >& A )
 {
    return A * b;
 }
+
 
 //-----------------DIVISION---------------
 
@@ -1566,7 +1533,7 @@ nint( const Double< T >& A )
    return Double< T >( hi, lo );
 }
 
-template< typename T, typename U , std::enable_if_t< std::is_arithmetic_v< U > , int > >
+template< typename T, typename U , std::enable_if_t< std::is_floating_point_v< T > , int > >
 inline __cuda_callable__
 constexpr rne< U >
 split( T value )
@@ -1610,7 +1577,7 @@ split( T value )
    //TODO: HALF
 }
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > >
 __cuda_callable__
 constexpr inline rne< T >
 quick_two_sum( T a, T b )
@@ -1620,7 +1587,7 @@ quick_two_sum( T a, T b )
    return { s, err };
 }
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > >
 __cuda_callable__
 constexpr inline rne< T >
 quick_two_diff( T a, T b )
@@ -1630,7 +1597,7 @@ quick_two_diff( T a, T b )
    return { s, err };
 }
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > >
 __cuda_callable__
 constexpr inline rne< T >
 two_sum( T a, T b )
@@ -1641,7 +1608,7 @@ two_sum( T a, T b )
    return { s, err };
 }
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > >
 __cuda_callable__
 constexpr inline rne< T >
 two_diff( T a, T b )
@@ -1652,7 +1619,7 @@ two_diff( T a, T b )
    return { s, err };
 }
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > >
 __cuda_callable__
 constexpr inline rne< T >
 two_prod( T a, T b)
@@ -1672,7 +1639,7 @@ two_prod( T a, T b)
    return {p,err};
 }
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > >
 __cuda_callable__
 constexpr rne< T >
 two_sqr( T a)
@@ -1687,7 +1654,7 @@ two_sqr( T a)
    return {q, err};
 }
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > >
 __cuda_callable__
 inline constexpr  T
 nint( T d )
@@ -1697,7 +1664,7 @@ nint( T d )
    return std::floor( d + 0.5F );
 }
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > >
 __cuda_callable__
 inline constexpr T
 aint( T d )

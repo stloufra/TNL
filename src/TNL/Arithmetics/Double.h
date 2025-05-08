@@ -795,7 +795,7 @@ nint( const Double< T >& A );
 //TODO: HALF AND INTO COMMON .H
 //ulp chyba pri souctu zpet
 //template< typename T = double, typename U = double >
-template< typename T, typename U = T, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
+template< typename T, typename U = T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
 constexpr rne< U >
 split( T value );
@@ -807,42 +807,42 @@ zeroDouble( T* d );*/
 
 //---------------------------------------------------
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
 quick_two_sum( T a, T b );
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
 quick_two_diff( T a, T b );
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
 two_sum( T a, T b );
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
 two_diff( T a, T b );
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
 two_prod( T a, T b );
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
 two_sqr( T a );
 
-template< typename T >  //nearest int
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr inline T
 nint( T d );
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr inline T
 aint( T d );
