@@ -317,27 +317,15 @@ Double< T >::operator-=( const U& a )
       return *this;
    }
    else if constexpr( ! std::is_same_v< U, T > ) {
-      T s1;
-      T s2;
-      T A = static_cast< T >( a );
-      auto tdRes = two_diff( this->data[ 0 ], A );
-      s1 = tdRes.sum;
-      s2 = tdRes.error;
-      s2 += this->data[ 1 ];
-
-      auto qtsRes = quick_two_sum( s1, s2 );
+      auto tdRes = two_diff( this->data[ 0 ], static_cast< T >( a ) );
+      auto qtsRes = quick_two_sum( tdRes.sum, tdRes.error + this -> data[ 1 ] );
       this->data[ 0 ] = qtsRes.sum;
       this->data[ 1 ] = qtsRes.error;
       return *this;
    }
    else {
-      T s1;
-      T s2;
       auto tdRes = two_diff( this->data[ 0 ], a );
-      s1 = tdRes.sum;
-      s2 = tdRes.error;
-      s2 += this->data[ 1 ];
-      auto qtsRes = quick_two_sum( s1, s2 );
+      auto qtsRes = quick_two_sum( tdRes.sum, tdRes.error + this -> data[ 1 ] );
       this->data[ 0 ] = qtsRes.sum;
       this->data[ 1 ] = qtsRes.error;
       return *this;
@@ -351,31 +339,16 @@ inline Double< T >&
 Double< T >::operator-=( const Double< T >& A )
 {
 #ifndef ARITHMETICS_IEEE_ADD
-   T s;
-   T e;
    auto td = two_diff( this->data[ 0 ], A[ 0 ] );
-   s = td.sum;
-   e = td.error;
-   e += this->data[ 1 ];
-   e -= A[ 1 ];
-   auto qtsRes = quick_two_sum( s, e );
+   auto qtsRes = quick_two_sum( td.sum, td.error + this-> data[1] - A[ 1 ] );
    this->data[ 0 ] = qtsRes.sum;
    this->data[ 1 ] = qtsRes.error;
    return *this;
 #else
-   T s1, s2, t1, t2;
    auto td1 = two_diff( this->data[ 0 ], A[ 0 ] );
-   s1 = td1.sum;
-   s2 = td1.error;
    auto td2 = two_diff( this->data[ 1 ], A[ 1 ] );
-   t1 = td2.sum;
-   t2 = td2.error;
-   s2 += t1;
-   auto qtsRes = quick_two_sum( s1, s2 );
-   s1 = qtsRes.sum;
-   s2 = qtsRes.error;
-   s2 += t2;
-   auto qtsRes2 = quick_two_sum( s1, s2 );
+   auto qtsRes = quick_two_sum(  td1.sum, td1.error + td2.sum );
+   auto qtsRes2 = quick_two_sum( qtsRes.sum, qtsRes.error + td2.error);
    this->data[ 0 ] = qtsRes2.sum;
    this->data[ 1 ] = qtsRes2.error;
    return *this;
@@ -393,24 +366,13 @@ operator-( const Double< T >& A, const U& b )
       return A - B;
    }
    else if constexpr( ! std::is_same_v< U, T > ) {
-      T s1;
-      T s2;
-      T B = static_cast< T >( b );
-      auto td = two_diff( A[ 0 ], B );
-      s1 = td.sum;
-      s2 = td.error;
-      s2 += A[ 1 ];
-      auto qtsRes = quick_two_sum( s1, s2 );
+      auto td = two_diff( A[ 0 ], static_cast< T >( b ) );
+      auto qtsRes = quick_two_sum( td.sum, td.error + A[ 1 ] );
       return Double< T >( qtsRes.sum, qtsRes.error );
    }
    else {
-      T s1;
-      T s2;
-      auto td = two_diff( A[ 0 ], b );
-      s1 = td.sum;
-      s2 = td.error;
-      s2 += A[ 1 ];
-      auto qtsRes = quick_two_sum( s1, s2 );
+      auto td = two_diff( A[ 0 ],  b );
+      auto qtsRes = quick_two_sum( td.sum, td.error + A[ 1 ] );
       return Double< T >( qtsRes.sum, qtsRes.error );
    }
 }
@@ -422,32 +384,15 @@ inline Double< T >
 operator-( const Double< T >& A, const Double< T >& B )
 {
 #ifndef ARITHMETICS_IEEE_ADD
-   T s;
-   T e;
    auto td = two_diff( A[ 0 ], B[ 0 ] );
-   s = td.sum;
-   e = td.error;
-   e += A[ 1 ];
-   e -= B[ 1 ];
-   auto qtsRes = quick_two_sum( s, e );
+   auto qtsRes = quick_two_sum( td.sum, td.error + A[1] - B[ 1 ] );
    return Double< T >( qtsRes.sum, qtsRes.error );
 #else
-   T s1, s2, t1, t2;
    auto td1 = two_diff( A[ 0 ], B[ 0 ] );
-   s1 = td1.sum;
-   s2 = td1.error;
    auto td2 = two_diff( A[ 1 ], B[ 1 ] );
-   t1 = td2.sum;
-   t2 = td2.error;
-   s2 += t1;
-   auto qtsRes = quick_two_sum( s1, s2 );
-   s1 = qtsRes.sum;
-   s2 = qtsRes.error;
-   s2 += t2;
-   auto qtsRes2 = quick_two_sum( s1, s2 );
-   s1 = qtsRes2.sum;
-   s2 = qtsRes2.error;
-   return Double< T >( s1, s2 );
+   auto qtsRes = quick_two_sum(  td1.sum, td1.error + td2.sum );
+   auto qtsRes2 = quick_two_sum( qtsRes.sum, qtsRes.error + td2.error);
+   return Double< T >( qtsRes2.sum, qtsRes2.error );
 #endif
 }
 
