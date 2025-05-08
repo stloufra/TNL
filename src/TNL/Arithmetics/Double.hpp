@@ -70,13 +70,9 @@ __cuda_callable__
 constexpr Double< T >::Double( double rhs )
 {
    if constexpr( std::is_same_v< T, float > ) {
-      T rhs_lo;
-      T rhs_hi;
       auto sp = split<double,float>( rhs );
-      rhs_hi = sp.sum;
-      rhs_lo = sp.error;
-      data[ 0 ] = rhs_hi;
-      data[ 1 ] = rhs_lo;
+      data[ 0 ] = sp.sum;
+      data[ 1 ] = sp.error;
    }
    else {
       data[ 0 ] = rhs;
@@ -90,13 +86,9 @@ __cuda_callable__
 constexpr Double< T >::Double( const Double< U >& Other )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
-      T rhs_lo;
-      T rhs_hi;
       auto sp = split<double,float>( Other[ 0 ]);
-      rhs_hi = sp.sum;
-      rhs_lo = sp.error;
-      data[ 0 ] = rhs_hi;
-      data[ 1 ] = rhs_lo;
+      data[ 0 ] = sp.sum;
+      data[ 1 ] = sp.error;
    }
    else if constexpr( std::is_same_v< U, float > && std::is_same_v< T, double > ) {
       auto tsRes = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ) );
@@ -115,13 +107,9 @@ constexpr Double< T >&
 Double< T >::operator=( const Double< U >& Other )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
-      T rhs_lo;
-      T rhs_hi;
       auto sp = split<double,float>( Other[ 0 ]);
-      rhs_hi = sp.sum;
-      rhs_lo = sp.error;
-      data[ 0 ] = rhs_hi;
-      data[ 1 ] = rhs_lo;
+      data[ 0 ] = sp.sum;
+      data[ 1 ] = sp.error;
    }
    else if constexpr( std::is_same_v< U, float > && std::is_same_v< T, double > ) {
       data[ 0 ] = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ), data[ 1 ] );
@@ -196,26 +184,15 @@ Double< T >::operator+=( const U& a )
    }
    else if constexpr( ! std::is_same_v< U, T > )  //todo everywhere
    {
-      T s1;
-      T s2;
-      T A = static_cast< T >( a );
-      auto tsRes = two_sum( data[ 0 ], A );
-      s1 = tsRes.sum;
-      s2 = tsRes.error;
-      s2 += data[ 1 ];
-      auto qtsRes = quick_two_sum( s1, s2 );
+      auto tsRes = two_sum( data[ 0 ], static_cast< T >( a ) );
+      auto qtsRes = quick_two_sum( tsRes.sum, tsRes.error + data[ 1 ] );
       data[ 0 ] = qtsRes.sum;
       data[ 1 ] = qtsRes.error;
       return *this;
    }
    else {
-      T s1;
-      T s2;
-      auto tsRes = two_sum( data[ 0 ], a );
-      s1 = tsRes.sum;
-      s2 = tsRes.error;
-      s2 += data[ 1 ];
-      auto qtsRes = quick_two_sum( s1, s2 );
+      auto tsRes = two_sum( data[ 0 ], a);
+      auto qtsRes = quick_two_sum( tsRes.sum, tsRes.error + data[ 1 ] );
       data[ 0 ] = qtsRes.sum;
       data[ 1 ] = qtsRes.error;
       return *this;
@@ -228,32 +205,17 @@ constexpr
 inline Double< T >&
 Double< T >::operator+=( const Double< T >& A )
 {
-#ifndef ARITHMETICS_IEEE_ADD
-   T s;
-   T e;
+   #ifndef ARITHMETICS_IEEE_ADD
    auto tsRes = two_sum( this->data[ 0 ], A.data[ 0 ] );
-   s = tsRes.sum;
-   e = tsRes.error;
-   e += this->data[ 1 ];
-   e += A.data[ 1 ];
-   auto qtsRes = quick_two_sum( s, e );
+   auto qtsRes = quick_two_sum( tsRes.sum, tsRes.error + this->data[1]+ A.data[ 1 ] );
    this->data[ 0 ] = qtsRes.sum;
    this->data[ 1 ] = qtsRes.error;
    return *this;
 #else
-   T s1, s2, t1, t2;
    auto tsRes = two_sum( this->data[ 0 ], a.data[ 0 ] );
-   s1 = tsRes.sum;
-   s2 = tsRes.error;
    auto tsRes2 = two_sum( this->data[ 1 ], a.data[ 1 ] );
-   t1 = tsRes2.sum;
-   t2 = tsRes2.error;
-   s2 += t1;
-   auto qtsRes = quick_two_sum( s1, s2 );
-   s1 = qtsRes.sum;
-   s2 = qtsRes.error;
-   s2 += t2;
-   auto qtsRes2 = quick_two_sum( s1, s2 );
+   auto qtsRes = quick_two_sum( tsRes.sum, tsRes.error +  tsRes2.sum);
+   auto qtsRes2 = quick_two_sum( qtsRes.sum,  qtsRes.error +  tsRes2.error );
    this->data[ 0 ] = qtsRes2.sum;
    this->data[ 1 ] = qtsRes2.error;
    return *this;
@@ -266,12 +228,8 @@ constexpr
 inline Double< T >
 Double< T >::add( T a, T b )
 {
-   T s;
-   T e;
    auto tsRes = two_sum( a, b );
-   s = tsRes.sum;
-   e = tsRes.error;
-   return Double< T >( s, e );
+   return Double< T >( tsRes.sum,  tsRes.error );
 }
 
 template< typename T >
@@ -280,26 +238,11 @@ constexpr
 inline Double< T >
 Double< T >::ieee_add( const Double< T >& a, const Double< T >& b )
 {
-   T s1;
-   T s2;
-   T t1;
-   T t2;
-
    auto tsRes = two_sum( a[ 0 ], b[ 0 ] );
-   s1 = tsRes.sum;
-   s2 = tsRes.error;
    auto tsRes2 = two_sum( a[ 1 ], b[ 1 ] );
-   t1 = tsRes2.sum;
-   t2 = tsRes2.error;
-   s2 += t1;
-   auto qtsRes = quick_two_sum( s1, s2 );
-   s1 = qtsRes.sum;
-   s2 = qtsRes.error;
-   s2 += t2;
-   auto qtsRes2 = quick_two_sum( s1, s2 );
-   s1 = qtsRes2.sum;
-   s2 = qtsRes2.error;
-   return Double< T >( s1, s2 );
+   auto qtsRes = quick_two_sum( tsRes.sum, tsRes.error +  tsRes2.sum);
+   auto qtsRes2 = quick_two_sum( qtsRes.sum,  qtsRes.error +  tsRes2.error );
+   return Double< T >( qtsRes2.sum, qtsRes2.error );
 }
 
 template< typename T >
@@ -308,14 +251,8 @@ constexpr
 inline Double< T >
 Double< T >::sloppy_add( const Double< T >& a, const Double< T >& b )
 {
-   T s;
-   T e;
-
    auto tsRes = two_sum( a[ 0 ], b[ 0 ] );
-   s = tsRes.sum;
-   e = tsRes.error;
-   e += ( a[ 1 ] + b[ 1 ] );
-   auto qtsRes = quick_two_sum( s, e );
+   auto qtsRes = quick_two_sum(  tsRes.sum,  tsRes.error +  ( a[ 1 ] + b[ 1 ] ) );
    return Double< T >( qtsRes.sum, qtsRes.error );
 }
 
@@ -332,29 +269,14 @@ operator+( const Double< T >& A, const U& b )
       return A + B;
    }
    else if constexpr( ! std::is_same_v< U, T > ) {
-      T s1;
-      T s2;
-      T B = static_cast< T >( b );
-      auto tsRes = two_sum( A[ 0 ], B );
-      s1 = tsRes.sum;
-      s2 = tsRes.error;
-      s2 += A[ 1 ];
-      auto qtsRes2 = quick_two_sum( s1, s2 );
-      s1 = qtsRes2.sum;
-      s2 = qtsRes2.error;
-      return Double< T >( s1, s2 );
+      auto tsRes = two_sum( A[ 0 ], static_cast< T >( b ) );
+      auto qtsRes2 = quick_two_sum( tsRes.sum, tsRes.error + A[ 1 ] );
+      return Double< T >( qtsRes2.sum, qtsRes2.error );
    }
    else {
-      T s1;
-      T s2;
-      auto tsRes = two_sum( A[ 0 ], b );
-      s1 = tsRes.sum;
-      s2 = tsRes.error;
-      s2 += A[ 1 ];
-      auto qtsRes2 = quick_two_sum( s1, s2 );
-      s1 = qtsRes2.sum;
-      s2 = qtsRes2.error;
-      return Double< T >( s1, s2 );
+       auto tsRes = two_sum( A[ 0 ], b );
+      auto qtsRes2 = quick_two_sum( tsRes.sum, tsRes.error + A[ 1 ] );
+      return Double< T >( qtsRes2.sum, qtsRes2.error );
    }
 }
 
