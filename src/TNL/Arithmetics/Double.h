@@ -24,6 +24,7 @@
    #include <TNL/Backend/Macros.h>
    #include <TNL/Math.h>
    #include <TNL/MPI/getDataType.h>
+   #include <TNL/Arithmetics/QuadDoubleCommon.h>
    #include <limits>
 
    #ifdef isnan
@@ -87,12 +88,7 @@
 
 namespace TNL::Arithmetics {
 
-template< typename T >
-struct rne
-{
-   T sum;
-   T error;
-};
+
 
 template< typename T >
 struct twoD;
@@ -792,7 +788,7 @@ __cuda_callable__
 constexpr inline Double< T >
 nint( const Double< T >& A );
 
-//TODO: HALF AND INTO COMMON .H
+/*//TODO: HALF AND INTO COMMON .H
 //ulp chyba pri souctu zpet
 //template< typename T = double, typename U = double >
 template< typename T, typename U = T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
@@ -807,7 +803,7 @@ zeroDouble( T* d );*/
 
 //---------------------------------------------------
 
-template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
+/*template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
 quick_two_sum( T a, T b );
@@ -845,7 +841,7 @@ nint( T d );
 template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr inline T
-aint( T d );
+aint( T d );*/
 
 }  // namespace TNL::Arithmetics
 

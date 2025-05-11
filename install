@@ -24,7 +24,7 @@ VERBOSE=""
 BUILD_TARGETS=()
 
 # other options to be passed to the configure script
-CONFIGURE_OPTIONS=()
+CONFIGURE_OPTIONS=(-DCMAKE_EXPORT_COMPILE_COMMANDS=ON)
 
 function print_usage()
 {
@@ -197,3 +197,7 @@ export PATH="\$PATH:$PREFIX/bin"
 export LD_LIBRARY_PATH="\$LD_LIBRARY_PATH:$PREFIX/lib"
 EOF
 fi
+
+cd ~/git/tnl_test
+make tests
+./tests
