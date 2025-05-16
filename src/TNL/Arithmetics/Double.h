@@ -7,7 +7,7 @@
  * Stloukal Frantisek, fstlouka@cern.ch
  */
 
-#ifndef TNL_Arithmetics_DOUBLE_H
+   #ifndef TNL_Arithmetics_DOUBLE_H
    #define TNL_Arithmetics_DOUBLE_H
 
    #pragma once
@@ -47,48 +47,8 @@
       #undef min
    #endif
 
-//TODO: FMS
-
-//constxepr234
-//tnl cxx
-
-//solid object-oriented
-
-/*namespace std {
-
-  template <typename T>
-  class numeric_limits<TNL::Arithmetics::Double<T>> : public numeric_limits<double> {
-  public:
-    static const int digits = 104;
-    static const int digits10 = 31;
-
-    inline static constexpr double Splitter() {
-       if constexpr (std::is_same<T, double>::value)
-       {
-          return 134217729.0;
-       }
-       else if constexpr (std::is_same<T, float>::value)
-       {
-          return 4097.0;
-       }
-     }
-
-    inline static constexpr double Threshold() {
-       if constexpr (std::is_same<T, double>::value)
-       {
-          return 6.69692879491417e+299;
-       }
-       else if constexpr (std::is_same<T, float>::value)
-       {
-          return 4.15383748682786e+34;
-       }
-     }
-  };
-}*/
 
 namespace TNL::Arithmetics {
-
-
 
 template< typename T >
 struct twoD;
@@ -192,19 +152,20 @@ public:
 
    __cuda_callable__
    constexpr Double( T hi, T lo );
+
    __cuda_callable__
-   constexpr Double( int );
-   //__cuda_callable__
-   //Double( u_int32_t );
+   constexpr Double( const int );
+
    __cuda_callable__
-   constexpr Double( float rhs );
+   constexpr Double( const float& rhs );
    __cuda_callable__
-   constexpr Double( double rhs );
+   constexpr Double( const double& rhs );
 
    __cuda_callable__
    constexpr Double( const Double& other ) = default;
    __cuda_callable__
    constexpr Double( Double&& other ) noexcept = default;
+
    template< typename U >
    __cuda_callable__
    constexpr Double( const Double< U >& other );

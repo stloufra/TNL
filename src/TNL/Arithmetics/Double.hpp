@@ -37,7 +37,7 @@ constexpr Double< T >::Double( T hi, T lo )
 
 template< typename T >
 __cuda_callable__
-constexpr Double< T >::Double( int value )
+constexpr Double< T >::Double( const int value )
 {
    data[ 0 ] = static_cast< T >( value );
    data[ 1 ] = 0.0F;
@@ -53,7 +53,7 @@ Double< T >::Double( u_int32_t value )
 
 template< typename T >
 __cuda_callable__
-constexpr Double< T >::Double( float rhs )
+constexpr Double< T >::Double( const  float& rhs )
 {
    if constexpr( std::is_same_v< T, float > ) {
       data[ 0 ] = rhs;
@@ -67,7 +67,7 @@ constexpr Double< T >::Double( float rhs )
 
 template< typename T >
 __cuda_callable__
-constexpr Double< T >::Double( double rhs )
+constexpr Double< T >::Double( const double& rhs )
 {
    if constexpr( std::is_same_v< T, float > ) {
       auto sp = split<double,float>( rhs );

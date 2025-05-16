@@ -68,7 +68,7 @@ struct rne
 template< typename T, typename U = T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
 constexpr rne< U >
-split( T value );
+split(T value );
 
 /*template< typename T >
 __cuda_callable__
@@ -80,42 +80,42 @@ zeroDouble( T* d );*/
 template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
-quick_two_sum( T a, T b );
+quick_two_sum(const T a,const T b );
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
-quick_two_diff( T a, T b );
+quick_two_diff(const T a, const T b );
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
-two_sum( T a, T b );
+two_sum(const T a, const T b );
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
-two_diff( T a, T b );
+two_diff(const T a,const T b );
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
-two_prod( T a, T b );
+two_prod(const T a, const T b );
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr rne< T >
-two_sqr( T a );
+two_sqr(const T a );
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr inline T
-nint( T d );
+nint(const T d );
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
 constexpr inline T
-aint( T d );
+aint(const T d );
 
 
 

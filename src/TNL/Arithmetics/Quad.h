@@ -4,155 +4,113 @@
 /***
  * Authors:
  * Oberhuber Tomas, tomas.oberhuber@fjfi.cvut.cz
- * Matěj Novotný
- * Daniel Simon, dansimon93@gmail.com
+ * Stloukal Frantisek, fstlouka@cern.ch
  */
 
-#pragma once
+   #ifndef TNL_Arithmetics_QUAD_H
+   #define TNL_Arithmetics_QUAD_H
+
+   #pragma once
+
+   #define DOUBLE_SPLITTER 134217729.0                // = 2^27 + 1
+   #define DOUBLE_SPLIT_THRESH 6.69692879491417e+299  // = 2^996 (1023-27)
+   #define FLOAT_SPLITTER 4097.0                      // = 2^12 + 1
+   #define FLOAT_SPLIT_THRESH 4.15383748682786e+34    // = 2^115 (127-12)
+
+   #include <cmath>
+   #include <cstdio>
+   #include <iostream>
+   #include <string>
+   #include <TNL/Backend/Macros.h>
+   #include <TNL/Math.h>
+   #include <TNL/MPI/getDataType.h>
+   #include <TNL/Arithmetics/QuadDoubleCommon.h>
+   #include <limits>
+
+   #ifdef isnan
+      #undef isnan
+   #endif
+
+   #ifdef isfinite
+      #undef isfinite
+   #endif
+
+   #ifdef isinf
+      #undef isinf
+   #endif
+
+   #ifdef max
+      #undef max
+   #endif
+
+   #ifdef min
+      #undef min
+   #endif
+
 
 namespace TNL::Arithmetics {
 
-template< class T >
-class Quad
+
+template< typename T >
+class alignas( 4 * sizeof( T ) ) Quad
 {
-public:
-   /*INIT*/
+   static_assert( std::is_same_v< T, float > || std::is_same_v< T, double >,
+                  "Quad<T> can only be instantiated with float or double." );
+
+   private:
    T data[ 4 ];
 
-   Quad();
-   explicit Quad( const T& );
-   explicit Quad( int );
-   Quad( const Quad< T >& );
+   public:
 
-   /*OVERLOADED OPERATORS*/
-   T&
-   operator[]( int );
-   const T&
-   operator[]( int ) const;
-   Quad< T >&
-   operator=( const Quad< T >& );
-   Quad< T >&
-   operator+=( const Quad< T >& );
-   Quad< T >&
-   operator-=( const Quad< T >& );
-   Quad< T >&
-   operator*=( const Quad< T >& );
-   Quad< T >&
-   operator/=( const Quad< T >& );
-   Quad< T >&
-   operator=( const T& );
-   Quad< T >&
-   operator+=( const T& );
-   Quad< T >&
-   operator-=( const T& );
-   Quad< T >&
-   operator*=( const T& );
-   Quad< T >&
-   operator/=( const T& );
-   Quad< T >
-   operator+( const Quad< T >& ) const;
-   Quad< T >
-   operator-( const Quad< T >& ) const;
-   Quad< T >
-   operator*( const Quad< T >& ) const;
-   Quad< T >
-   operator/( const Quad< T >& ) const;
-   Quad< T >
-   operator+( const T& ) const;
-   Quad< T >
-   operator-( const T& ) const;
-   Quad< T >
-   operator*( const T& ) const;
-   Quad< T >
-   operator/( const T& ) const;
-   Quad< T >
-   operator+();
-   Quad< T >
-   operator-();
-   Quad< T >
-   operator+() const;
-   Quad< T >
-   operator-() const;
-   bool
-   operator==( const Quad< T >& ) const;
-   bool
-   operator!=( const Quad< T >& ) const;
-   bool
-   operator<( const Quad< T >& ) const;
-   bool
-   operator>( const Quad< T >& ) const;
-   bool
-   operator>=( const Quad< T >& ) const;
-   bool
-   operator<=( const Quad< T >& ) const;
-   explicit
+   //----------ASSIGN AND COPY----------------
+
+   __cuda_callable__
+   constexpr Quad() = default;
+
+   __cuda_callable__
+   constexpr Quad(T, T, T, T );
+   __cuda_callable__
+   constexpr Quad( const int& );
+
+   __cuda_callable__
+   constexpr Quad( const float& rhs );
+   __cuda_callable__
+   constexpr Quad( const double& rhs );
+
+   __cuda_callable__
+   constexpr Quad( const Quad& other ) = default;
+   __cuda_callable__
+   constexpr Quad( Quad&& other ) noexcept = default;
+   template< typename U >
+   __cuda_callable__
+   constexpr Quad( const Quad< U >& other );
+
+   __cuda_callable__
+   constexpr Quad&
+   operator=( const Quad& other ) = default;
+   __cuda_callable__
+   constexpr Quad&
+   operator=( Quad&& other ) noexcept = default;
+   template< typename U >
+   __cuda_callable__
+   constexpr Quad&
+   operator=( const Quad< U >& Other );
+
+   __cuda_callable__
+   explicit constexpr
    operator T() const;
+
+   __cuda_callable__
+   constexpr T&
+   operator[]( int idx );
+
+   __cuda_callable__
+   constexpr const T&
+   operator[]( int idx ) const;
 };
 
-template< typename T >
-Quad< T >
-operator+( const T&, const Quad< T >& );
-template< typename T >
-Quad< T >
-operator-( const T&, const Quad< T >& );
-template< typename T >
-Quad< T >
-operator*( const T&, const Quad< T >& );
-template< typename T >
-Quad< T >
-operator/( const T&, const Quad< T >& );
 
-template< typename T >
-Quad< T >
-abs( const Quad< T >& );
-template< typename T >
-Quad< T >
-sqrt( const Quad< T >& );
 
-template< typename T >
-void
-quickTwoSum( T a, T b, T* s, T* e );  // Addition of two doubles
-template< typename T >
-void
-twoSum( T a, T b, T* s, T* e );  // Addition of two doubles
-template< typename T >
-void
-split( T a, T* a_hi, T* a_lo );  // Split double into two 26 bits parts
-template< typename T >
-void
-twoProd( T a, T b, T* p, T* e );  // Multiplication of two doubles
-template< typename T >
-void
-renormalize( T* a, T* b );  // Normalization of number a
-template< typename T >
-void
-doublePlusQuad( T b, const T* a, T* s );  // Addition of double and quad-double
-template< typename T >
-void
-doubleTimesQuad( T b, const T* a, T* s );  // Multiplication of double and quad-double
-template< typename T >
-void
-quadDivDouble( const T* a, T b, T* s );  // Division of two doubles
-template< typename T >
-void
-quadAdd( const T* a, const T* b, T* s );  // Addition of two quad-doubles
-template< typename T >
-void
-quadAddAccurate( const T* a, const T* b, T* s );  // Addition of two quad-doubles ! slower algorhitm
-template< typename T >
-void
-quadMul( const T* a, const T* b, T* s );  // Multiplication of two quad-doubles
-template< typename T >
-void
-quadMulQuick( const T* a, const T* b, T* s );  // Multiplication of two quad-doubles ! faster algorithm
-template< typename T >
-void
-quadDiv( const T* a, const T* b, T* s );  // Division of two quad-doubles
-template< typename T >
-void
-zeroQuad( T* a );  // Reset quad-double
-template< typename T >
-void
-printQuad( T* a );  // Print of quad-double
 
-}  // namespace TNL::Arithmetics
+}
+#endif

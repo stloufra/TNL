@@ -5,8 +5,10 @@
 #ifndef QUADDOUBLECOMMON_HPP
 #define QUADDOUBLECOMMON_HPP
 
-#include <TNL/Arithmetics/QuadDoubleCommon.h>
 
+
+#include <TNL/Arithmetics/QuadDoubleCommon.h>
+#include <cuda_runtime.h>
 
 namespace TNL::Arithmetics {
 
@@ -15,6 +17,7 @@ inline __cuda_callable__
 constexpr rne< U >
 split( T value )
 {
+   //in general proved char. are for C = 2^t -1 and t=p/2
    U high;
    U low;
    if constexpr( std::is_same_v< T, double > ) {
@@ -57,7 +60,7 @@ split( T value )
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > >
 __cuda_callable__
 constexpr inline rne< T >
-quick_two_sum( T a, T b )
+quick_two_sum( const T a, const T b )
 {
    T s = a + b;
    T err = b - ( s - a );
@@ -67,7 +70,7 @@ quick_two_sum( T a, T b )
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > >
 __cuda_callable__
 constexpr inline rne< T >
-quick_two_diff( T a, T b )
+quick_two_diff( const T a, const T b )
 {
    T s = a - b;
    T err = ( a - s ) - b;
@@ -77,7 +80,7 @@ quick_two_diff( T a, T b )
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > >
 __cuda_callable__
 constexpr inline rne< T >
-two_sum( T a, T b )
+two_sum( const T a, const T b )
 {
    T s = a + b;
    T bb = s - a;
@@ -88,7 +91,7 @@ two_sum( T a, T b )
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > >
 __cuda_callable__
 constexpr inline rne< T >
-two_diff( T a, T b )
+two_diff( const T a, const T b )
 {
    T s = a - b;
    T bb = s - a;
@@ -99,8 +102,23 @@ two_diff( T a, T b )
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > >
 __cuda_callable__
 constexpr inline rne< T >
-two_prod( T a, T b )
+two_prod( const T a, const T b )
 {
+#ifdef __CUDA_ARCH__
+
+   if constexpr( std::is_same_v< T, double > ) {
+      const T p =__dmul_rn(a,b);
+      T err = __fma_rn(a, b, -p);
+      return{p, err};
+   }
+   else {
+      const T p = __fmul_rn(a,b);
+      T err = __fmaf_rn(a, b, -p);
+      return{p, err};
+   }
+
+#else
+
    T a_hi;
    T a_lo;
    T b_hi;
@@ -114,12 +132,13 @@ two_prod( T a, T b )
    b_lo = sp2.error;
    T err = ( ( a_hi * b_hi - p ) + a_hi * b_lo + a_lo * b_hi ) + a_lo * b_lo;
    return { p, err };
+#endif
 }
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > >
 __cuda_callable__
 constexpr rne< T >
-two_sqr( T a )
+two_sqr( const T a )
 {
    T hi;
    T lo;
@@ -134,7 +153,7 @@ two_sqr( T a )
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > >
 __cuda_callable__
 inline constexpr T
-nint( T d )
+nint( const T d )
 {
    if( d == std::floor( d ) )
       return d;
@@ -144,7 +163,7 @@ nint( T d )
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > >
 __cuda_callable__
 inline constexpr T
-aint( T d )
+aint( const T d )
 {
    return ( d >= 0.0F ) ? std::floor( d ) : std::ceil( d );
 }
