@@ -8,9 +8,14 @@
  * Daniel Simon, dansimon93@gmail.com
  */
 
+#ifndef TNL_Arithmetics_QUAD_HPP
+#define TNL_Arithmetics_QUAD_HPP
+
 #pragma once
 
-#include <cmath>
+   #include "Double.h"
+
+   #include <cmath>
 #include <cstdio>
 
 #include "Quad.h"
@@ -19,6 +24,29 @@
 
 namespace TNL::Arithmetics {
 
+
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >::Quad( T hh, T hl, T lh, T ll  )
+{
+   data[ 0 ] = hh;
+   data[ 1 ] = hl;
+   data[ 2 ] = lh;
+   data[ 3 ] = ll;
+}
+
+
+template< class T >
+__cuda_callable__
+constexpr Quad< T >::Quad( const int& value )
+{
+   data[ 0 ] = value;
+   data[ 1 ] = 0.f;
+   data[ 2 ] = 0.f;
+   data[ 3 ] = 0.f;
+}
+/*
 template< class T >
 Quad< T >::Quad()
 {
@@ -748,5 +776,5 @@ printQuad( T* a )
 {
    printf( "%.15le + %.15le + %.15le + %.15le\n", a[ 0 ], a[ 1 ], a[ 2 ], a[ 3 ] );
 }
-
+*/
 }  // namespace TNL::Arithmetics

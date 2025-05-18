@@ -21,8 +21,6 @@ namespace TNL {
 namespace std {
 template< typename T >
 string to_string(const TNL::Arithmetics::Double<T>& value) {
-  // return value.to_string();
-   //TODO: HOTFIX
-   return std::to_string(to_T(value));
+   return value.to_string();
 }
 }

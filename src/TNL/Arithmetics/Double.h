@@ -7,7 +7,7 @@
  * Stloukal Frantisek, fstlouka@cern.ch
  */
 
-#ifndef TNL_Arithmetics_DOUBLE_H
+   #ifndef TNL_Arithmetics_DOUBLE_H
    #define TNL_Arithmetics_DOUBLE_H
 
    #pragma once
@@ -24,6 +24,7 @@
    #include <TNL/Backend/Macros.h>
    #include <TNL/Math.h>
    #include <TNL/MPI/getDataType.h>
+   #include <TNL/Arithmetics/QuadDoubleCommon.h>
    #include <limits>
 
    #ifdef isnan
@@ -46,53 +47,18 @@
       #undef min
    #endif
 
-//TODO: FMS
-
-//constxepr234
-//tnl cxx
-
-//solid object-oriented
-
-/*namespace std {
-
-  template <typename T>
-  class numeric_limits<TNL::Arithmetics::Double<T>> : public numeric_limits<double> {
-  public:
-    static const int digits = 104;
-    static const int digits10 = 31;
-
-    inline static constexpr double Splitter() {
-       if constexpr (std::is_same<T, double>::value)
-       {
-          return 134217729.0;
-       }
-       else if constexpr (std::is_same<T, float>::value)
-       {
-          return 4097.0;
-       }
-     }
-
-    inline static constexpr double Threshold() {
-       if constexpr (std::is_same<T, double>::value)
-       {
-          return 6.69692879491417e+299;
-       }
-       else if constexpr (std::is_same<T, float>::value)
-       {
-          return 4.15383748682786e+34;
-       }
-     }
-  };
-}*/
 
 namespace TNL::Arithmetics {
+
+template< typename T >
+struct twoD;
 
 template< typename T = double >  //todo remove double
 static constexpr T _nan = std::numeric_limits< T >::quiet_NaN();
 template< typename T = double >
 static constexpr T _inf = std::numeric_limits< T >::infinity();
 
-template< typename T = double >
+template< typename T >
 class alignas( 2 * sizeof( T ) ) Double
 {
    static_assert( std::is_same_v< T, float > || std::is_same_v< T, double >,
@@ -182,23 +148,24 @@ public:
    //----------ASSIGN AND COPY----------------
 
    __cuda_callable__
-   constexpr Double();
+   constexpr Double() = default;
 
    __cuda_callable__
-   Double( T hi, T lo );
+   constexpr Double( T hi, T lo );
+
    __cuda_callable__
-   Double( int );
-   //__cuda_callable__
-   //Double( u_int32_t );
+   constexpr Double( const int );
+
    __cuda_callable__
-   Double( float rhs );
+   constexpr Double( const float& rhs );
    __cuda_callable__
-   Double( double rhs );
+   constexpr Double( const double& rhs );
 
    __cuda_callable__
    constexpr Double( const Double& other ) = default;
    __cuda_callable__
    constexpr Double( Double&& other ) noexcept = default;
+
    template< typename U >
    __cuda_callable__
    constexpr Double( const Double< U >& other );
@@ -241,63 +208,67 @@ public:
    //--------------SELF ADDS AND SUBS-------------
    template< typename U >
    __cuda_callable__
-   Double< T >&
+   constexpr Double< T >&
    operator+=( const U& a );
+
    __cuda_callable__
-   Double< T >&
+   constexpr Double< T >&
    operator+=( const Double< T >& A );
 
    template< typename U >
    __cuda_callable__
-   Double< T >&
+   constexpr Double< T >&
    operator-=( const U& a );
+
    __cuda_callable__
-   Double< T >&
+   constexpr Double< T >&
    operator-=( const Double< T >& A );
 
    //UNARY MINUS
    __cuda_callable__
-   Double< T >
+   constexpr Double< T >
    operator-() const;
 
    //--------------SELF MULT AND DIVS-------------
    template< typename U >
    __cuda_callable__
-   Double< T >&
+   constexpr Double< T >&
    operator*=( const U& a );
+
    __cuda_callable__
-   Double< T >&
+   constexpr Double< T >&
    operator*=( const Double< T >& A );
 
    template< typename U >
    __cuda_callable__
-   Double< T >&
+   constexpr Double< T >&
    operator/=( const U& a );
+
    __cuda_callable__
-   Double< T >&
+   constexpr Double< T >&
    operator/=( const Double< T >& A );
 
    //--------------HELP FUNCTIONS-------------
 
    /* double-double + double-double */
    __cuda_callable__
-   static Double< T >
+   constexpr static Double< T >
    add( T a, T b );
 
    __cuda_callable__
-   static Double< T >
+   constexpr static Double< T >
    ieee_add( const Double< T >& a, const Double< T >& b );
 
    __cuda_callable__
-   static Double< T >
+   constexpr static Double< T >
    sloppy_add( const Double< T >& a, const Double< T >& b );
 
    __cuda_callable__
-   static Double< T >
+   constexpr static Double< T >
    sloppy_div( const Double< T >& A, const Double< T >& B );
 
    __cuda_callable__
-   static Double< T >
+   constexpr static Double< T >
    accurate_div( const Double< T >& A, const Double< T >& B );
 
    __cuda_callable__
@@ -305,27 +276,27 @@ public:
    error( const char* msg );
 
    __cuda_callable__
-   [[nodiscard]] bool
+   [[nodiscard]] constexpr bool
    is_zero() const;
 
    __cuda_callable__
-   [[nodiscard]] bool
+   [[nodiscard]] constexpr bool
    is_one() const;
 
    __cuda_callable__
-   [[nodiscard]] bool
+   [[nodiscard]] constexpr bool
    is_positive() const;
 
    __cuda_callable__
-   [[nodiscard]] bool
+   [[nodiscard]] constexpr bool
    is_negative() const;
 
    __cuda_callable__
-   [[nodiscard]] bool
+   [[nodiscard]] constexpr bool
    is_inf() const;
 
    __cuda_callable__
-   [[nodiscard]] bool
+   [[nodiscard]] constexpr bool
    is_nan() const;
 
    __host__
@@ -351,6 +322,7 @@ public:
    get_default_precision();
 
    __cuda_callable__
+   constexpr
    operator bool() const
    {
       return ! is_zero();
@@ -360,100 +332,100 @@ public:
 
 template< typename T >
 __cuda_callable__
-Double< T >
-absD( const Double< T >& A );
-
-template< typename T >
-__cuda_callable__
-Double< T >
-floorD( const Double< T >& A );
-
-template< typename T >
-__cuda_callable__
-Double< T >
-ceilD( const Double< T >& A );
-
-template< typename T >
-__cuda_callable__
-int
+constexpr Double< T >
 abs( const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
-int
+constexpr Double< T >
+inv( const Double< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+floorD( const Double< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+ceilD( const Double< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr int
 floor( const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
-int
+constexpr int
 ceil( const Double< T >& A );
 
 //ADDITION
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator+( const Double< T >& A, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator+( const U& b, const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator+( const Double< T >& A, const Double< T >& B );
 
 //SUBTRACTION
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator-( const Double< T >& A, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator-( const U& b, const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator-( const Double< T >& A, const Double< T >& B );
 
 //MULTIPLICATION
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator*( const Double< T >& A, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator*( const U& b, const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator*( const Double< T >& A, const Double< T >& B );
 
 //DIVISION
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator/( const Double< T >& A, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator/( const U& b, const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator/( const Double< T >& A, const Double< T >& B );
 
 //-----------------COMPARISON-----------------
@@ -461,134 +433,134 @@ operator/( const Double< T >& A, const Double< T >& B );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-bool
+constexpr bool
 operator==( const Double< T >& a, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-bool
+constexpr bool
 operator==( const U& a, const Double< T >& b );
 
 template< typename T >
 __cuda_callable__
-bool
+constexpr bool
 operator==( const Double< T >& a, const Double< T >& b );
 
 //LESS OR EQUAL
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-bool
+constexpr bool
 operator<=( const Double< T >& a, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-bool
+constexpr bool
 operator<=( const U& a, const Double< T >& b );
 
 template< typename T >
 __cuda_callable__
-bool
+constexpr bool
 operator<=( const Double< T >& a, const Double< T >& b );
 
 //GREATER OR EQUAL
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-bool
+constexpr bool
 operator>=( const Double< T >& a, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-bool
+constexpr bool
 operator>=( const U& a, const Double< T >& b );
 
 template< typename T >
 __cuda_callable__
-bool
+constexpr bool
 operator>=( const Double< T >& a, const Double< T >& b );
 
 //LESS THAN
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-bool
+constexpr bool
 operator<( const Double< T >& a, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-bool
+constexpr bool
 operator<( const U& a, const Double< T >& b );
 
 template< typename T >
 __cuda_callable__
-bool
+constexpr bool
 operator<( const Double< T >& a, const Double< T >& b );
 
 //GREATER THAN
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-bool
+constexpr bool
 operator>( const Double< T >& a, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-bool
+constexpr bool
 operator>( const U& a, const Double< T >& b );
 
 template< typename T >
 __cuda_callable__
-bool
+constexpr bool
 operator>( const Double< T >& a, const Double< T >& b );
 
 //NOT EQUAL
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-bool
+constexpr bool
 operator!=( const Double< T >& a, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-bool
+constexpr bool
 operator!=( const U& a, const Double< T >& b );
 
 template< typename T >
 __cuda_callable__
-bool
+constexpr bool
 operator!=( const Double< T >& a, const Double< T >& b );
 
 //MIN / MAX
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 min( const Double< T >& a, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 min( const U& a, const Double< T >& b );
 
 template< typename T, typename U >
 __cuda_callable__
-Double< std::common_type_t< T, U > >
+constexpr Double< std::common_type_t< T, U > >
 min( const Double< T >& a, const Double< U >& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 max( const Double< T >& a, const U& b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 max( const U& a, const Double< T >& b );
 
 template< typename T, typename U >
 __cuda_callable__
-Double< std::common_type_t< T, U > >
+constexpr Double< std::common_type_t< T, U > >
 max( const Double< T >& a, const Double< U >& b );
 
 //TODO: argMin, argMax, argAbsMin, argAbsMax
@@ -599,124 +571,142 @@ max( const Double< T >& a, const Double< U >& b );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 npwr( const Double< T >& A, int n );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 sqr( const Double< T >& A );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 sqr( const U& a );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator^( const Double< T >& A, int n );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 operator^( const Double< T >& A, const Double< T >& B );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 pow( const Double< T >& A, const Double< T >& B );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 pow( const Double< T >& A, int n );
 
 //SQRT AND NROOT
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 sqrt( const Double< T >& A );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 sqrt( U d );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 nroot( const Double< T >& A, int n );
 
 //EXP AND LOG
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 exp( const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 log( const Double< T >& A );
 //-------------GONIOMETRIC FUNCTIONS--------------
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 sin( const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 cos( const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 tan( const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
-void
-sincos( const Double< T >& a, Double< T >& sin_a, Double< T >& cos_a );
+constexpr twoD< T >
+sincos( const Double< T >& a );
 
-/*
- template< typename T >
-   __cuda_callable__
-   Double<T> asin(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> acos(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> atan(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> atan2(const Double<T>  &y, const Double<T>  &x);
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+asin( const Double< T >& a );
 
- template< typename T >
-   __cuda_callable__
-   Double<T> sinh(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> cosh(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> tanh(const Double<T>  &a);
-QD_API void sincosh(const Double<T>  &a,
-                      Double<T>  &sinh_a, Double<T>  &cosh_a);
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+acos( const Double< T >& a );
 
- template< typename T >
-   __cuda_callable__
-   Double<T> asinh(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> acosh(const Double<T>  &a);
- template< typename T >
-   __cuda_callable__
-   Double<T> atanh(const Double<T>  &a); */
+template< typename T >
+__cuda_callable__
+Double< T >
+atan( const Double< T >& a );
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+atan2( const Double< T >& y, const Double< T >& x );
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+sinh( const Double< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+cosh( const Double< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+tanh( const Double< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr twoD< T >
+sincosh( const Double< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+asinh( const Double< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+acosh( const Double< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+atanh( const Double< T >& a );
 
 //-------------I/O functions--------------
 template< typename T >
@@ -734,91 +724,93 @@ round_string( char* s, int precision, int* offset );
 //----------------HELP FUNCTIONS------------------
 template< typename T >
 __cuda_callable__
-T
+constexpr T
 to_T( const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
-int
+constexpr int
 to_int( const Double< T >& A );
 
 // Double<T> * (2.0 ^ exp)
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 ldexp( const Double< T >& A, int exp );
 
 // Double<T> * T,  where double is a power of 2.
 template< typename T >
 __cuda_callable__
-Double< T >
+constexpr Double< T >
 mul_pwr2( const Double< T >& A, T b );
 
 template< typename T >
 __cuda_callable__
-inline Double< T >
+constexpr inline Double< T >
 nint( const Double< T >& A );
 
-//TODO: HALF AND INTO COMMON .H
+/*//TODO: HALF AND INTO COMMON .H
 //ulp chyba pri souctu zpet
 //template< typename T = double, typename U = double >
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
+template< typename T, typename U = T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
+__cuda_callable__
+constexpr rne< U >
+split( T value );
+
+/*template< typename T >
 __cuda_callable__
 void
-split( T value, U& high, U& low );
+zeroDouble( T* d );*/
 
-template< typename T >
-__cuda_callable__
-void
-zeroDouble( T* d );
+//---------------------------------------------------
 
-template< typename T >
+/*template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
-T
-quick_two_sum( T a, T b, T& err );
+constexpr rne< T >
+quick_two_sum( T a, T b );
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
-T
-quick_two_diff( T a, T b, T& err );
+constexpr rne< T >
+quick_two_diff( T a, T b );
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
-T
-two_sum( T a, T b, T& err );
+constexpr rne< T >
+two_sum( T a, T b );
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
-T
-two_diff( T a, T b, T& err );
+constexpr rne< T >
+two_diff( T a, T b );
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
-T
-two_prod( T a, T b, T& err );
+constexpr rne< T >
+two_prod( T a, T b );
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
-T
-two_sqr( T a, T& err );
+constexpr rne< T >
+two_sqr( T a );
 
-template< typename T >  //nearest int
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
-T
+constexpr inline T
 nint( T d );
 
-template< typename T >
+template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
 __cuda_callable__
-T
-aint( T d );
+constexpr inline T
+aint( T d );*/
 
 }  // namespace TNL::Arithmetics
 
 namespace TNL {
 
 // TODO: add all functions here
-using TNL::Arithmetics::min;
 using TNL::Arithmetics::max;
+using TNL::Arithmetics::min;
 
 }
 
@@ -842,11 +834,13 @@ struct TypeResolver< Arithmetics::Double< T > > : public TypeResolver< T >
 }  // namespace TNL::MPI
    #endif
 
-template<typename Test, template<typename...> class Ref>
-struct is_instantiation_of : std::false_type {};
+template< typename Test, template< typename... > class Ref >
+struct is_instantiation_of : std::false_type
+{};
 
-template<template<typename...> class Ref, typename... Args>
-struct is_instantiation_of<Ref<Args...>, Ref> : std::true_type {};
+template< template< typename... > class Ref, typename... Args >
+struct is_instantiation_of< Ref< Args... >, Ref > : std::true_type
+{};
 #endif  //TNL_Arithmetics_DOUBLE_H
 
 #include <TNL/Arithmetics/DoubleConst.hpp>
