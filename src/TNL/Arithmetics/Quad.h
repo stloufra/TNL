@@ -12,11 +12,6 @@
 
    #pragma once
 
-   #define DOUBLE_SPLITTER 134217729.0                // = 2^27 + 1
-   #define DOUBLE_SPLIT_THRESH 6.69692879491417e+299  // = 2^996 (1023-27)
-   #define FLOAT_SPLITTER 4097.0                      // = 2^12 + 1
-   #define FLOAT_SPLIT_THRESH 4.15383748682786e+34    // = 2^115 (127-12)
-
    #include <cmath>
    #include <cstdio>
    #include <iostream>
@@ -24,7 +19,7 @@
    #include <TNL/Backend/Macros.h>
    #include <TNL/Math.h>
    #include <TNL/MPI/getDataType.h>
-   #include <TNL/Arithmetics/QuadDoubleCommon.h>
+   #include <TNL/Arithmetics/errorFreeOPs.h>
    #include <limits>
 
    #ifdef isnan
@@ -108,9 +103,6 @@ class alignas( 4 * sizeof( T ) ) Quad
    constexpr const T&
    operator[]( int idx ) const;
 };
-
-
-
 
 }
 #endif

@@ -12,11 +12,6 @@
 
    #pragma once
 
-   #define DOUBLE_SPLITTER 134217729.0                // = 2^27 + 1
-   #define DOUBLE_SPLIT_THRESH 6.69692879491417e+299  // = 2^996 (1023-27)
-   #define FLOAT_SPLITTER 4097.0                      // = 2^12 + 1
-   #define FLOAT_SPLIT_THRESH 4.15383748682786e+34    // = 2^115 (127-12)
-
    #include <cmath>
    #include <cstdio>
    #include <iostream>
@@ -24,7 +19,7 @@
    #include <TNL/Backend/Macros.h>
    #include <TNL/Math.h>
    #include <TNL/MPI/getDataType.h>
-   #include <TNL/Arithmetics/QuadDoubleCommon.h>
+   #include <TNL/Arithmetics/errorFreeOPs.h>
    #include <limits>
 
    #ifdef isnan
@@ -156,10 +151,15 @@ public:
    __cuda_callable__
    constexpr Double( const int );
 
-   __cuda_callable__
-   constexpr Double( const float& rhs );
-   __cuda_callable__
-   constexpr Double( const double& rhs );
+   template<typename U,
+             std::enable_if_t<std::is_same_v<U, float>, int> = 0>
+    __cuda_callable__
+    constexpr Double(const U& rhs);
+
+    template<typename U,
+             std::enable_if_t<std::is_same_v<U, double>, int> = 0>
+    __cuda_callable__
+    constexpr Double(const U& rhs);
 
    __cuda_callable__
    constexpr Double( const Double& other ) = default;
@@ -168,7 +168,7 @@ public:
 
    template< typename U >
    __cuda_callable__
-   constexpr Double( const Double< U >& other );
+   constexpr Double( const Double< U >& Other );
 
    __cuda_callable__
    constexpr Double&
@@ -180,18 +180,6 @@ public:
    __cuda_callable__
    constexpr Double&
    operator=( const Double< U >& Other );
-
-   /*__cuda_callable__
-   constexpr Double&
-   operator=( const float& other );
-
-   __cuda_callable__
-   constexpr Double&
-   operator=( const double& other );
-
-   __cuda_callable__
-   constexpr Double&
-   operator=( const int& other );*/
 
    __cuda_callable__
    explicit constexpr
@@ -749,61 +737,6 @@ __cuda_callable__
 constexpr inline Double< T >
 nint( const Double< T >& A );
 
-/*//TODO: HALF AND INTO COMMON .H
-//ulp chyba pri souctu zpet
-//template< typename T = double, typename U = double >
-template< typename T, typename U = T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
-__cuda_callable__
-constexpr rne< U >
-split( T value );
-
-/*template< typename T >
-__cuda_callable__
-void
-zeroDouble( T* d );*/
-
-//---------------------------------------------------
-
-/*template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
-__cuda_callable__
-constexpr rne< T >
-quick_two_sum( T a, T b );
-
-template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
-__cuda_callable__
-constexpr rne< T >
-quick_two_diff( T a, T b );
-
-template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
-__cuda_callable__
-constexpr rne< T >
-two_sum( T a, T b );
-
-template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
-__cuda_callable__
-constexpr rne< T >
-two_diff( T a, T b );
-
-template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
-__cuda_callable__
-constexpr rne< T >
-two_prod( T a, T b );
-
-template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
-__cuda_callable__
-constexpr rne< T >
-two_sqr( T a );
-
-template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
-__cuda_callable__
-constexpr inline T
-nint( T d );
-
-template< typename T, std::enable_if_t< std::is_floating_point_v< T > , int > = 0 >
-__cuda_callable__
-constexpr inline T
-aint( T d );*/
-
 }  // namespace TNL::Arithmetics
 
 namespace TNL {
@@ -849,7 +782,4 @@ struct is_instantiation_of< Ref< Args... >, Ref > : std::true_type
 #include <TNL/Arithmetics/Double.hpp>
 #include <TNL/Arithmetics/DoubleTNLcomp.h>
 
-#undef DOUBLE_SPLITTER
-#undef DOUBLE_SPLIT_THRESH
-#undef FLOAT_SPLITTER
-#undef FLOAT_SPLIT_THRESH
+

@@ -19,14 +19,6 @@
 
 namespace TNL::Arithmetics {
 
-/*template< typename T >
-__cuda_callable__
-constexpr Double< T >::Double()
-{
-   zeroDouble( data );
-}
-*/
-
 template< typename T >
 __cuda_callable__
 constexpr Double< T >::Double( T hi, T lo )
@@ -43,17 +35,12 @@ constexpr Double< T >::Double( const int value )
    data[ 1 ] = 0.0F;
 }
 
-/*template< typename T >
-__cuda_callable__
-Double< T >::Double( u_int32_t value )
-{
-   data[ 0 ] = static_cast< T >( value );
-   data[ 1 ] = 0.0F;
-}*/
 
 template< typename T >
-__cuda_callable__
-constexpr Double< T >::Double( const  float& rhs )
+ template<typename U,
+             std::enable_if_t<std::is_same_v<U, float>, int> >
+    __cuda_callable__
+    constexpr Double< T >::Double(const U& rhs)
 {
    if constexpr( std::is_same_v< T, float > ) {
       data[ 0 ] = rhs;
@@ -65,9 +52,12 @@ constexpr Double< T >::Double( const  float& rhs )
    }
 }
 
+
 template< typename T >
-__cuda_callable__
-constexpr Double< T >::Double( const double& rhs )
+ template<typename U,
+             std::enable_if_t<std::is_same_v<U, double>, int> >
+    __cuda_callable__
+    constexpr Double< T >::Double(const U& rhs)
 {
    if constexpr( std::is_same_v< T, float > ) {
       auto sp = split<double,float>( rhs );
@@ -119,34 +109,6 @@ Double< T >::operator=( const Double< U >& Other )
    }
    return *this;
 }
-
-/*template< typename T >
-__cuda_callable__
-constexpr Double<T>&
-Double<T>::operator=( const float& other )
-{
-   *this = Double< T >( other );
-   return *this;
-}
-
-
-template< typename T >
-__cuda_callable__
-constexpr Double<T>&
-Double<T>::operator=( const double& other )
-{
-   *this = Double< T >( other );
-   return *this;
-}
-
-template< typename T >
-__cuda_callable__
-constexpr Double<T>&
-Double<T>::operator=( const int& other )
-{
-   *this = Double< T >( other );
-   return *this;
-}*/
 
 template< typename T >
 __cuda_callable__
@@ -1140,7 +1102,7 @@ constexpr
 Double< T >
 pow( const Double< T >& A, const Double< T >& B )
 {
-   return exp( B * log( A ) );
+   return exp( B * TNL::Arithmetics::log( A ) );
 }
 
 template< typename T >
@@ -1492,15 +1454,6 @@ constexpr Double< T >::operator T() const
 {
    return data[ 0 ];
 }
-
-/*template< typename T >
-inline __cuda_callable__
-void
-zeroDouble( T* d )
-{
-   d[ 0 ] = 0.0F;
-   d[ 1 ] = 0.0F;
-}*/
 
 template< typename T >
 __cuda_callable__
