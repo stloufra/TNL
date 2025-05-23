@@ -8,6 +8,7 @@
 
 #include <limits>
 #include <TNL/Backend/Macros.h>
+#include <cuda_runtime.h>
 
 #if defined( __CUDACC__ )
    #define __tnl_inline__ __forceinline__
@@ -82,10 +83,10 @@ fma_rn( const T x, const T y, const T z )
 {
 #if defined __CUDA_ARCH__
    if constexpr( std::is_same_v< T, double > ) {
-      return __dfma_rn( x, y );
+      return __fma_rn( x, y, z );
    }
    else if constexpr( std::is_same_v< T, float > ) {
-      return __ffma_rn( x, y );
+      return __fmaf_rn( x, y, z );
    }
 #else
    #ifdef FP_FAST_FMA

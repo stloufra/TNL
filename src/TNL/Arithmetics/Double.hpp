@@ -40,7 +40,7 @@ template< typename T >
  template<typename U,
              std::enable_if_t<std::is_same_v<U, float>, int> >
     __cuda_callable__
-    constexpr Double< T >::Double(const U& rhs)
+    constexpr Double< T >::Double(const U rhs)
 {
    if constexpr( std::is_same_v< T, float > ) {
       data[ 0 ] = rhs;
@@ -57,7 +57,7 @@ template< typename T >
  template<typename U,
              std::enable_if_t<std::is_same_v<U, double>, int> >
     __cuda_callable__
-    constexpr Double< T >::Double(const U& rhs)
+    constexpr Double< T >::Double(const U rhs)
 {
    if constexpr( std::is_same_v< T, float > ) {
       auto sp = split<double,float>( rhs );

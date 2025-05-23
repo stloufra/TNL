@@ -154,12 +154,12 @@ public:
    template<typename U,
              std::enable_if_t<std::is_same_v<U, float>, int> = 0>
     __cuda_callable__
-    constexpr Double(const U& rhs);
+    constexpr Double(const U rhs);
 
     template<typename U,
              std::enable_if_t<std::is_same_v<U, double>, int> = 0>
     __cuda_callable__
-    constexpr Double(const U& rhs);
+    constexpr Double(const U rhs);
 
    __cuda_callable__
    constexpr Double( const Double& other ) = default;

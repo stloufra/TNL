@@ -34,7 +34,7 @@ namespace spliting_detail {
 }
 
 template< typename T, typename U, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
-inline __cuda_callable__
+__tnl_inline__ __cuda_callable__
 constexpr rne< U >
 split( T value )
 {
@@ -77,79 +77,76 @@ split( T value )
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
-constexpr inline rne< T >
+constexpr __tnl_inline__ rne< T >
 quick_two_sum( const T a, const T b )
 {
-   T s = a + b;
-   T err = b - ( s - a );
+   const T s = add_rn(a,b);
+   const T err = add_rn(b, - add_rn(s,-a) );
    return { s, err };
 }
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
-constexpr inline rne< T >
+constexpr __tnl_inline__ rne< T >
 quick_two_diff( const T a, const T b )
 {
-   T s = a - b;
-   T err = ( a - s ) - b;
+   const T s = add_rn(a,- b);
+   const T err =add_rn( add_rn(a,-s), - b);
    return { s, err };
 }
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
-constexpr inline rne< T >
+constexpr __tnl_inline__ rne< T >
 two_sum( const T a, const T b )
 {
-   T s = a + b;
-   T bb = s - a;
-   T err = ( a - ( s - bb ) ) + ( b - bb );
+   const T s = add_rn(a, b);
+   const T bb = add_rn(s,-a);
+   const T err =add_rn( add_rn(a, - add_rn(s, -bb)), add_rn(b, -bb));//( a - ( s - bb ) ) + ( b - bb );
    return { s, err };
 }
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
-constexpr inline rne< T >
+constexpr __tnl_inline__ rne< T >
 two_diff( const T a, const T b )
 {
-   T s = a - b;
-   T bb = s - a;
-   T err = ( a - ( s - bb ) ) - ( b + bb );
+   const T s = add_rn(a, -b);// a - b;
+   const T bb = add_rn(s, -a);// s - a;
+   const T err = add_rn( add_rn(a, - add_rn(s, -bb)),- add_rn(b, bb));//( a - ( s - bb ) ) - ( b + bb );
    return { s, err };
 }
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
-constexpr inline rne< T >
+constexpr __tnl_inline__ rne< T >
 two_prod( const T a, const T b )
 {
 #ifdef __CUDA_ARCH__
-
-   if constexpr( std::is_same_v< T, double > ) {
-      const T p =__dmul_rn(a,b);
-      T err = __fma_rn(a, b, -p);
+      const T p = mul_rn(a,b);
+      const T err = fma_rn(a, b, -p);
       return{p, err};
-   }
-   else {
-      const T p = __fmul_rn(a,b);
-      T err = __fmaf_rn(a, b, -p);
-      return{p, err};
-   }
 
 #else
+   #ifdef FP_FAST_FMA
 
-   T a_hi;
-   T a_lo;
-   T b_hi;
-   T b_lo;
-   T p = a * b;
-   auto sp = split<T,T>( a );
-   a_hi = sp.sum;
-   a_lo = sp.error;
-   auto sp2 = split<T,T>( b );
-   b_hi = sp2.sum;
-   b_lo = sp2.error;
-   T err = ( ( a_hi * b_hi - p ) + a_hi * b_lo + a_lo * b_hi ) + a_lo * b_lo;
+   const T p = mul_rn(a,b);
+   const T err = fma_rn(a, b, -p);
+   return{p, err};
+
+   #else
+
+   const T p = mul_rn(a,b);
+   const auto sp = split<T,T>( a );
+   const T a_hi = sp.sum;
+   const T a_lo = sp.error;
+   const auto sp2 = split<T,T>( b );
+   const T b_hi = sp2.sum;
+   const T b_lo = sp2.error;
+   const T err = add_rn(add_rn(add_rn(add_rn(mul_rn(a_hi, b_hi), -p), mul_rn(a_hi, b_lo)), mul_rn(a_lo, b_hi)),mul_rn(a_lo,b_lo)); //( ( a_hi * b_hi - p ) + a_hi * b_lo + a_lo * b_hi ) + a_lo * b_lo;
    return { p, err };
+   #endif
+
 #endif
 }
 
@@ -158,19 +155,34 @@ __cuda_callable__
 constexpr rne< T >
 two_sqr( const T a )
 {
-   T hi;
-   T lo;
-   T q = a * a;
-   auto sp = split<T,T>( a );
-   hi = sp.sum;
-   lo = sp.error;
-   T err = ( ( hi * hi - q ) + 2.0F * hi * lo ) + lo * lo;
-   return { q, err };
+
+   #ifdef __CUDA_ARCH__
+   const T p = mul_rn(a,a);
+   const T err = fma_rn(a, a, -p);
+   return{p, err};
+
+   #else
+      #ifdef FP_FAST_FMA
+
+      const T p = mul_rn(a,a);
+      const T err = fma_rn(a, a, -p);
+      return{p, err};
+
+      #else
+      const T q = mul_rn(a,a);
+      auto sp = split<T,T>( a );
+      const T hi = sp.sum;
+      const T lo = sp.error;
+      constexpr T no2 = static_cast<T>(2.0);
+      const T err = add_rn(add_rn(add_rn(mul_rn(hi,hi), -q), mul_rn(no2, mul_rn(hi,lo))),mul_rn(lo,lo));// ( ( hi * hi - q ) + 2.0F * hi * lo ) + lo * lo;
+      return { q, err };
+   #endif
+   #endif
 }
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
-inline constexpr T
+__tnl_inline__ constexpr T
 nint( const T d )
 {
    if( d == std::floor( d ) )
@@ -180,7 +192,7 @@ nint( const T d )
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
-inline constexpr T
+__tnl_inline__ constexpr T
 aint( const T d )
 {
    return ( d >= 0.0F ) ? std::floor( d ) : std::ceil( d );
