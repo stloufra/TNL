@@ -9,11 +9,12 @@
 #ifndef TNL_Arithmetics_DOUBLE_HPP
 #define TNL_Arithmetics_DOUBLE_HPP
 
-#include <sys/types.h>
-#include <type_traits>
+
 #pragma once
 
 #include "Double.h"
+#include <sys/types.h>
+#include <type_traits>
 
 #include <TNL/Assert.h>
 
@@ -136,7 +137,7 @@ template< typename T >
 template< typename U >
 __cuda_callable__
 constexpr
-inline Double< T >&
+__tnl_inline__ Double< T >&
 Double< T >::operator+=( const U& a )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -144,7 +145,7 @@ Double< T >::operator+=( const U& a )
       *this += A;
       return *this;
    }
-   else if constexpr( ! std::is_same_v< U, T > )  //todo everywhere
+   else if constexpr( ! std::is_same_v< U, T > )
    {
       auto tsRes = two_sum( data[ 0 ], static_cast< T >( a ) );
       auto qtsRes = quick_two_sum( tsRes.sum, tsRes.error + data[ 1 ] );
@@ -164,7 +165,7 @@ Double< T >::operator+=( const U& a )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >&
+__tnl_inline__ Double< T >&
 Double< T >::operator+=( const Double< T >& A )
 {
    #ifndef ARITHMETICS_IEEE_ADD
@@ -187,7 +188,7 @@ Double< T >::operator+=( const Double< T >& A )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 Double< T >::add( T a, T b )
 {
    auto tsRes = two_sum( a, b );
@@ -197,7 +198,7 @@ Double< T >::add( T a, T b )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 Double< T >::ieee_add( const Double< T >& a, const Double< T >& b )
 {
    auto tsRes = two_sum( a[ 0 ], b[ 0 ] );
@@ -210,7 +211,7 @@ Double< T >::ieee_add( const Double< T >& a, const Double< T >& b )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 Double< T >::sloppy_add( const Double< T >& a, const Double< T >& b )
 {
    auto tsRes = two_sum( a[ 0 ], b[ 0 ] );
@@ -223,7 +224,7 @@ Double< T >::sloppy_add( const Double< T >& a, const Double< T >& b )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator+( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -245,7 +246,7 @@ operator+( const Double< T >& A, const U& b )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator+( const U& b, const Double< T >& A )
 {
    return A + b;
@@ -254,7 +255,7 @@ operator+( const U& b, const Double< T >& A )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator+( const Double< T >& A, const Double< T >& B )
 {
 #ifndef ARITHMETICS_IEEE_ADD
@@ -270,7 +271,7 @@ template< typename T >
 template< typename U >
 __cuda_callable__
 constexpr
-inline Double< T >&
+__tnl_inline__ Double< T >&
 Double< T >::operator-=( const U& a )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -297,7 +298,7 @@ Double< T >::operator-=( const U& a )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >&
+__tnl_inline__ Double< T >&
 Double< T >::operator-=( const Double< T >& A )
 {
 #ifndef ARITHMETICS_IEEE_ADD
@@ -320,7 +321,7 @@ Double< T >::operator-=( const Double< T >& A )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator-( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -342,7 +343,7 @@ operator-( const Double< T >& A, const U& b )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator-( const Double< T >& A, const Double< T >& B )
 {
 #ifndef ARITHMETICS_IEEE_ADD
@@ -361,14 +362,14 @@ operator-( const Double< T >& A, const Double< T >& B )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator-( const U& b, const Double< T >& A )
 {
    return -A + b;
 }
 
 template< typename T >
-inline __cuda_callable__
+__tnl_inline__ __cuda_callable__
 constexpr
 Double< T >
 Double< T >::operator-() const
@@ -382,7 +383,7 @@ template< typename T >
 template< typename U >
 __cuda_callable__
 constexpr
-inline Double< T >&
+__tnl_inline__ Double< T >&
 Double< T >::operator*=( const U& a )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -409,7 +410,7 @@ Double< T >::operator*=( const U& a )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >&
+__tnl_inline__ Double< T >&
 Double< T >::operator*=( const Double< T >& A )
 {
    auto tp = two_prod( this->data[ 0 ], A[ 0 ] );
@@ -422,7 +423,7 @@ Double< T >::operator*=( const Double< T >& A )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator*( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -445,7 +446,7 @@ operator*( const Double< T >& A, const U& b )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator*( const Double< T >& A, const Double< T >& B )
 {
    auto tp = two_prod( A[ 0 ], B[ 0 ] );
@@ -456,7 +457,7 @@ operator*( const Double< T >& A, const Double< T >& B )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator*( const U& b, const Double< T >& A )
 {
    return A * b;
@@ -469,7 +470,7 @@ template< typename T >
 template< typename U >
 __cuda_callable__
 constexpr
-inline Double< T >&
+__tnl_inline__ Double< T >&
 Double< T >::operator/=( const U& a )
 {
    *this = *this / a;
@@ -479,7 +480,7 @@ Double< T >::operator/=( const U& a )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >&
+__tnl_inline__ Double< T >&
 Double< T >::operator/=( const Double< T >& A )
 {
    *this = *this / A;
@@ -489,7 +490,7 @@ Double< T >::operator/=( const Double< T >& A )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator/( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -613,7 +614,7 @@ Double< T >::accurate_div( const Double< T >& A, const Double< T >& B )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator/( const Double< T >& A, const Double< T >& B )
 {
 #ifdef ARITHMETICS_SLOPPY_DIV
@@ -626,7 +627,7 @@ operator/( const Double< T >& A, const Double< T >& B )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator/( const U& b, const Double< T >& A )
 {
    return Double< T >( b ) / A;
@@ -636,7 +637,7 @@ operator/( const U& b, const Double< T >& A )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator==( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -651,7 +652,7 @@ operator==( const Double< T >& A, const U& b )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator==( const U& a, const Double< T >& B )
 {
    return B == a;
@@ -660,7 +661,7 @@ operator==( const U& a, const Double< T >& B )
 template< typename T >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator==( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] == B[ 0 ] && A[ 1 ] == B[ 1 ];
@@ -671,7 +672,7 @@ operator==( const Double< T >& A, const Double< T >& B )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator<=( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -686,7 +687,7 @@ operator<=( const Double< T >& A, const U& b )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator<=( const U& a, const Double< T >& B )
 {
    return B <= a;
@@ -695,7 +696,7 @@ operator<=( const U& a, const Double< T >& B )
 template< typename T >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator<=( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] < B[ 0 ] || ( A[ 0 ] == B[ 0 ] && A[ 1 ] <= B[ 1 ] );
@@ -706,7 +707,7 @@ operator<=( const Double< T >& A, const Double< T >& B )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator>=( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -721,7 +722,7 @@ operator>=( const Double< T >& A, const U& b )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator>=( const U& a, const Double< T >& B )
 {
    return B >= a;
@@ -730,7 +731,7 @@ operator>=( const U& a, const Double< T >& B )
 template< typename T >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator>=( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] > B[ 0 ] || ( A[ 0 ] == B[ 0 ] && A[ 1 ] >= B[ 1 ] );
@@ -741,7 +742,7 @@ operator>=( const Double< T >& A, const Double< T >& B )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator<( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -756,7 +757,7 @@ operator<( const Double< T >& A, const U& b )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator<( const U& a, const Double< T >& B )
 {
    return B > a;
@@ -765,7 +766,7 @@ operator<( const U& a, const Double< T >& B )
 template< typename T >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator<( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] < B[ 0 ] || ( A[ 0 ] == B[ 0 ] && A[ 1 ] < B[ 1 ] );
@@ -776,7 +777,7 @@ operator<( const Double< T >& A, const Double< T >& B )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator>( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -791,7 +792,7 @@ operator>( const Double< T >& A, const U& b )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator>( const U& a, const Double< T >& B )
 {
    return B < a;
@@ -800,7 +801,7 @@ operator>( const U& a, const Double< T >& B )
 template< typename T >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator>( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] > B[ 0 ] || ( A[ 0 ] == B[ 0 ] && A[ 1 ] > 0.0F );
@@ -811,7 +812,7 @@ operator>( const Double< T >& A, const Double< T >& B )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator!=( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -826,7 +827,7 @@ operator!=( const Double< T >& A, const U& b )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator!=( const U& a, const Double< T >& B )
 {
    return B != a;
@@ -835,7 +836,7 @@ operator!=( const U& a, const Double< T >& B )
 template< typename T >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 operator!=( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] != B[ 0 ] || ( A[ 0 ] == B[ 0 ] && A[ 1 ] != 0.0F );
@@ -922,7 +923,7 @@ max( const Double< T >& a, const Double< U >& b )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 sqr( const Double< T >& A )
 {
    T p1;
@@ -939,7 +940,7 @@ sqr( const Double< T >& A )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 sqr( const U& a )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -961,7 +962,7 @@ sqr( const U& a )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 npwr( const Double< T >& A, int n )
 {
    if( n == 0 ) {
@@ -1002,7 +1003,7 @@ npwr( const Double< T >& A, int n )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 sqrt( const Double< T >& A )
 {
    /* Strategy:  Use Karp's trick:  if x is an approximation
@@ -1033,7 +1034,7 @@ sqrt( const Double< T >& A )
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 sqrt( U d )
 {
    return sqrt( Double< T >( static_cast< double >( d ) ) );
@@ -1045,7 +1046,7 @@ sqrt( U d )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 nroot( const Double< T >& A, int n )
 {
    //BUGGY SO hot fix
@@ -1117,7 +1118,7 @@ pow( const Double< T >& A, const int n )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator^( const Double< T >& A, const int n )
 {
    return npwr( A, n );
@@ -1126,7 +1127,7 @@ operator^( const Double< T >& A, const int n )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 operator^( const Double< T >& A, const Double< T >& B )
 {
    return pow( A, B );
@@ -1279,7 +1280,7 @@ Double< T >::error( const char* msg )
 template< typename T >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 Double< T >::is_zero() const
 {
    return data[ 0 ] == 0.0F;
@@ -1288,7 +1289,7 @@ Double< T >::is_zero() const
 template< typename T >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 Double< T >::is_one() const
 {
    return data[ 0 ] == 1.0F && data[ 1 ] == 0.0F;
@@ -1297,7 +1298,7 @@ Double< T >::is_one() const
 template< typename T >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 Double< T >::is_positive() const
 {
    return data[ 0 ] > 0.0F;
@@ -1306,7 +1307,7 @@ Double< T >::is_positive() const
 template< typename T >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 Double< T >::is_negative() const
 {
    return data[ 0 ] < 0.0F;
@@ -1315,7 +1316,7 @@ Double< T >::is_negative() const
 template< typename T >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 Double< T >::is_nan() const
 {
    return std::isnan( this->data[ 0 ] ) || std::isnan( this->data[ 1 ] );
@@ -1324,7 +1325,7 @@ Double< T >::is_nan() const
 template< typename T >
 __cuda_callable__
 constexpr
-inline bool
+__tnl_inline__ bool
 Double< T >::is_inf() const
 {
    return std::isinf( this->data[ 0 ] ) || std::isinf( this->data[ 1 ] );
@@ -1333,7 +1334,7 @@ Double< T >::is_inf() const
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 abs( const Double< T >& A )
 {
    return ( A[ 0 ] < 0.0F ) ? -A : A;
@@ -1352,7 +1353,7 @@ inv(const Double< T >& A )
 template< typename T >
 __cuda_callable__
 constexpr
-inline T
+__tnl_inline__ T
 to_T( const Double< T >& A )
 {
    return A[ 0 ];
@@ -1361,7 +1362,7 @@ to_T( const Double< T >& A )
 template< typename T >
 __cuda_callable__
 constexpr
-inline int
+__tnl_inline__ int
 to_int( const Double< T >& A )
 {
    if constexpr( std::is_same_v< T, double > ) {
@@ -1395,7 +1396,7 @@ mul_pwr2( const Double< T >& A, T b )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 floorD( const Double< T >& A )
 {
    T hi = std::floor( A[ 0 ] );
@@ -1414,7 +1415,7 @@ floorD( const Double< T >& A )
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 ceilD( const Double< T >& A )
 {
    T hi = std::ceil( A[ 0 ] );
@@ -1458,7 +1459,7 @@ constexpr Double< T >::operator T() const
 template< typename T >
 __cuda_callable__
 constexpr
-inline Double< T >
+__tnl_inline__ Double< T >
 nint( const Double< T >& A )
 {
    double hi = nint( A[ 0 ] );

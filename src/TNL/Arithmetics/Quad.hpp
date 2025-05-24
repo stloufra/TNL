@@ -9,26 +9,24 @@
  */
 
 #ifndef TNL_Arithmetics_QUAD_HPP
-#define TNL_Arithmetics_QUAD_HPP
+   #define TNL_Arithmetics_QUAD_HPP
 
-#pragma once
+   #pragma once
 
    #include "Double.h"
 
    #include <cmath>
-#include <cstdio>
+   #include <cstdio>
 
-#include "Quad.h"
+   #include "Quad.h"
 
-#define ABS( n ) ( ( n ) > 0 ? ( n ) : -( n ) )
+   #define ABS( n ) ( ( n ) > 0 ? ( n ) : -( n ) )
 
 namespace TNL::Arithmetics {
 
-
-
 template< typename T >
 __cuda_callable__
-constexpr Quad< T >::Quad( T hh, T hl, T lh, T ll  )
+constexpr Quad< T >::Quad( T hh, T hl, T lh, T ll )
 {
    data[ 0 ] = hh;
    data[ 1 ] = hl;
@@ -36,23 +34,136 @@ constexpr Quad< T >::Quad( T hh, T hl, T lh, T ll  )
    data[ 3 ] = ll;
 }
 
-
 template< class T >
 __cuda_callable__
 constexpr Quad< T >::Quad( const int& value )
 {
-   data[ 0 ] = value;
+   data[ 0 ] = static_cast< T >( value );
    data[ 1 ] = 0.f;
    data[ 2 ] = 0.f;
    data[ 3 ] = 0.f;
 }
-/*
-template< class T >
-Quad< T >::Quad()
+
+template< typename T >
+template< typename U, std::enable_if_t< std::is_same_v< U, double >, int > >
+__cuda_callable__
+constexpr Quad< T >::Quad( const U rhs )
 {
-   zeroQuad( data );
+   if constexpr( std::is_same_v< T, float > ) {
+      auto sp = split< double, float >( rhs );
+      data[ 0 ] = sp.sum;
+      data[ 1 ] = sp.error;
+      data[ 2 ] = 0.f;
+      data[ 3 ] = 0.f;
+   }
+   else {
+      data[ 0 ] = rhs;
+      data[ 1 ] = 0.0;
+      data[ 2 ] = 0.0;
+      data[ 3 ] = 0.0;
+   }
 }
 
+template< typename T >
+template< typename U, std::enable_if_t< std::is_same_v< U, double >, int > >
+__cuda_callable__
+constexpr Quad< T >::Quad( const U rhs )
+{
+   if constexpr( std::is_same_v< T, float > ) {
+      auto sp = split< double, float >( rhs );
+      data[ 0 ] = sp.sum;
+      data[ 1 ] = sp.error;
+   }
+   else {
+      data[ 0 ] = rhs;
+      data[ 1 ] = 0.0;
+      data[ 2 ] = 0.0;
+      data[ 3 ] = 0.0;
+   }
+}
+
+//TODO do the right way with addition
+template< typename T >
+template< typename U >
+__cuda_callable__
+constexpr Quad< T >::Quad( const Quad< U >& Other )
+{
+   if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
+      auto sp = split<double,float>( Other[ 0 ]);
+      data[ 0 ] = sp.sum;
+      auto sp2 = split<double,float>( Other[ 1 ]);
+      auto ts = two_sum( sp.error, sp2.sum );
+      data[ 1 ] = ts.sum;
+      auto ts2 = two_sum( sp2.error, ts.error );
+      data[ 2 ] = ts2.sum;
+      data[ 3 ] = ts.error;
+   }
+   else if constexpr( std::is_same_v< U, float > && std::is_same_v< T, double > ) {
+      auto ts = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ) );
+      data[ 0 ] = ts.sum;
+      auto ts2 = two_sum( Other[ 2 ], ts.error );
+      data[ 1 ] = ts2.sum;
+      auto ts3 = two_sum( Other[ 3 ], ts2.error );
+      data[ 2 ] = ts3.sum;
+      data[ 3 ] = ts3.error;
+   }
+   else {
+      TNL_ASSERT_TRUE( 1, "Can't convert Quad<T> from Quad<U> for this specific set." );
+   }
+}
+
+//TODO do the right way with addition
+template< typename T >
+template< typename U >
+__cuda_callable__
+constexpr Quad< T >&
+Quad< T >::operator=( const Quad< U >& Other )
+{
+   if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
+      auto sp = split<double,float>( Other[ 0 ]);
+      data[ 0 ] = sp.sum;
+      auto sp2 = split<double,float>( Other[ 1 ]);
+      auto ts = two_sum( sp.error, sp2.sum );
+      data[ 1 ] = ts.sum;
+      auto ts2 = two_sum( sp2.error, ts.error );
+      data[ 2 ] = ts2.sum;
+      data[ 3 ] = ts.error;
+   }
+   else if constexpr( std::is_same_v< U, float > && std::is_same_v< T, double > ) {
+      auto ts = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ) );
+      data[ 0 ] = ts.sum;
+      auto ts2 = two_sum( Other[ 2 ], ts.error );
+      data[ 1 ] = ts2.sum;
+      auto ts3 = two_sum( Other[ 3 ], ts2.error );
+      data[ 2 ] = ts3.sum;
+      data[ 3 ] = ts3.error;
+   }
+   else {
+      TNL_ASSERT_TRUE( 1, "Can't convert Quad<T> from Quad<U> for this specific set." );
+   }
+}
+
+template< typename T >
+__cuda_callable__
+constexpr T&
+Quad< T >::operator[]( int idx )
+{
+   TNL_ASSERT_GE( idx, 0, "Can't access element of TNL::Quad<T> at index lower than 0." );
+   TNL_ASSERT_LE( idx, 3, "Can't access element of TNL::Quad<T> at index higher than 1." );
+   return data[ idx ];
+}
+
+template< typename T >
+__cuda_callable__
+constexpr const T&
+Quad< T >::operator[]( int idx ) const
+{
+   TNL_ASSERT_GE( idx, 0, "Can't access element of TNL::Quad<T> at index lower than 0." );
+   TNL_ASSERT_LE( idx, 3, "Can't access element of TNL::Quad<T> at index higher than 1." );
+   return data[ idx ];
+}
+
+/*
 template< class T >
 Quad< T >::Quad( const T& value )
 {

@@ -67,15 +67,21 @@ class alignas( 4 * sizeof( T ) ) Quad
    __cuda_callable__
    constexpr Quad( const int& );
 
-   __cuda_callable__
-   constexpr Quad( const float& rhs );
-   __cuda_callable__
-   constexpr Quad( const double& rhs );
+   template<typename U,
+             std::enable_if_t<std::is_same_v<U, float>, int> = 0>
+    __cuda_callable__
+    constexpr Quad(const U rhs);
+
+    template<typename U,
+             std::enable_if_t<std::is_same_v<U, double>, int> = 0>
+    __cuda_callable__
+    constexpr Quad(const U rhs);
 
    __cuda_callable__
    constexpr Quad( const Quad& other ) = default;
    __cuda_callable__
    constexpr Quad( Quad&& other ) noexcept = default;
+
    template< typename U >
    __cuda_callable__
    constexpr Quad( const Quad< U >& other );
