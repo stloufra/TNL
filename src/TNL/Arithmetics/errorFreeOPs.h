@@ -213,124 +213,121 @@ aint( const T d )
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
 __tnl_inline__ constexpr qrne< T >
-quick_renorm(const T& c0,const T& c1,const T& c2,const T& c3,const T& c4 )
+quick_renorm( const T& c0, const T& c1, const T& c2, const T& c3, const T& c4 )
 {
-   auto qs1 = quick_two_sum( c3, c4);
-   auto qs2 = quick_two_sum( c2, qs1.sum);
-   auto qs3 = quick_two_sum( c1, qs2.sum);
-   auto qs4 = quick_two_sum( c0, qs3.sum);
+   auto qs1 = quick_two_sum( c3, c4 );
+   auto qs2 = quick_two_sum( c2, qs1.sum );
+   auto qs3 = quick_two_sum( c1, qs2.sum );
+   auto qs4 = quick_two_sum( c0, qs3.sum );
 
-   qs1 = quick_two_sum( qs2.error, qs1.error);
-   qs2 = quick_two_sum( qs3.error, qs1.sum);
+   qs1 = quick_two_sum( qs2.error, qs1.error );
+   qs2 = quick_two_sum( qs3.error, qs1.sum );
    qs3 = quick_two_sum( qs3.error, qs2.sum );
 
    qs1 = quick_two_sum( qs2.error, qs1.error );
    qs2 = quick_two_sum( qs3.error, qs1.sum );
 
-   return {qs4.sum, qs3.sum, qs2.sum, add_rn(qs1.error, qs2.error)};
+   return { qs4.sum, qs3.sum, qs2.sum, add_rn( qs1.error, qs2.error ) };
 }
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
 __tnl_inline__ constexpr qrne< T >
-renorm( const T& c0,const T& c1,const T& c2,const T& c3 )
+renorm( const T& c0, const T& c1, const T& c2, const T& c3 )
 {
-
    if( std::isinf( c0 ) )
       return;
 
-   auto qs1 = quick_two_sum( c2, c3);
-   auto qs2 = quick_two_sum( c1, qs1.error);
+   auto qs1 = quick_two_sum( c2, c3 );
+   auto qs2 = quick_two_sum( c1, qs1.error );
    auto qs3 = quick_two_sum( c0, qs2.sum );
 
    if( qs3.error != 0.0 ) {
-      qs2 = quick_two_sum( qs3.error, qs2.error);
+      qs2 = quick_two_sum( qs3.error, qs2.error );
       if( qs2.error != 0.0 ) {
          qs1 = quick_two_sum( qs2.error, qs1.error );
-         return{c0, qs2.sum, qs1.sum, qs1.error};
-      }
-      else {
-         qs1 = quick_two_sum( qs2.sum, qs1.error);
-         return{c0, qs1.sum, qs1.error, 0.0f};
-      }
-   }
-   else {
-      qs2 = quick_two_sum( c0, qs2.error);
-      if( qs2.error != 0.0 ) {
-        qs1 = quick_two_sum( qs2.error, qs1.error);
-        return {qs2.sum, qs1.sum, qs1.error, 0.0f};
+         return { c0, qs2.sum, qs1.sum, qs1.error };
       }
       else {
          qs1 = quick_two_sum( qs2.sum, qs1.error );
-         return{qs1.sum, qs1.error, 0.0f, 0.0f};
+         return { c0, qs1.sum, qs1.error, 0.0f };
+      }
+   }
+   else {
+      qs2 = quick_two_sum( c0, qs2.error );
+      if( qs2.error != 0.0 ) {
+         qs1 = quick_two_sum( qs2.error, qs1.error );
+         return { qs2.sum, qs1.sum, qs1.error, 0.0f };
+      }
+      else {
+         qs1 = quick_two_sum( qs2.sum, qs1.error );
+         return { qs1.sum, qs1.error, 0.0f, 0.0f };
       }
    }
 }
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
 __tnl_inline__ constexpr qrne< T >
-renorm(const T& c0, const T& c1, const T& c2, const T& c3, const T& c4 )
+renorm( const T& c0, const T& c1, const T& c2, const T& c3, const T& c4 )
 {
-
    if( std::isnan( c0 ) )
       return;
 
    auto qts1 = quick_two_sum( c3, c4 );
-   auto qts2 = quick_two_sum( c2, qts1.sum);
-   auto qts3 = quick_two_sum( c1, qts2.sum);
-   auto qts4 = quick_two_sum( c0, qts3.sum);
+   auto qts2 = quick_two_sum( c2, qts1.sum );
+   auto qts3 = quick_two_sum( c1, qts2.sum );
+   auto qts4 = quick_two_sum( c0, qts3.sum );
 
    if( qts4.error != 0.0 ) {
-      qts3 = quick_two_sum( qts4.error, qts3.error);
+      qts3 = quick_two_sum( qts4.error, qts3.error );
       if( qts3.error != 0.0 ) {
          qts4 = quick_two_sum( qts3.error, qts2.error );
          if( qts4.error != 0.0 ) {
             qts4.error += qts1.error;
-            return {c0, qts3.sum, qts4.sum, qts4.error};
+            return { c0, qts3.sum, qts4.sum, qts4.error };
          }
          else {
-            qts2 = quick_two_sum( qts4.sum, qts1.error);
-            return {c0, qts3.sum, qts2.sum, qts2.error};
+            qts2 = quick_two_sum( qts4.sum, qts1.error );
+            return { c0, qts3.sum, qts2.sum, qts2.error };
          }
       }
       else {
          qts4 = quick_two_sum( qts3.sum, qts2.error );
          if( qts4.error != 0.0 ) {
-            qts2 = quick_two_sum( qts4.error, qts1.error);
-            return {c0, qts4.sum, qts2.sum, qts2.error};
+            qts2 = quick_two_sum( qts4.error, qts1.error );
+            return { c0, qts4.sum, qts2.sum, qts2.error };
          }
          else {
             qts2 = quick_two_sum( qts4.sum, qts1.error );
-            return {c0, qts2.sum, qts2.error, 0.0f};
+            return { c0, qts2.sum, qts2.error, 0.0f };
          }
       }
    }
    else {
       qts3 = quick_two_sum( qts4.sum, qts3.error );
       if( qts3.error != 0.0 ) {
-         qts4 = quick_two_sum( qts3.error, qts2.error);
+         qts4 = quick_two_sum( qts3.error, qts2.error );
          if( qts4.error != 0.0 ) {
             qts2 = quick_two_sum( qts4.error, qts1.error );
             return { qts3.sum, qts4.sum, qts2.sum, qts2.error };
          }
          else {
-            qts2 = quick_two_sum( qts3.sum, qts1.error);
+            qts2 = quick_two_sum( qts3.sum, qts1.error );
             return { qts3.sum, qts2.sum, qts2.error, 0.0f };
          }
-
       }
       else {
-         qts4 = quick_two_sum( qts3.sum, qts2.error);
+         qts4 = quick_two_sum( qts3.sum, qts2.error );
          if( qts4.error != 0.0 ) {
             qts2 = quick_two_sum( qts4.error, qts1.error );
             return { qts4.sum, qts2.sum, qts2.error, 0.0f };
          }
-         else{
+         else {
             qts2 = quick_two_sum( qts4.sum, qts1.error );
             return { qts2.sum, qts2.error, 0.0f, 0.0f };
+         }
       }
    }
-}
 }  // namespace TNL::Arithmetics
 
 #endif  //ERRORFREEOPS.H
