@@ -13,8 +13,6 @@
 
    #pragma once
 
-   #include "Double.h"
-
    #include <cmath>
    #include <cstdio>
 
@@ -64,25 +62,7 @@ constexpr Quad< T >::Quad( const U rhs )
    }
 }
 
-template< typename T >
-template< typename U, std::enable_if_t< std::is_same_v< U, double >, int > >
-__cuda_callable__
-constexpr Quad< T >::Quad( const U rhs )
-{
-   if constexpr( std::is_same_v< T, float > ) {
-      auto sp = split< double, float >( rhs );
-      data[ 0 ] = sp.sum;
-      data[ 1 ] = sp.error;
-   }
-   else {
-      data[ 0 ] = rhs;
-      data[ 1 ] = 0.0;
-      data[ 2 ] = 0.0;
-      data[ 3 ] = 0.0;
-   }
-}
-
-//TODO do the right way with addition
+//TODO check correctness for the Quad<double> to Quad<float> conversion
 template< typename T >
 template< typename U >
 __cuda_callable__
@@ -96,23 +76,23 @@ constexpr Quad< T >::Quad( const Quad< U >& Other )
       data[ 1 ] = ts.sum;
       auto ts2 = two_sum( sp2.error, ts.error );
       data[ 2 ] = ts2.sum;
-      data[ 3 ] = ts.error;
+      data[ 3 ] = ts2.error;
    }
    else if constexpr( std::is_same_v< U, float > && std::is_same_v< T, double > ) {
-      auto ts = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ) );
-      data[ 0 ] = ts.sum;
-      auto ts2 = two_sum( Other[ 2 ], ts.error );
-      data[ 1 ] = ts2.sum;
-      auto ts3 = two_sum( Other[ 3 ], ts2.error );
-      data[ 2 ] = ts3.sum;
-      data[ 3 ] = ts3.error;
+      auto ts = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ) ); //should be without error
+      auto ts2 = two_sum( static_cast<T>(Other[ 2 ]), ts.sum );
+      data[ 0 ] = ts2.sum;
+      auto ts3 = two_sum( static_cast<T>(Other[ 3 ]), ts2.error );
+      data[ 1 ] = ts3.sum;
+      data[ 2 ] = ts3.error;
+      data[ 3 ] = 0.0;
    }
    else {
       TNL_ASSERT_TRUE( 1, "Can't convert Quad<T> from Quad<U> for this specific set." );
    }
 }
 
-//TODO do the right way with addition
+//TODO check correctness for the Quad<double> to Quad<float> conversion
 template< typename T >
 template< typename U >
 __cuda_callable__
@@ -127,16 +107,16 @@ Quad< T >::operator=( const Quad< U >& Other )
       data[ 1 ] = ts.sum;
       auto ts2 = two_sum( sp2.error, ts.error );
       data[ 2 ] = ts2.sum;
-      data[ 3 ] = ts.error;
+      data[ 3 ] = ts2.error;
    }
    else if constexpr( std::is_same_v< U, float > && std::is_same_v< T, double > ) {
-      auto ts = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ) );
-      data[ 0 ] = ts.sum;
-      auto ts2 = two_sum( Other[ 2 ], ts.error );
-      data[ 1 ] = ts2.sum;
-      auto ts3 = two_sum( Other[ 3 ], ts2.error );
-      data[ 2 ] = ts3.sum;
-      data[ 3 ] = ts3.error;
+      auto ts = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ) ); //should be without error
+      auto ts2 = two_sum( static_cast<T>(Other[ 2 ]), ts.sum );
+      data[ 0 ] = ts2.sum;
+      auto ts3 = two_sum( static_cast<T>(Other[ 3 ]), ts2.error );
+      data[ 1 ] = ts3.sum;
+      data[ 2 ] = ts3.error;
+      data[ 3 ] = 0.0;
    }
    else {
       TNL_ASSERT_TRUE( 1, "Can't convert Quad<T> from Quad<U> for this specific set." );
@@ -163,61 +143,38 @@ Quad< T >::operator[]( int idx ) const
    return data[ idx ];
 }
 
-/*
-template< class T >
-Quad< T >::Quad( const T& value )
+template< typename T >
+__cuda_callable__
+constexpr T
+Quad< T >::operator T() const
 {
-   data[ 0 ] = value;
-   data[ 1 ] = 0;
-   data[ 2 ] = 0;
-   data[ 3 ] = 0;
+   return data[ 0 ];
 }
 
-template< class T >
-Quad< T >::Quad( int value )
+//--------------ADDS-------------
+
+template< typename T >
+template< typename U >
+__cuda_callable__
+constexpr
+__tnl_inline__ Quad< T >&
+Quad< T >::operator+=( const U& a )
 {
-   data[ 0 ] = (T) value;
-   data[ 1 ] = 0;
-   data[ 2 ] = 0;
-   data[ 3 ] = 0;
+
+}
+//--------------SUBS-------------
+//------------CHECK_FUNCTIONS-------------
+
+template< typename T >
+__cuda_callable__
+constexpr
+__tnl_inline__ bool
+Quad< T >::is_inf() const
+{
+   return std::isinf( this->data[ 0 ] ) || std::isinf( this->data[ 1 ] ) || std::isinf( this->data[ 2 ] )|| std::isinf( this->data[ 3 ] );
 }
 
-template< class T >
-Quad< T >::Quad( const Quad< T >& other )
-{
-   data[ 0 ] = other[ 0 ];
-   data[ 1 ] = other[ 1 ];
-   data[ 2 ] = other[ 2 ];
-   data[ 3 ] = other[ 3 ];
-}
-
-template< class T >
-T&
-Quad< T >::operator[]( int idx )
-{
-   return data[ idx ];
-}
-
-template< class T >
-const T&
-Quad< T >::operator[]( int idx ) const
-{
-   return data[ idx ];
-}
-
-template< class T >
-Quad< T >&
-Quad< T >::operator=( const Quad< T >& rhs )
-{
-   data[ 0 ] = rhs[ 0 ];
-   data[ 1 ] = rhs[ 1 ];
-   data[ 2 ] = rhs[ 2 ];
-   data[ 3 ] = rhs[ 3 ];
-   return *this;
-}
-
-template< class T >
-Quad< T >&
+ /* template< class T > Quad< T >&
 Quad< T >::operator+=( const Quad< T >& rhs )
 {
    quadAddAccurate( data, rhs.data, data );
@@ -287,7 +244,7 @@ template< class T >
 Quad< T >&
 Quad< T >::operator/=( const T& rhs )
 {
-   quadDivDouble( data, rhs, data );
+   quadDivQuad( data, rhs, data );
    return *this;
 }
 
@@ -728,7 +685,7 @@ doubleTimesQuad( T b, const T* a, T* s )
 
 template< typename T >
 void
-quadDivDouble( const T* a, T b, T* s )
+quadDivQuad( const T* a, T b, T* s )
 {
    // double b1[] = {b, 0, 0, 0};
    // quadDiv(a, b1, s);
@@ -889,3 +846,4 @@ printQuad( T* a )
 }
 */
 }  // namespace TNL::Arithmetics
+#endif

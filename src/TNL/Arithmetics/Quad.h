@@ -7,44 +7,42 @@
  * Stloukal Frantisek, fstlouka@cern.ch
  */
 
-   #ifndef TNL_Arithmetics_QUAD_H
-   #define TNL_Arithmetics_QUAD_H
+#ifndef TNL_Arithmetics_QUAD_H
+#define TNL_Arithmetics_QUAD_H
 
-   #pragma once
+#pragma once
 
-   #include <cmath>
-   #include <cstdio>
-   #include <iostream>
-   #include <string>
-   #include <TNL/Backend/Macros.h>
-   #include <TNL/Math.h>
-   #include <TNL/MPI/getDataType.h>
-   #include <TNL/Arithmetics/errorFreeOPs.h>
-   #include <limits>
+#include <cmath>
+#include <cstdio>
+#include <iostream>
+#include <string>
+#include <TNL/Backend/Macros.h>
+#include <TNL/Math.h>
+#include <TNL/MPI/getDataType.h>
+#include <TNL/Arithmetics/errorFreeOPs.h>
+#include <limits>
 
-   #ifdef isnan
-      #undef isnan
-   #endif
+#ifdef isnan
+   #undef isnan
+#endif
 
-   #ifdef isfinite
-      #undef isfinite
-   #endif
+#ifdef isfinite
+   #undef isfinite
+#endif
 
-   #ifdef isinf
-      #undef isinf
-   #endif
+#ifdef isinf
+   #undef isinf
+#endif
 
-   #ifdef max
-      #undef max
-   #endif
+#ifdef max
+   #undef max
+#endif
 
-   #ifdef min
-      #undef min
-   #endif
-
+#ifdef min
+   #undef min
+#endif
 
 namespace TNL::Arithmetics {
-
 
 template< typename T >
 class alignas( 4 * sizeof( T ) ) Quad
@@ -52,30 +50,27 @@ class alignas( 4 * sizeof( T ) ) Quad
    static_assert( std::is_same_v< T, float > || std::is_same_v< T, double >,
                   "Quad<T> can only be instantiated with float or double." );
 
-   private:
+private:
    T data[ 4 ];
 
-   public:
-
+public:
    //----------ASSIGN AND COPY----------------
 
    __cuda_callable__
    constexpr Quad() = default;
 
    __cuda_callable__
-   constexpr Quad(T, T, T, T );
+   constexpr Quad( T, T, T, T );
    __cuda_callable__
    constexpr Quad( const int& );
 
-   template<typename U,
-             std::enable_if_t<std::is_same_v<U, float>, int> = 0>
-    __cuda_callable__
-    constexpr Quad(const U rhs);
+   template< typename U, std::enable_if_t< std::is_same_v< U, float >, int > = 0 >
+   __cuda_callable__
+   constexpr Quad( const U rhs );
 
-    template<typename U,
-             std::enable_if_t<std::is_same_v<U, double>, int> = 0>
-    __cuda_callable__
-    constexpr Quad(const U rhs);
+   template< typename U, std::enable_if_t< std::is_same_v< U, double >, int > = 0 >
+   __cuda_callable__
+   constexpr Quad( const U rhs );
 
    __cuda_callable__
    constexpr Quad( const Quad& other ) = default;
@@ -108,7 +103,49 @@ class alignas( 4 * sizeof( T ) ) Quad
    __cuda_callable__
    constexpr const T&
    operator[]( int idx ) const;
-};
 
-}
+   //--------------SELF ADDS AND SUBS-------------
+   template< typename U >
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator+=( const U& a );
+
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator+=( const Quad< T >& A );
+
+   template< typename U >
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator-=( const U& a );
+
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator-=( const Quad< T >& A );
+
+   //UNARY MINUS
+   __cuda_callable__
+   constexpr Quad< T >
+   operator-() const;
+
+   //check functions
+
+   __cuda_callable__
+   [[nodiscard]] constexpr
+   __tnl_inline__ bool
+   is_inf() const;
+
+   __cuda_callable__
+   void prettyPrint()
+   {
+      if constexpr( std::is_same_v< T, double > ) {
+         printf("[0]: %.16e, [1]: %.16e, [2]: %.16e, [3]: %.16e \n", data[ 0 ], data[ 1 ], data[ 2 ], data[ 3 ]);
+      }
+      if constexpr( std::is_same_v< T, float > ) {
+         printf("[0]: %.7e, [1]: %.7e, [2]: %.7e, [3]: %.7e \n", data[ 0 ], data[ 1 ], data[ 2 ], data[ 3 ]);
+      }
+   }
+};
+}  //namespace TNL::Arithmetics
+#include "Quad.hpp"
 #endif
