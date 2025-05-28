@@ -145,7 +145,7 @@ Quad< T >::operator[]( int idx ) const
 
 template< typename T >
 __cuda_callable__
-constexpr T
+constexpr
 Quad< T >::operator T() const
 {
    return data[ 0 ];

@@ -9,7 +9,6 @@
 #include "basicOPs.h"
 
 namespace TNL::Arithmetics {
-
 template< typename T >
 struct rne
 {
@@ -133,12 +132,12 @@ __cuda_callable__
 constexpr __tnl_inline__ rne< T >
 two_prod( const T a, const T b )
 {
-#ifdef __CUDA_ARCH__
+   #ifdef __CUDA_ARCH__
    const T p = mul_rn( a, b );
    const T err = fma_rn( a, b, -p );
    return { p, err };
 
-#else
+   #else
    #ifdef FP_FAST_FMA
 
    const T p = mul_rn( a, b );
@@ -159,7 +158,7 @@ two_prod( const T a, const T b )
    return { p, err };
    #endif
 
-#endif
+   #endif
 }
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
@@ -167,12 +166,12 @@ __cuda_callable__
 constexpr rne< T >
 two_sqr( const T a )
 {
-#ifdef __CUDA_ARCH__
+   #ifdef __CUDA_ARCH__
    const T p = mul_rn( a, a );
    const T err = fma_rn( a, a, -p );
    return { p, err };
 
-#else
+   #else
    #ifdef FP_FAST_FMA
 
    const T p = mul_rn( a, a );
@@ -189,7 +188,7 @@ two_sqr( const T a )
                          mul_rn( lo, lo ) );  // ( ( hi * hi - q ) + 2.0F * hi * lo ) + lo * lo;
    return { q, err };
    #endif
-#endif
+   #endif
 }
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
@@ -222,7 +221,7 @@ quick_renorm( const T& c0, const T& c1, const T& c2, const T& c3, const T& c4 )
 
    qs1 = quick_two_sum( qs2.error, qs1.error );
    qs2 = quick_two_sum( qs3.error, qs1.sum );
-   qs3 = quick_two_sum( qs3.error, qs2.sum );
+   qs3 = quick_two_sum( qs4.error, qs2.sum );
 
    qs1 = quick_two_sum( qs2.error, qs1.error );
    qs2 = quick_two_sum( qs3.error, qs1.sum );
@@ -236,25 +235,25 @@ __tnl_inline__ constexpr qrne< T >
 renorm( const T& c0, const T& c1, const T& c2, const T& c3 )
 {
    if( std::isinf( c0 ) )
-      return;
+      return{c0, c1, c2, c3};
 
    auto qs1 = quick_two_sum( c2, c3 );
-   auto qs2 = quick_two_sum( c1, qs1.error );
+   auto qs2 = quick_two_sum( c1, qs1.sum );
    auto qs3 = quick_two_sum( c0, qs2.sum );
 
    if( qs3.error != 0.0 ) {
       qs2 = quick_two_sum( qs3.error, qs2.error );
       if( qs2.error != 0.0 ) {
          qs1 = quick_two_sum( qs2.error, qs1.error );
-         return { c0, qs2.sum, qs1.sum, qs1.error };
+         return { qs3.sum, qs2.sum, qs1.sum, qs1.error };
       }
       else {
          qs1 = quick_two_sum( qs2.sum, qs1.error );
-         return { c0, qs1.sum, qs1.error, 0.0f };
+         return { qs3.sum, qs1.sum, qs1.error, 0.0f };
       }
    }
    else {
-      qs2 = quick_two_sum( c0, qs2.error );
+      qs2 = quick_two_sum( qs3.sum, qs2.error );
       if( qs2.error != 0.0 ) {
          qs1 = quick_two_sum( qs2.error, qs1.error );
          return { qs2.sum, qs1.sum, qs1.error, 0.0f };
@@ -271,7 +270,7 @@ __tnl_inline__ constexpr qrne< T >
 renorm( const T& c0, const T& c1, const T& c2, const T& c3, const T& c4 )
 {
    if( std::isnan( c0 ) )
-      return;
+      return{c0, c1, c2, c3};
 
    auto qts1 = quick_two_sum( c3, c4 );
    auto qts2 = quick_two_sum( c2, qts1.sum );
@@ -281,25 +280,25 @@ renorm( const T& c0, const T& c1, const T& c2, const T& c3, const T& c4 )
    if( qts4.error != 0.0 ) {
       qts3 = quick_two_sum( qts4.error, qts3.error );
       if( qts3.error != 0.0 ) {
-         qts4 = quick_two_sum( qts3.error, qts2.error );
-         if( qts4.error != 0.0 ) {
-            qts4.error += qts1.error;
-            return { c0, qts3.sum, qts4.sum, qts4.error };
+         qts2 = quick_two_sum( qts3.error, qts2.error );
+         if( qts2.error != 0.0 ) {
+            qts2.error += qts1.error;
+            return { qts4.sum, qts3.sum, qts2.sum, qts2.error };
          }
          else {
-            qts2 = quick_two_sum( qts4.sum, qts1.error );
-            return { c0, qts3.sum, qts2.sum, qts2.error };
+            qts1 = quick_two_sum( qts2.sum, qts1.error );
+            return { qts4.sum, qts3.sum, qts1.sum, qts1.error };
          }
       }
       else {
-         qts4 = quick_two_sum( qts3.sum, qts2.error );
-         if( qts4.error != 0.0 ) {
-            qts2 = quick_two_sum( qts4.error, qts1.error );
-            return { c0, qts4.sum, qts2.sum, qts2.error };
+         qts2 = quick_two_sum( qts3.sum, qts2.error );
+         if( qts2.error != 0.0 ) {
+            qts1 = quick_two_sum( qts2.error, qts1.error );
+            return { qts4.sum, qts2.sum, qts1.sum, qts1.error };
          }
          else {
-            qts2 = quick_two_sum( qts4.sum, qts1.error );
-            return { c0, qts2.sum, qts2.error, 0.0f };
+            qts1 = quick_two_sum( qts2.sum, qts1.error );
+            return { qts4.sum, qts1.sum, qts1.error, 0.0f };
          }
       }
    }
@@ -329,5 +328,7 @@ renorm( const T& c0, const T& c1, const T& c2, const T& c3, const T& c4 )
       }
    }
 }  // namespace TNL::Arithmetics
+}
 
 #endif  //ERRORFREEOPS.H
+

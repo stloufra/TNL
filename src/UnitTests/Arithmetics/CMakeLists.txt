@@ -29,7 +29,8 @@ if(TNL_BUILD_CUDA)
 endif()
 
 if(HAVE_GMP)
-    add_executable(MultiPrecisionTest MultiPrecisionTest.cpp ../MultiPrecision.cpp)
+    add_executable(MultiPrecisionTest MultiPrecisionTest.cpp ../MultiPrecision.cpp
+            ../../TNL/Arithmetics/Double.h)
     target_compile_options(MultiPrecisionTest PUBLIC ${CXX_TESTS_FLAGS})
     target_link_libraries(MultiPrecisionTest PUBLIC TNL::TNL ${TESTS_LIBRARIES} ${GMP_LIBRARIES})
     target_link_options(MultiPrecisionTest PUBLIC ${TESTS_LINKER_FLAGS})

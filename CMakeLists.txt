@@ -72,7 +72,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(TNL_INCLUDE_DIRS "${CMAKE_CURRENT_LIST_DIR}/src" CACHE INTERNAL "Directories where TNL headers are located")
 
 # create the exported targets
-add_library(TNL INTERFACE)
+add_library(TNL INTERFACE
+        src/TNL/Arithmetics/Double.h
+        src/TNL/Arithmetics/Double.hpp
+        src/TNL/Arithmetics/DoubleConst.hpp
+        src/TNL/Arithmetics/DoubleIO.h
+        src/TNL/Arithmetics/DoubleGonio.h)
 # aliases to match exported targets
 add_library(TNL::TNL ALIAS TNL)
 
