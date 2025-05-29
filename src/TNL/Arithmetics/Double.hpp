@@ -1049,10 +1049,6 @@ constexpr
 __tnl_inline__ Double< T >
 nroot( const Double< T >& A, int n )
 {
-   //BUGGY SO hot fix
-
-   Double< T > N( 1 / static_cast< double >( n ) );
-   return pow( A, N );
 
    /* Strategy:  Use Newton iteration for the function
 
@@ -1066,7 +1062,7 @@ nroot( const Double< T >& A, int n )
      a^{1/n} by taking the reciprocal.
    */
 
-   /* if (n <= 0) {
+    if (n <= 0) {
        Double<T>::error("(Double<T>::nroot): N must be positive.");
        return Double<T>::_nan();
     }
@@ -1094,7 +1090,7 @@ nroot( const Double< T >& A, int n )
     x += x * (1.0F - r * npwr(x, n)) / static_cast<T>(n);
     if (A[0] < 0.0F)
        x = -x;
-    return 1.0F/x;*/
+    return 1.0F/x;
 }
 
 template< typename T >

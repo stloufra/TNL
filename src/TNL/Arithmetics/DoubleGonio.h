@@ -522,7 +522,7 @@ sinh( const Double< T >& a )
 
    if( abs( a ) > 0.05f ) {
       Double< T > ea = exp( a );
-      return mul_pwr2( ea - inv( ea ), 0.5f );
+      return mul_pwr2( ea - inv( ea ), static_cast<T>(0.5f) );
    }
 
    /* since a is small, using the above formula gives
@@ -553,7 +553,7 @@ cosh( const Double< T >& a )
    }
 
    Double< T > ea = exp( a );
-   return mul_pwr2( ea + inv( ea ), 0.5f );
+   return mul_pwr2( ea + inv( ea ), static_cast<T>(0.5f) );
 }
 
 template< typename T >
@@ -591,8 +591,8 @@ sincosh( const Double< T >& a )
    else {
       Double< T > ea = exp( a );
       Double< T > inv_ea = inv( ea );
-      s = mul_pwr2( ea - inv_ea, 0.5f );
-      c = mul_pwr2( ea + inv_ea, 0.5f );
+      s = mul_pwr2( ea - inv_ea, static_cast<T>(0.5f));
+      c = mul_pwr2( ea + inv_ea, static_cast<T>(0.5f) );
    }
    return { s, c };
 }
@@ -628,7 +628,7 @@ atanh( const Double< T >& a )
       return Double< T >::_nan();
    }
 
-   return mul_pwr2( log( ( 1.0f + a ) / ( 1.0f - a ) ), 0.5f );
+   return mul_pwr2( log( ( 1.0f + a ) / ( 1.0f - a ) ), static_cast<T>(0.5f)  );
 }
 
 }  //namespace TNL::Arithmetics

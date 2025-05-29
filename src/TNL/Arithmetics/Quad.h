@@ -135,6 +135,18 @@ public:
    __tnl_inline__ bool
    is_inf() const;
 
+   // ------------- HELP FUNCTIONS -----------
+
+   __cuda_callable__
+   constexpr
+   __tnl_inline__ static Quad< T >
+   ieee_add( const Quad< T >& a, const Quad< T >& b );
+
+   __cuda_callable__
+   constexpr
+   __tnl_inline__ static Quad< T >
+   sloppy_add( const Quad< T >& a, const Quad< T >& b );
+
    __cuda_callable__
    void prettyPrint()
    {
@@ -145,7 +157,44 @@ public:
          printf("[0]: %.7e, [1]: %.7e, [2]: %.7e, [3]: %.7e \n", data[ 0 ], data[ 1 ], data[ 2 ], data[ 3 ]);
       }
    }
+
+
 };
-}  //namespace TNL::Arithmetics
+
+
+// --------------- ADITION --------------
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+__cuda_callable__
+constexpr Quad< T >
+operator+( const Quad< T >& A, const U& b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+__cuda_callable__
+constexpr Quad< T >
+operator+( const U& b, const Quad< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator+( const Quad< T >& A, const Quad< T >& B );
+
+// --------------- SUBTRACTION --------------
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+__cuda_callable__
+constexpr Quad< T >
+operator-( const Quad< T >& A, const U& b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+__cuda_callable__
+constexpr Quad< T >
+operator-( const U& b, const Quad< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator-( const Quad< T >& A, const Quad< T >& B );
+
+}
+
 #include "Quad.hpp"
 #endif

@@ -741,10 +741,57 @@ nint( const Double< T >& A );
 
 namespace TNL {
 
-// TODO: add all functions here
+
 using TNL::Arithmetics::max;
 using TNL::Arithmetics::min;
+using TNL::Arithmetics::abs;
+using TNL::Arithmetics::inv;
+using TNL::Arithmetics::floor;
+using TNL::Arithmetics::ceil;
+using TNL::Arithmetics::ldexp;
 
+// Power and root functions
+using TNL::Arithmetics::npwr;
+using TNL::Arithmetics::sqr;
+using TNL::Arithmetics::sqrt;
+using TNL::Arithmetics::nroot;
+using TNL::Arithmetics::pow;
+
+// Exponential and logarithmic
+using TNL::Arithmetics::exp;
+using TNL::Arithmetics::log;
+
+// Trigonometric functions
+using TNL::Arithmetics::sin;
+using TNL::Arithmetics::cos;
+using TNL::Arithmetics::tan;
+using TNL::Arithmetics::sincos;
+using TNL::Arithmetics::asin;
+using TNL::Arithmetics::acos;
+using TNL::Arithmetics::atan;
+using TNL::Arithmetics::atan2;
+
+// Hyperbolic functions
+using TNL::Arithmetics::sinh;
+using TNL::Arithmetics::cosh;
+using TNL::Arithmetics::tanh;
+using TNL::Arithmetics::sincosh;
+using TNL::Arithmetics::asinh;
+using TNL::Arithmetics::acosh;
+using TNL::Arithmetics::atanh;
+
+// Operators
+using TNL::Arithmetics::operator+;
+using TNL::Arithmetics::operator-;
+using TNL::Arithmetics::operator*;
+using TNL::Arithmetics::operator/;
+using TNL::Arithmetics::operator==;
+using TNL::Arithmetics::operator!=;
+using TNL::Arithmetics::operator<;
+using TNL::Arithmetics::operator>;
+using TNL::Arithmetics::operator<=;
+using TNL::Arithmetics::operator>=;
+using TNL::Arithmetics::operator^;
 }
 
 namespace std {

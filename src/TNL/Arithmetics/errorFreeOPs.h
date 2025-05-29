@@ -17,12 +17,27 @@ struct rne
 };
 
 template< typename T >
-struct qrne
+struct trne
 {
    T first;
    T second;
    T third;
-   T fourth;
+};
+
+template< typename T >
+struct qrne
+{
+   union
+   {
+      struct
+      {
+         T first;
+         T second;
+         T third;
+         T fourth;
+      };
+      T elements[ 4 ];
+   };
 };
 
 namespace spliting_detail {
@@ -105,6 +120,27 @@ quick_two_diff( const T a, const T b )
    return { s, err };
 }
 
+// computes sum of a, b, c.
+// if the result does not fit in two doubles
+// it returns their sum -s and errors of the two additions e1, e2 as {s, e1, e2}
+// otherwise it returns {0.0, s, e1} or {0.0, s, e2}
+template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
+__cuda_callable__
+constexpr __tnl_inline__ trne< T >
+quick_three_accum( const T a, const T b, const T c )
+{
+   auto qts1 = quick_two_sum( b, c );
+   auto qts2 = quick_two_sum( a, qts1.sum );
+
+   if( qts2.error != 0.0f && qts1.error != 0.0f ) {
+      return { qts2.sum, qts2.error, qts1.error };
+   }
+   if( qts1.error == 0.0f ) {
+      return { 0.0f, qts2.sum, qts2.error };
+   }
+   return { 0.0f, qts2.sum, qts1.error };
+}
+
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
 constexpr __tnl_inline__ rne< T >
@@ -114,6 +150,27 @@ two_sum( const T a, const T b )
    const T bb = add_rn( s, -a );
    const T err = add_rn( add_rn( a, -add_rn( s, -bb ) ), add_rn( b, -bb ) );  //( a - ( s - bb ) ) + ( b - bb );
    return { s, err };
+}
+
+template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
+__cuda_callable__
+constexpr __tnl_inline__ trne< T >
+three_sum( const T a, const T b, const T c )
+{
+   auto ts1 = two_sum( a, b );
+   auto ts2 = two_sum( c, ts1.sum );
+   ts1 = two_sum( ts1.error, ts2.error );
+   return {ts2.sum, ts1.sum, ts1.error};
+}
+template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
+__cuda_callable__
+constexpr __tnl_inline__ rne< T >
+three_sum2( const T a, const T b, const T c )
+{
+   auto ts1 = two_sum( a, b );
+   auto ts2 = two_sum( c, ts1.sum );
+
+   return {ts2.sum, add_rn( ts1.error, ts2.error )};
 }
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
@@ -132,12 +189,12 @@ __cuda_callable__
 constexpr __tnl_inline__ rne< T >
 two_prod( const T a, const T b )
 {
-   #ifdef __CUDA_ARCH__
+#ifdef __CUDA_ARCH__
    const T p = mul_rn( a, b );
    const T err = fma_rn( a, b, -p );
    return { p, err };
 
-   #else
+#else
    #ifdef FP_FAST_FMA
 
    const T p = mul_rn( a, b );
@@ -158,7 +215,7 @@ two_prod( const T a, const T b )
    return { p, err };
    #endif
 
-   #endif
+#endif
 }
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
@@ -166,12 +223,12 @@ __cuda_callable__
 constexpr rne< T >
 two_sqr( const T a )
 {
-   #ifdef __CUDA_ARCH__
+#ifdef __CUDA_ARCH__
    const T p = mul_rn( a, a );
    const T err = fma_rn( a, a, -p );
    return { p, err };
 
-   #else
+#else
    #ifdef FP_FAST_FMA
 
    const T p = mul_rn( a, a );
@@ -188,7 +245,7 @@ two_sqr( const T a )
                          mul_rn( lo, lo ) );  // ( ( hi * hi - q ) + 2.0F * hi * lo ) + lo * lo;
    return { q, err };
    #endif
-   #endif
+#endif
 }
 
 template< typename T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
@@ -235,7 +292,7 @@ __tnl_inline__ constexpr qrne< T >
 renorm( const T& c0, const T& c1, const T& c2, const T& c3 )
 {
    if( std::isinf( c0 ) )
-      return{c0, c1, c2, c3};
+      return { c0, c1, c2, c3 };
 
    auto qs1 = quick_two_sum( c2, c3 );
    auto qs2 = quick_two_sum( c1, qs1.sum );
@@ -270,7 +327,7 @@ __tnl_inline__ constexpr qrne< T >
 renorm( const T& c0, const T& c1, const T& c2, const T& c3, const T& c4 )
 {
    if( std::isnan( c0 ) )
-      return{c0, c1, c2, c3};
+      return { c0, c1, c2, c3 };
 
    auto qts1 = quick_two_sum( c3, c4 );
    auto qts2 = quick_two_sum( c2, qts1.sum );
@@ -328,7 +385,6 @@ renorm( const T& c0, const T& c1, const T& c2, const T& c3, const T& c4 )
       }
    }
 }  // namespace TNL::Arithmetics
-}
+}  //namespace TNL::Arithmetics
 
 #endif  //ERRORFREEOPS.H
-
