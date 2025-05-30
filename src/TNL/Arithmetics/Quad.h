@@ -105,6 +105,14 @@ public:
    operator[]( int idx ) const;
 
    //--------------SELF ADDS AND SUBS-------------
+   __cuda_callable__
+   constexpr __tnl_inline__ static Quad< T >
+   ieee_add( const Quad< T >& a, const Quad< T >& b );
+
+   __cuda_callable__
+   constexpr __tnl_inline__ static Quad< T >
+   sloppy_add( const Quad< T >& a, const Quad< T >& b );
+
    template< typename U >
    __cuda_callable__
    constexpr Quad< T >&
@@ -127,40 +135,44 @@ public:
    __cuda_callable__
    constexpr Quad< T >
    operator-() const;
+   //-----------MULT AND DIVS-------------
+
+   template< typename U >
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator*=( const U& a );
+
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator*=( const Quad< T >& A );
+
+   __cuda_callable__
+   constexpr __tnl_inline__ static Quad<T> sloppy_mul( const Quad< T >& A, const Quad< T >& B );
+
+   __cuda_callable__
+   constexpr __tnl_inline__ static Quad<T> ieee_mul( const Quad< T >& A, const Quad< T >& B );
 
    //check functions
 
    __cuda_callable__
-   [[nodiscard]] constexpr
-   __tnl_inline__ bool
+   [[nodiscard]] constexpr __tnl_inline__ bool
    is_inf() const;
 
    // ------------- HELP FUNCTIONS -----------
 
-   __cuda_callable__
-   constexpr
-   __tnl_inline__ static Quad< T >
-   ieee_add( const Quad< T >& a, const Quad< T >& b );
 
    __cuda_callable__
-   constexpr
-   __tnl_inline__ static Quad< T >
-   sloppy_add( const Quad< T >& a, const Quad< T >& b );
-
-   __cuda_callable__
-   void prettyPrint()
+   void
+   prettyPrint()
    {
       if constexpr( std::is_same_v< T, double > ) {
-         printf("[0]: %.16e, [1]: %.16e, [2]: %.16e, [3]: %.16e \n", data[ 0 ], data[ 1 ], data[ 2 ], data[ 3 ]);
+         printf( "[0]: %.16e, [1]: %.16e, [2]: %.16e, [3]: %.16e \n", data[ 0 ], data[ 1 ], data[ 2 ], data[ 3 ] );
       }
       if constexpr( std::is_same_v< T, float > ) {
-         printf("[0]: %.7e, [1]: %.7e, [2]: %.7e, [3]: %.7e \n", data[ 0 ], data[ 1 ], data[ 2 ], data[ 3 ]);
+         printf( "[0]: %.7e, [1]: %.7e, [2]: %.7e, [3]: %.7e \n", data[ 0 ], data[ 1 ], data[ 2 ], data[ 3 ] );
       }
    }
-
-
 };
-
 
 // --------------- ADITION --------------
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
@@ -194,7 +206,29 @@ __cuda_callable__
 constexpr Quad< T >
 operator-( const Quad< T >& A, const Quad< T >& B );
 
-}
+// ------------- MULTIPLICATION ------------
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+mul_pwr2( const Quad< T >& a, T b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+__cuda_callable__
+constexpr Quad< T >
+operator*( const Quad< T >& A, const U& b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+__cuda_callable__
+constexpr Quad< T >
+operator*( const U& b, const Quad< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator*( const Quad< T >& A, const Quad< T >& B );
+
+}  //namespace TNL::Arithmetics
 
 #include "Quad.hpp"
+
 #endif
