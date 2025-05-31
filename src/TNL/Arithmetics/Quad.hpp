@@ -12,7 +12,6 @@
 #define TNL_Arithmetics_QUAD_HPP
 
 #pragma once
-
 #include <cmath>
 #include <cstdio>
 #include <TNL/Assert.h>
@@ -42,6 +41,25 @@ constexpr Quad< T >::Quad( const int& value )
 }
 
 template< typename T >
+template< typename U, std::enable_if_t< std::is_same_v< U, float >, int > >
+__cuda_callable__
+constexpr Quad< T >::Quad( const U rhs )
+{
+   if constexpr( std::is_same_v< T, float > ) {
+      data[ 0 ] = rhs;
+      data[ 1 ] = 0.f;
+      data[ 2 ] = 0.f;
+      data[ 3 ] = 0.f;
+   }
+   else {
+      data[ 0 ] = static_cast< T >( rhs );
+      data[ 1 ] = 0.0;
+      data[ 2 ] = 0.0;
+      data[ 3 ] = 0.0;
+   }
+}
+
+template< typename T >
 template< typename U, std::enable_if_t< std::is_same_v< U, double >, int > >
 __cuda_callable__
 constexpr Quad< T >::Quad( const U rhs )
@@ -61,6 +79,16 @@ constexpr Quad< T >::Quad( const U rhs )
       data[ 2 ] = 0.0;
       data[ 3 ] = 0.0;
    }
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >::Quad( const Double< T >& rhs )
+{
+   data[ 0 ] = rhs[ 0 ];
+   data[ 1 ] = rhs[ 1 ];
+   data[ 2 ] = static_cast< T >( 0.0 );
+   data[ 3 ] = static_cast< T >( 0.0 );
 }
 
 //TODO check correctness for the Quad<double> to Quad<float> conversion
@@ -138,6 +166,7 @@ Quad< T >::operator=( const Quad< U >& Other )
    else {
       TNL_ASSERT_TRUE( 1, "Can't convert Quad<T> from Quad<U> for this specific set." );
    }
+   return *this;
 }
 
 template< typename T >
@@ -268,13 +297,13 @@ Quad< T >::sloppy_add( const Quad< T >& a, const Quad< T >& b )
    t2 = add_rn( w2, u2 );
    t3 = add_rn( w3, u3 );
 
-   auto ts = two_sum( s1, t0 );
-   auto ths = three_sum( s2, ts.error, t1 );
-   auto ts2 = three_sum2( s3, ths.second, t2 );
+   const auto ts = two_sum( s1, t0 );
+   const auto ths = three_sum( s2, ts.error, t1 );
+   const auto ts2 = three_sum2( s3, ths.second, t2 );
    t0 = ts2.error + ths.third + t3;
 
    /* renormalize */
-   auto ren = renorm( s0, ts.sum, ths.first, ts2.sum, t0 );
+   const auto ren = renorm( s0, ts.sum, ths.first, ts2.sum, t0 );
    return { ren.first, ren.second, ren.third, ren.fourth };
 }
 
@@ -287,14 +316,36 @@ operator+( const Quad< T >& A, const U& b )
       return A + Quad< T >( b );
    }
    else {
-      auto qts1 = two_sum( A[ 0 ], static_cast< T >( b ) );
-      auto qts2 = two_sum( A[ 1 ], qts1.error );
-      auto qts3 = two_sum( A[ 2 ], qts2.error );
-      auto qts4 = two_sum( A[ 3 ], qts3.error );
+      const auto qts1 = two_sum( A[ 0 ], static_cast< T >( b ) );
+      const auto qts2 = two_sum( A[ 1 ], qts1.error );
+      const auto qts3 = two_sum( A[ 2 ], qts2.error );
+      const auto qts4 = two_sum( A[ 3 ], qts3.error );
 
-      auto r = renorm( qts1.sum, qts2.sum, qts3.sum, qts4.sum, qts4.error );
+      const auto r = renorm( qts1.sum, qts2.sum, qts3.sum, qts4.sum, qts4.error );
       return { r.first, r.second, r.third, r.fourth };
    }
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator+( const Quad< T >& A, const Double< T >& B )
+{
+   const auto s0 = two_sum( A[ 0 ], B[ 0 ] );
+   const auto s1 = two_sum( A[ 1 ], B[ 1 ] );
+   const auto s1a = two_sum( s1.sum, s0.error );
+   const auto thr = three_sum( A[ 2 ], s1a.error, s1.error );
+   const auto s2 = two_sum( thr.second, A[ 3 ] );
+   const auto ren = renorm( s0.sum, s1a.sum, thr.first, s2.sum, add_rn( thr.third, s2.error ) );
+   return { ren.first, ren.second, ren.third, ren.fourth };
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator+( const Double< T >& A, const Quad< T >& B )
+{
+   return B + A;
 }
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > >
@@ -324,6 +375,15 @@ constexpr __tnl_inline__ Quad< T >&
 Quad< T >::operator+=( const U& a )
 {
    *this = *this + a;
+   return *this;
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >&
+Quad< T >::operator+=( const Double< T >& A )
+{
+   *this = *this + A;
    return *this;
 }
 
@@ -364,6 +424,22 @@ operator-( const U& b, const Quad< T >& A )
 template< typename T >
 __cuda_callable__
 constexpr Quad< T >
+operator-( const Quad< T >& A, const Double< T >& B )
+{
+   return A + ( -B );
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator-( const Double< T >& A, const Quad< T >& B )
+{
+   return A + ( -B );
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
 operator-( const Quad< T >& A, const Quad< T >& B )
 {
    return A + ( -B );
@@ -374,6 +450,15 @@ template< typename U >
 __cuda_callable__
 constexpr Quad< T >&
 Quad< T >::operator-=( const U& a )
+{
+   *this = *this - a;
+   return *this;
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >&
+Quad< T >::operator-=( const Double< T >& a )
 {
    *this = *this - a;
    return *this;
@@ -406,9 +491,20 @@ operator*( const Quad< T >& A, const U& b_ )
       return A * Quad< T >( b_ );
    }
    else if constexpr( std::is_same_v< U, float > && std::is_same_v< T, double > ) {
+      double b = static_cast< double >( b_ );
+      auto tp0 = two_prod( A[ 0 ], b );
+      auto tp1 = two_prod( A[ 1 ], b );
+      auto ts1 = two_sum( tp0.error, tp1.sum );
+      auto tp2 = two_prod( A[ 2 ], b );
+
+      auto ths = three_sum( ts1.error, tp1.error, tp2.sum );
+
+      auto ths2 = three_sum2( ths.second, tp2.error, mul_rn( A[ 3 ], b ) );
+
+      auto rn = renorm( tp0.sum, ts1.sum, ths.first, ths2.sum, add_rn( ths2.error, ths.third ) );
+      return { rn.first, rn.second, rn.third, rn.fourth };
    }
    else {
-
       auto tp0 = two_prod( A[ 0 ], b_ );
       auto tp1 = two_prod( A[ 1 ], b_ );
       auto ts1 = two_sum( tp0.error, tp1.sum );
@@ -423,6 +519,56 @@ operator*( const Quad< T >& A, const U& b_ )
    }
 }
 
+/* quad-double * double-double */
+/* a0 * b0                        0
+        a0 * b1                   1
+        a1 * b0                   2
+             a1 * b1              3
+             a2 * b0              4
+                  a2 * b1         5
+                  a3 * b0         6
+                       a3 * b1    7 */
+template< typename T >
+__cuda_callable__
+constexpr __tnl_inline__ Quad< T >
+operator*( const Quad< T >& a, const Double< T >& b )
+{
+   const auto p0q0 = two_prod( a[ 0 ], b[ 0 ] );  // p0 = a0 * bhi
+
+   const auto p1q1 = two_prod( a[ 0 ], b[ 1 ] );  // p1 = a0 * blo
+   const auto p2q2 = two_prod( a[ 1 ], b[ 0 ] );  // p2 = a1 * bhi
+   const auto p3q3 = two_prod( a[ 1 ], b[ 1 ] );  // p3 = a1 * blo
+   const auto p4q4 = two_prod( a[ 2 ], b[ 0 ] );  // p4 = a2 * bhi
+
+   const auto p1p2q0 = three_sum( p1q1.sum, p2q2.sum, p0q0.error );
+
+   // Combine remaining lower-order terms
+   const auto p2p3p4 = three_sum( p2q2.sum, p3q3.sum, p4q4.sum );
+   const auto q1q2 = two_sum( p1q1.error, p2q2.error );
+   const auto s0t0 = two_sum( p2p3p4.first, q1q2.sum );
+   const auto s1t1 = two_sum( p3q3.error, q1q2.error );
+   const auto s1_t0 = two_sum( s1t1.sum, s0t0.error );
+
+   const auto p3q0s1 =
+      three_sum( add_rn( add_rn( p3q3.error, p4q4.error ), add_rn( mul_rn( a[ 2 ], b[ 1 ] ), mul_rn( a[ 3 ], b[ 0 ] ) ) ),
+                 p1p2q0.third,
+                 s1_t0.sum );
+
+   const auto ren = renorm( p0q0.sum,
+                            p1p2q0.first,
+                            s0t0.sum,
+                            p3q0s1.first,
+                            add_rn( p3q0s1.second, add_rn( s1t1.error, add_rn( s1_t0.error, p2p3p4.third ) ) ) );
+   return { ren.first, ren.second, ren.third, ren.fourth };
+}
+
+template< typename T >
+__cuda_callable__
+constexpr __tnl_inline__ Quad< T >
+operator*( const Double< T >& A, const Quad< T >& B )
+{
+   return B * A;
+}
 
 /* quad-double * quad-double */
 /* a0 * b0                    0
@@ -440,7 +586,6 @@ __cuda_callable__
 constexpr __tnl_inline__ Quad< T >
 Quad< T >::sloppy_mul( const Quad< T >& A, const Quad< T >& B )
 {
-
    const auto tp0 = two_prod( A[ 0 ], B[ 0 ] );
 
    const auto tp1 = two_prod( A[ 0 ], B[ 1 ] );
@@ -466,17 +611,17 @@ Quad< T >::sloppy_mul( const Quad< T >& A, const Quad< T >& B )
    //s1 = add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn(ts2.sum, mul_rn(A[0],B[3])), mul_rn(A[1],B[2])),
    //mul_rn(A[2],B[1])), mul_rn(A[3],B[0])), q0), q3), q4), q5) ;
    const auto ren = renorm( tp0.sum,
-                      thrs1.first,
-                      ts0.sum,
-                      add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( ts2.sum, mul_rn( A[ 0 ], B[ 3 ] ) ),
-                                                                              mul_rn( A[ 1 ], B[ 2 ] ) ),
-                                                                      mul_rn( A[ 2 ], B[ 1 ] ) ),
-                                                              mul_rn( A[ 3 ], B[ 0 ] ) ),
-                                                      thrs1.third ),
-                                              tp3.error ),
-                                      tp4.error ),
-                              tp5.error ),
-                      add_rn( add_rn( thrs2.third, thrs3.third ), add_rn( ts2.error, ts1.error ) ) );
+                            thrs1.first,
+                            ts0.sum,
+                            add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( ts2.sum, mul_rn( A[ 0 ], B[ 3 ] ) ),
+                                                                                    mul_rn( A[ 1 ], B[ 2 ] ) ),
+                                                                            mul_rn( A[ 2 ], B[ 1 ] ) ),
+                                                                    mul_rn( A[ 3 ], B[ 0 ] ) ),
+                                                            thrs1.third ),
+                                                    tp3.error ),
+                                            tp4.error ),
+                                    tp5.error ),
+                            add_rn( add_rn( thrs2.third, thrs3.third ), add_rn( ts2.error, ts1.error ) ) );
 
    return { ren.first, ren.second, ren.third, ren.fourth };
 }
@@ -485,18 +630,17 @@ __cuda_callable__
 constexpr __tnl_inline__ Quad< T >
 Quad< T >::ieee_mul( const Quad< T >& A, const Quad< T >& b )
 {
-
    // First order
-   const auto p0 = two_prod( A[0], b[0] );
+   const auto p0 = two_prod( A[ 0 ], b[ 0 ] );
 
    // Second order
-   const auto p1 = two_prod( A[0], b[1] );
-   const auto p2 = two_prod( A[1], b[0] );
+   const auto p1 = two_prod( A[ 0 ], b[ 1 ] );
+   const auto p2 = two_prod( A[ 1 ], b[ 0 ] );
 
    // Third order
-   const auto p3 = two_prod( A[0], b[2] );
-   const auto p4 = two_prod( A[1], b[1] );
-   const auto p5 = two_prod( A[2], b[0] );
+   const auto p3 = two_prod( A[ 0 ], b[ 2 ] );
+   const auto p4 = two_prod( A[ 1 ], b[ 1 ] );
+   const auto p5 = two_prod( A[ 2 ], b[ 0 ] );
 
    // Start accumulation
    const auto s1 = three_sum( p1.sum, p2.sum, p0.error );
@@ -511,10 +655,10 @@ Quad< T >::ieee_mul( const Quad< T >& A, const Quad< T >& b )
    const auto ts1b = two_sum( ts1.sum, ts0.error );
 
    // Fourth order
-   const auto p6 = two_prod( A[0], b[3] );
-   const auto p7 = two_prod( A[1], b[2] );
-   const auto p8 = two_prod( A[2], b[1] );
-   const auto p9 = two_prod( A[3], b[0] );
+   const auto p6 = two_prod( A[ 0 ], b[ 3 ] );
+   const auto p7 = two_prod( A[ 1 ], b[ 2 ] );
+   const auto p8 = two_prod( A[ 2 ], b[ 1 ] );
+   const auto p9 = two_prod( A[ 3 ], b[ 0 ] );
 
    // Nine-Two-Sum
    const auto q0 = two_sum( s1.third, p3.error );
@@ -527,20 +671,17 @@ Quad< T >::ieee_mul( const Quad< T >& A, const Quad< T >& b )
    const auto u0 = two_sum( t0.sum, r0.sum );
    const auto v0 = two_sum( u0.sum, ts1b.sum );
 
-   // Final high-order error terms
-   const auto t1_final = add_rn( add_rn( add_rn( add_rn( q0.error, add_rn( q1.error, t0.error ) ), add_rn( add_rn( q2.error, add_rn( q3.error, r0.error ) ), u0.error ) ), v0.error ),
-      add_rn(
-         add_rn( mul_rn( A[1], b[3] ), mul_rn( A[2], b[2] ) ),
-         add_rn(
-            add_rn( mul_rn( A[3], b[1] ),
-               add_rn( p6.error, add_rn( p7.error, add_rn( p8.error, p9.error ) ) )
-            ),
-            add_rn( add_rn( s2.third, s3.third ), add_rn( ts1.error, ts1b.error ) )
-         )
-      )
-   );
-
-   auto ren = renorm( p0.sum, s1.first, ts0.sum, v0.sum, t1_final );
+   auto ren = renorm( p0.sum,
+                      s1.first,
+                      ts0.sum,
+                      v0.sum,
+                      add_rn( add_rn( add_rn( add_rn( q0.error, add_rn( q1.error, t0.error ) ),
+                                              add_rn( add_rn( q2.error, add_rn( q3.error, r0.error ) ), u0.error ) ),
+                                      v0.error ),
+                              add_rn( add_rn( mul_rn( A[ 1 ], b[ 3 ] ), mul_rn( A[ 2 ], b[ 2 ] ) ),
+                                      add_rn( add_rn( mul_rn( A[ 3 ], b[ 1 ] ),
+                                                      add_rn( p6.error, add_rn( p7.error, add_rn( p8.error, p9.error ) ) ) ),
+                                              add_rn( add_rn( s2.third, s3.third ), add_rn( ts1.error, ts1b.error ) ) ) ) ) );
    return { ren.first, ren.second, ren.third, ren.fourth };
 }
 
@@ -557,11 +698,11 @@ __cuda_callable__
 constexpr Quad< T >
 operator*( const Quad< T >& A, const Quad< T >& B )
 {
-   #ifndef ARITHMETICS_IEEE_ADD
+#ifndef ARITHMETICS_IEEE_MUL
    return Quad< T >::sloppy_mul( A, B );
-   #else
+#else
    return Quad< T >::ieee_mul( A, B );
-   #endif
+#endif
 }
 
 template< typename T >
@@ -577,6 +718,15 @@ Quad< T >::operator*=( const U& a )
 template< typename T >
 __cuda_callable__
 constexpr Quad< T >&
+Quad< T >::operator*=( const Double< T >& A )
+{
+   *this = *this * A;
+   return *this;
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >&
 Quad< T >::operator*=( const Quad< T >& A )
 {
    *this = *this * A;
@@ -584,107 +734,224 @@ Quad< T >::operator*=( const Quad< T >& A )
 }
 
 // ------------- DIVISION ---------------
-template< typename T >
-__cuda_callable__
-constexpr __tnl_inline__ static Quad<T> sloppy_div( const Quad< T >& A, const Quad< T >& B )
-{
-   Quad<T> r;
-
-   T q0 = A[0] / B[0];
-   r = A - (B * q0);
-
-   T q1 = r[0] / B[0];
-   r -= (B * q1);
-
-   T q2 = r[0] / B[0];
-   r -= (B * q2);
-
-   T q3 = r[0] / B[0];
-
-   auto ren = renorm(q0, q1, q2, q3);
-
-   return {ren.first, ren.second, ren.third, ren.fourth};
-
-}
-
-template< typename T >
-__cuda_callable__
-constexpr __tnl_inline__ static Quad<T> ieee_div( const Quad< T >& A, const Quad< T >& B )
-{
-
-   Quad<T> r;
-
-   T q0 = A[0] / B[0];
-   r = A - (B * q0);
-
-   T q1 = r[0] / B[0];
-   r -= (B * q1);
-
-   T q2 = r[0] / B[0];
-   r -= (B * q2);
-
-   T q3 = r[0] / B[0];
-
-   r -= (B * q3);
-   T q4 = r[0] / B[0];
-
-   auto ren = renorm(q0, q1, q2, q3, q4);
-
-   return {ren.first, ren.second, ren.third, ren.fourth};
-}
-
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > >
 __cuda_callable__
 constexpr Quad< T >
 operator/( const Quad< T >& A, const U& b )
 {
+   if constexpr( std::is_same_v< U, double > && std::is_same_v< T, float > ) {
+      return A / Quad< T >( b );
+   }
+   else if constexpr( std::is_same_v< U, float > && std::is_same_v< T, double > ) {
+      const double b_ = static_cast< double >( b );
 
-   Quad<T> r;
+      const T q0 = A[ 0 ] / b_; /* approximate quotient */
 
-   T q0 = A[0] / b;  /* approximate quotient */
+      /* Compute the remainder  a - q0 *b_ */
+      auto t0 = two_prod( q0, b_ );
+      Quad< T > r = A - Double< T >( t0.sum, t0.error );
 
-   /* Compute the remainder  a - q0 * b */
-   auto t0 = two_prod(q0, b);
-   r = A - Double<T>(t0.sum, t0.error);
+      /* Compute the first correction */
+      const T q1 = r[ 0 ] / b_;
+      t0 = two_prod( q1, b_ );
+      r -= Double< T >( t0.sum, t0.error );
 
-   /* Compute the first correction */
-   T q1 = r[0] / b;
-   t0 = two_prod(q1, b );
-   r -= Double<T>(t0.sum, t0.error);
+      /* Second correction to the quotient. */
+      const T q2 = r[ 0 ] / b_;
+      t0 = two_prod( q2, b_ );
+      r -= Double< T >( t0.sum, t0.error );
 
-   /* Second correction to the quotient. */
-   T q2 = r[0] / b;
-   t0 = two_prod(q2, b );
-   r -= Double<T>(t0.sum, t0.error);
+      /* Final correction to the quotient. */
+      const T q3 = r[ 0 ] / b_;
 
-   /* Final correction to the quotient. */
-   T q3 = r[0] / b;
+      auto ren = renorm( q0, q1, q2, q3 );
+      return { ren.first, ren.second, ren.third, ren.fourth };
+   }
+   else {
+      const T q0 = A[ 0 ] / b; /* approximate quotient */
 
-   auto ren = renorm(q0, q1, q2, q3);
-   return {ren.first, ren.second, ren.third, ren.fourth};
+      /* Compute the remainder  a - q0 * b */
+      auto t0 = two_prod( q0, b );
+      Quad< T > r = A - Double< T >( t0.sum, t0.error );
+
+      /* Compute the first correction */
+      const T q1 = r[ 0 ] / b;
+      t0 = two_prod( q1, b );
+      r -= Double< T >( t0.sum, t0.error );
+
+      /* Second correction to the quotient. */
+      const T q2 = r[ 0 ] / b;
+      t0 = two_prod( q2, b );
+      r -= Double< T >( t0.sum, t0.error );
+
+      /* Final correction to the quotient. */
+      const T q3 = r[ 0 ] / b;
+
+      auto ren = renorm( q0, q1, q2, q3 );
+      return { ren.first, ren.second, ren.third, ren.fourth };
+   }
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+template< typename T >
+__cuda_callable__
+constexpr __tnl_inline__ Quad< T >
+Quad< T >::sloppy_div( const Quad< T >& A, const Double< T >& B )
+{
+   const T q0 = A[ 0 ] / B[ 0 ];
+   Quad< T > r = A - ( B * q0 );
+
+   const T q1 = r[ 0 ] / B[ 0 ];
+   r -= ( B * q1 );
+
+   const T q2 = r[ 0 ] / B[ 0 ];
+   r -= ( B * q2 );
+
+   const T q3 = r[ 0 ] / B[ 0 ];
+
+   auto ren = renorm( q0, q1, q2, q3 );
+
+   return { ren.first, ren.second, ren.third, ren.fourth };
+}
+
+template< typename T >
+__cuda_callable__
+constexpr __tnl_inline__ Quad< T >
+Quad< T >::ieee_div( const Quad< T >& A, const Double< T >& B )
+{
+   const T q0 = A[ 0 ] / B[ 0 ];
+   Quad< T > r = A - ( B * q0 );
+
+   const T q1 = r[ 0 ] / B[ 0 ];
+   r -= ( B * q1 );
+
+   const T q2 = r[ 0 ] / B[ 0 ];
+   r -= ( B * q2 );
+
+   const T q3 = r[ 0 ] / B[ 0 ];
+
+   r -= ( B * q3 );
+   const T q4 = r[ 0 ] / B[ 0 ];
+
+   auto ren = renorm( q0, q1, q2, q3, q4 );
+
+   return { ren.first, ren.second, ren.third, ren.fourth };
+}
+
+template< typename T >
+__cuda_callable__
+constexpr __tnl_inline__ Quad< T >
+Quad< T >::sloppy_div( const Quad< T >& A, const Quad< T >& B )
+{
+   const T q0 = A[ 0 ] / B[ 0 ];
+   Quad< T > r = A - ( B * q0 );
+
+   const T q1 = r[ 0 ] / B[ 0 ];
+   r -= ( B * q1 );
+
+   const T q2 = r[ 0 ] / B[ 0 ];
+   r -= ( B * q2 );
+
+   const T q3 = r[ 0 ] / B[ 0 ];
+
+   auto ren = renorm( q0, q1, q2, q3 );
+
+   return { ren.first, ren.second, ren.third, ren.fourth };
+}
+
+template< typename T >
+__cuda_callable__
+constexpr __tnl_inline__ Quad< T >
+Quad< T >::ieee_div( const Quad< T >& A, const Quad< T >& B )
+{
+   const T q0 = A[ 0 ] / B[ 0 ];
+   Quad< T > r = A - ( B * q0 );
+
+   const T q1 = r[ 0 ] / B[ 0 ];
+   r -= ( B * q1 );
+
+   const T q2 = r[ 0 ] / B[ 0 ];
+   r -= ( B * q2 );
+
+   const T q3 = r[ 0 ] / B[ 0 ];
+
+   r -= ( B * q3 );
+   const T q4 = r[ 0 ] / B[ 0 ];
+
+   auto ren = renorm( q0, q1, q2, q3, q4 );
+
+   return { ren.first, ren.second, ren.third, ren.fourth };
+}
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > >
 __cuda_callable__
 constexpr Quad< T >
-operator/( const U& b, const Quad< T >& A );
+operator/( const U& b, const Quad< T >& A )
+{
+   return Quad< T >( b ) / A;
+}
 
 template< typename T >
 __cuda_callable__
 constexpr Quad< T >
-operator/( const Quad< T >& A, const Quad< T >& B );
+operator/( const Quad< T >& A, const Double< T >& B )
+{
+   if constexpr( std::is_same_v< T, float > ) {
+      return Quad< T >::ieee_div( A, B );
+   }
+#ifndef ARITHMETICS_IEEE_DIV
+   return Quad< T >::sloppy_div( A, B );
+#else
+   return Quad< T >::ieee_div( A, B );
+#endif
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator/( const Double< T >& A, const Quad< T >& B )
+{
+   return Quad< T >( A ) / B;
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator/( const Quad< T >& A, const Quad< T >& B )
+{
+#ifndef ARITHMETICS_IEEE_DIV
+   return Quad< T >::sloppy_div( A, B );
+#else
+   return Quad< T >::ieee_div( A, B );
+#endif
+}
 
 template< typename T >
 template< typename U >
 __cuda_callable__
 constexpr Quad< T >&
-operator/=( const U& a );
+Quad< T >::operator/=( const U& a )
+{
+   *this = *this / a;
+   return *this;
+}
 
-template< typename T>
+template< typename T >
 __cuda_callable__
 constexpr Quad< T >&
-operator/=( const Quad< T >& A );
+Quad< T >::operator/=( const Double< T >& A )
+{
+   *this = *this / A;
+   return *this;
+}
 
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >&
+Quad< T >::operator/=( const Quad< T >& A )
+{
+   *this = *this / A;
+   return *this;
+}
 
 //------------CHECK_FUNCTIONS-------------
 template< typename T >

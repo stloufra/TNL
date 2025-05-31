@@ -176,8 +176,8 @@ Double< T >::operator+=( const Double< T >& A )
    this->data[ 1 ] = qtsRes.error;
    return *this;
 #else
-   auto tsRes = two_sum( this->data[ 0 ], a.data[ 0 ] );
-   auto tsRes2 = two_sum( this->data[ 1 ], a.data[ 1 ] );
+   auto tsRes = two_sum( this->data[ 0 ], A[ 0 ] );
+   auto tsRes2 = two_sum( this->data[ 1 ], A[ 1 ] );
    auto qtsRes = quick_two_sum( tsRes.sum, tsRes.error +  tsRes2.sum);
    auto qtsRes2 = quick_two_sum( qtsRes.sum,  qtsRes.error +  tsRes2.error );
    this->data[ 0 ] = qtsRes2.sum;

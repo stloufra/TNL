@@ -74,6 +74,9 @@ public:
    constexpr Quad( const U rhs );
 
    __cuda_callable__
+   constexpr Quad(const Double<T>& Rhs);
+
+   __cuda_callable__
    constexpr Quad( const Quad& other ) = default;
    __cuda_callable__
    constexpr Quad( Quad&& other ) noexcept = default;
@@ -121,6 +124,10 @@ public:
 
    __cuda_callable__
    constexpr Quad< T >&
+   operator+=( const Double<T>& A );
+
+   __cuda_callable__
+   constexpr Quad< T >&
    operator+=( const Quad< T >& A );
 
    template< typename U >
@@ -132,6 +139,10 @@ public:
    constexpr Quad< T >&
    operator-=( const Quad< T >& A );
 
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator-=( const Double< T >& A );
+
    //UNARY MINUS
    __cuda_callable__
    constexpr Quad< T >
@@ -142,6 +153,10 @@ public:
    __cuda_callable__
    constexpr Quad< T >&
    operator*=( const U& a );
+
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator*=( const Double< T >& A );
 
    __cuda_callable__
    constexpr Quad< T >&
@@ -163,10 +178,20 @@ public:
    operator/=( const Quad< T >& A );
 
    __cuda_callable__
+   constexpr Quad< T >&
+   operator/=( const Double< T >& A );
+
+   __cuda_callable__
    constexpr __tnl_inline__ static Quad<T> sloppy_div( const Quad< T >& A, const Quad< T >& B );
 
    __cuda_callable__
    constexpr __tnl_inline__ static Quad<T> ieee_div( const Quad< T >& A, const Quad< T >& B );
+
+   __cuda_callable__
+   constexpr __tnl_inline__ static Quad<T> sloppy_div( const Quad< T >& A, const Double< T >& B );
+
+   __cuda_callable__
+   constexpr __tnl_inline__ static Quad<T> ieee_div( const Quad< T >& A, const Double< T >& B );
 
    //check functions
 
@@ -204,6 +229,16 @@ operator+( const U& b, const Quad< T >& A );
 template< typename T >
 __cuda_callable__
 constexpr Quad< T >
+operator+( const Quad< T >& A, const Double< T >& B );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator+( const Double< T >& A, const Quad< T >& B );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
 operator+( const Quad< T >& A, const Quad< T >& B );
 
 // --------------- SUBTRACTION --------------
@@ -216,6 +251,16 @@ template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > ||
 __cuda_callable__
 constexpr Quad< T >
 operator-( const U& b, const Quad< T >& A );
+
+template<typename T>
+__cuda_callable__
+constexpr Quad< T >
+operator-( const Quad< T >& A, const Double< T >& B );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator-( const Double< T >& A, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
@@ -254,6 +299,16 @@ template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > ||
 __cuda_callable__
 constexpr Quad< T >
 operator/( const U& b, const Quad< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator/( const Quad< T >& A, const Double< T >& B );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator/( const Double< T >& A, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
