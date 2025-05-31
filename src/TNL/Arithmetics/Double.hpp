@@ -15,6 +15,7 @@
 #include "Double.h"
 #include <sys/types.h>
 #include <type_traits>
+#include <cmath>
 
 #include <TNL/Assert.h>
 
@@ -1240,7 +1241,14 @@ log( const Double< T >& A )
       return Double< T >::_nan();
    }
 
-   Double< T > X = std::log( A[ 0 ] ); /* Initial approximation */
+   Double<T> X;
+   if constexpr(std::is_same_v<T,double>) {
+      X = std::log( A[ 0 ] ); /* Initial approximation */
+   }
+   else if constexpr(std::is_same_v<T,float>) {
+
+      X = ::logf( A[ 0 ] ); /* Initial approximation */
+   }
 
    X = X + A * exp( -X ) - 1.0F;
    return X;

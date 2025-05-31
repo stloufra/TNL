@@ -441,31 +441,31 @@ constexpr __tnl_inline__ Quad< T >
 Quad< T >::sloppy_mul( const Quad< T >& A, const Quad< T >& B )
 {
 
-   auto tp0 = two_prod( A[ 0 ], B[ 0 ] );
+   const auto tp0 = two_prod( A[ 0 ], B[ 0 ] );
 
-   auto tp1 = two_prod( A[ 0 ], B[ 1 ] );
-   auto tp2 = two_prod( A[ 1 ], B[ 0 ] );
+   const auto tp1 = two_prod( A[ 0 ], B[ 1 ] );
+   const auto tp2 = two_prod( A[ 1 ], B[ 0 ] );
 
-   auto tp3 = two_prod( A[ 0 ], B[ 2 ] );
-   auto tp4 = two_prod( A[ 1 ], B[ 1 ] );
-   auto tp5 = two_prod( A[ 2 ], B[ 0 ] );
+   const auto tp3 = two_prod( A[ 0 ], B[ 2 ] );
+   const auto tp4 = two_prod( A[ 1 ], B[ 1 ] );
+   const auto tp5 = two_prod( A[ 2 ], B[ 0 ] );
 
    /* Start Accumulation */
-   auto thrs1 = three_sum( tp1.sum, tp2.sum, tp0.error );
+   const auto thrs1 = three_sum( tp1.sum, tp2.sum, tp0.error );
 
    /* Six-Three Sum  of p2, q1, q2, p3, p4, p5. */
-   auto thrs2 = three_sum( thrs1.second, tp1.error, tp2.error );
-   auto thrs3 = three_sum( tp3.sum, tp4.sum, tp5.sum );
+   const auto thrs2 = three_sum( thrs1.second, tp1.error, tp2.error );
+   const auto thrs3 = three_sum( tp3.sum, tp4.sum, tp5.sum );
    /* compute (s0, s1, s2) = (p2, q1, q2) + (p3, p4, p5). */
-   auto ts0 = two_sum( thrs2.first, thrs3.first );
-   auto ts1 = two_sum( thrs2.second, thrs3.second );
-   auto ts2 = two_sum( ts1.sum, ts0.error );
+   const auto ts0 = two_sum( thrs2.first, thrs3.first );
+   const auto ts1 = two_sum( thrs2.second, thrs3.second );
+   const auto ts2 = two_sum( ts1.sum, ts0.error );
 
    /* O(eps^3) order terms */
    //s1 = ts2.sum + A[0]*B[3] + A[1]*B[2] + A[2]*B[1] + A[3]*B[0] + q0 + q3 + q4 + q5;
    //s1 = add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn(ts2.sum, mul_rn(A[0],B[3])), mul_rn(A[1],B[2])),
    //mul_rn(A[2],B[1])), mul_rn(A[3],B[0])), q0), q3), q4), q5) ;
-   auto ren = renorm( tp0.sum,
+   const auto ren = renorm( tp0.sum,
                       thrs1.first,
                       ts0.sum,
                       add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( ts2.sum, mul_rn( A[ 0 ], B[ 3 ] ) ),
@@ -480,71 +480,69 @@ Quad< T >::sloppy_mul( const Quad< T >& A, const Quad< T >& B )
 
    return { ren.first, ren.second, ren.third, ren.fourth };
 }
-
-/*inline qd_real
-qd_real::accurate_mul( const qd_real& a, const qd_real& b )
+template< typename T >
+__cuda_callable__
+constexpr __tnl_inline__ Quad< T >
+Quad< T >::ieee_mul( const Quad< T >& A, const Quad< T >& b )
 {
-   double p0, p1, p2, p3, p4, p5;
-   double q0, q1, q2, q3, q4, q5;
-   double p6, p7, p8, p9;
-   double q6, q7, q8, q9;
-   double r0, r1;
-   double t0, t1;
-   double s0, s1, s2;
 
-   p0 = two_prod( a[ 0 ], b[ 0 ], q0 );
+   // First order
+   const auto p0 = two_prod( A[0], b[0] );
 
-   p1 = two_prod( a[ 0 ], b[ 1 ], q1 );
-   p2 = two_prod( a[ 1 ], b[ 0 ], q2 );
+   // Second order
+   const auto p1 = two_prod( A[0], b[1] );
+   const auto p2 = two_prod( A[1], b[0] );
 
-   p3 = two_prod( a[ 0 ], b[ 2 ], q3 );
-   p4 = two_prod( a[ 1 ], b[ 1 ], q4 );
-   p5 = two_prod( a[ 2 ], b[ 0 ], q5 );
+   // Third order
+   const auto p3 = two_prod( A[0], b[2] );
+   const auto p4 = two_prod( A[1], b[1] );
+   const auto p5 = two_prod( A[2], b[0] );
 
-   // Start Accumulation
-   three_sum( p1, p2, q0 );
+   // Start accumulation
+   const auto s1 = three_sum( p1.sum, p2.sum, p0.error );
 
-   // Six-Three Sum  of p2, q1, q2, p3, p4, p5.
-   three_sum( p2, q1, q2 );
-   three_sum( p3, p4, p5 );
-   // compute (s0, s1, s2) = (p2, q1, q2) + (p3, p4, p5).
-   s0 = two_sum( p2, p3, t0 );
-   s1 = two_sum( q1, p4, t1 );
-   s2 = q2 + p5;
-   s1 = two_sum( s1, t0, t0 );
-   s2 += ( t0 + t1 );
+   // Six-Three Sum of p2, q1, q2, p3, p4, p5
+   const auto s2 = three_sum( s1.second, p1.error, p2.error );
+   const auto s3 = three_sum( p3.sum, p4.sum, p5.sum );
 
-   // O(eps^3) order terms
-   p6 = two_prod( a[ 0 ], b[ 3 ], q6 );
-   p7 = two_prod( a[ 1 ], b[ 2 ], q7 );
-   p8 = two_prod( a[ 2 ], b[ 1 ], q8 );
-   p9 = two_prod( a[ 3 ], b[ 0 ], q9 );
+   // (s0, s1, s2) = (p2, q1, q2) + (p3, p4, p5)
+   const auto ts0 = two_sum( s2.first, s3.first );
+   const auto ts1 = two_sum( s2.second, s3.second );
+   const auto ts1b = two_sum( ts1.sum, ts0.error );
 
-   // Nine-Two-Sum of q0, s1, q3, q4, q5, p6, p7, p8, p9.
-   q0 = two_sum( q0, q3, q3 );
-   q4 = two_sum( q4, q5, q5 );
-   p6 = two_sum( p6, p7, p7 );
-   p8 = two_sum( p8, p9, p9 );
-   // Compute (t0, t1) = (q0, q3) + (q4, q5).
-   t0 = two_sum( q0, q4, t1 );
-   t1 += ( q3 + q5 );
-   // Compute (r0, r1) = (p6, p7) + (p8, p9).
-   r0 = two_sum( p6, p8, r1 );
-   r1 += ( p7 + p9 );
-   // Compute (q3, q4) = (t0, t1) + (r0, r1).
-   q3 = two_sum( t0, r0, q4 );
-   q4 += ( t1 + r1 );
-   // Compute (t0, t1) = (q3, q4) + s1.
-   t0 = two_sum( q3, s1, t1 );
-   t1 += q4;
+   // Fourth order
+   const auto p6 = two_prod( A[0], b[3] );
+   const auto p7 = two_prod( A[1], b[2] );
+   const auto p8 = two_prod( A[2], b[1] );
+   const auto p9 = two_prod( A[3], b[0] );
 
-   // O(eps^4) terms -- Nine-One-Sum
-   t1 += a[ 1 ] * b[ 3 ] + a[ 2 ] * b[ 2 ] + a[ 3 ] * b[ 1 ] + q6 + q7 + q8 + q9 + s2;
+   // Nine-Two-Sum
+   const auto q0 = two_sum( s1.third, p3.error );
+   const auto q1 = two_sum( p4.error, p5.error );
+   const auto q2 = two_sum( p6.sum, p7.sum );
+   const auto q3 = two_sum( p8.sum, p9.sum );
 
-   qd::renorm( p0, p1, s0, t0, t1 );
-   return qd_real( p0, p1, s0, t0 );
+   const auto t0 = two_sum( q0.sum, q1.sum );
+   const auto r0 = two_sum( q2.sum, q3.sum );
+   const auto u0 = two_sum( t0.sum, r0.sum );
+   const auto v0 = two_sum( u0.sum, ts1b.sum );
+
+   // Final high-order error terms
+   const auto t1_final = add_rn( add_rn( add_rn( add_rn( q0.error, add_rn( q1.error, t0.error ) ), add_rn( add_rn( q2.error, add_rn( q3.error, r0.error ) ), u0.error ) ), v0.error ),
+      add_rn(
+         add_rn( mul_rn( A[1], b[3] ), mul_rn( A[2], b[2] ) ),
+         add_rn(
+            add_rn( mul_rn( A[3], b[1] ),
+               add_rn( p6.error, add_rn( p7.error, add_rn( p8.error, p9.error ) ) )
+            ),
+            add_rn( add_rn( s2.third, s3.third ), add_rn( ts1.error, ts1b.error ) )
+         )
+      )
+   );
+
+   auto ren = renorm( p0.sum, s1.first, ts0.sum, v0.sum, t1_final );
+   return { ren.first, ren.second, ren.third, ren.fourth };
 }
-*/
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > >
 __cuda_callable__
@@ -585,6 +583,109 @@ Quad< T >::operator*=( const Quad< T >& A )
    return *this;
 }
 
+// ------------- DIVISION ---------------
+template< typename T >
+__cuda_callable__
+constexpr __tnl_inline__ static Quad<T> sloppy_div( const Quad< T >& A, const Quad< T >& B )
+{
+   Quad<T> r;
+
+   T q0 = A[0] / B[0];
+   r = A - (B * q0);
+
+   T q1 = r[0] / B[0];
+   r -= (B * q1);
+
+   T q2 = r[0] / B[0];
+   r -= (B * q2);
+
+   T q3 = r[0] / B[0];
+
+   auto ren = renorm(q0, q1, q2, q3);
+
+   return {ren.first, ren.second, ren.third, ren.fourth};
+
+}
+
+template< typename T >
+__cuda_callable__
+constexpr __tnl_inline__ static Quad<T> ieee_div( const Quad< T >& A, const Quad< T >& B )
+{
+
+   Quad<T> r;
+
+   T q0 = A[0] / B[0];
+   r = A - (B * q0);
+
+   T q1 = r[0] / B[0];
+   r -= (B * q1);
+
+   T q2 = r[0] / B[0];
+   r -= (B * q2);
+
+   T q3 = r[0] / B[0];
+
+   r -= (B * q3);
+   T q4 = r[0] / B[0];
+
+   auto ren = renorm(q0, q1, q2, q3, q4);
+
+   return {ren.first, ren.second, ren.third, ren.fourth};
+}
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+__cuda_callable__
+constexpr Quad< T >
+operator/( const Quad< T >& A, const U& b )
+{
+
+   Quad<T> r;
+
+   T q0 = A[0] / b;  /* approximate quotient */
+
+   /* Compute the remainder  a - q0 * b */
+   auto t0 = two_prod(q0, b);
+   r = A - Double<T>(t0.sum, t0.error);
+
+   /* Compute the first correction */
+   T q1 = r[0] / b;
+   t0 = two_prod(q1, b );
+   r -= Double<T>(t0.sum, t0.error);
+
+   /* Second correction to the quotient. */
+   T q2 = r[0] / b;
+   t0 = two_prod(q2, b );
+   r -= Double<T>(t0.sum, t0.error);
+
+   /* Final correction to the quotient. */
+   T q3 = r[0] / b;
+
+   auto ren = renorm(q0, q1, q2, q3);
+   return {ren.first, ren.second, ren.third, ren.fourth};
+}
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+__cuda_callable__
+constexpr Quad< T >
+operator/( const U& b, const Quad< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator/( const Quad< T >& A, const Quad< T >& B );
+
+template< typename T >
+template< typename U >
+__cuda_callable__
+constexpr Quad< T >&
+operator/=( const U& a );
+
+template< typename T>
+__cuda_callable__
+constexpr Quad< T >&
+operator/=( const Quad< T >& A );
+
+
 //------------CHECK_FUNCTIONS-------------
 template< typename T >
 __cuda_callable__
@@ -595,192 +696,7 @@ Quad< T >::is_inf() const
        || std::isinf( this->data[ 3 ] );
 }
 
-/* template< class T > Quad< T >&
-Quad< T >::operator+=( const Quad< T >& rhs )
-{
-  quadAddAccurate( data, rhs.data, data );
-  return *this;
-}
-
-template< class T >
-Quad< T >&
-Quad< T >::operator-=( const Quad< T >& rhs )
-{
-  quadAddAccurate( data, ( -rhs ).data, data );
-  return *this;
-}
-
-template< class T >
-Quad< T >&
-Quad< T >::operator*=( const Quad< T >& rhs )
-{
-  quadMul( data, rhs.data, data );
-  return *this;
-}
-
-template< class T >
-Quad< T >&
-Quad< T >::operator/=( const Quad< T >& rhs )
-{
-  quadDiv( data, rhs.data, data );
-  return *this;
-}
-
-template< class T >
-Quad< T >&
-Quad< T >::operator=( const T& rhs )
-{
-  data[ 0 ] = rhs;
-  data[ 1 ] = 0;
-  data[ 2 ] = 0;
-  data[ 3 ] = 0;
-  return *this;
-}
-
-template< class T >
-Quad< T >&
-Quad< T >::operator+=( const T& rhs )
-{
-  doublePlusQuad( rhs, data, data );
-  return *this;
-}
-
-template< class T >
-Quad< T >&
-Quad< T >::operator-=( const T& rhs )
-{
-  doublePlusQuad( -rhs, data, data );
-  return *this;
-}
-
-template< class T >
-Quad< T >&
-Quad< T >::operator*=( const T& rhs )
-{
-  doubleTimesQuad( rhs, data, data );
-  return *this;
-}
-
-template< class T >
-Quad< T >&
-Quad< T >::operator/=( const T& rhs )
-{
-  quadDivQuad( data, rhs, data );
-  return *this;
-}
-
-template< class T >
-Quad< T >
-Quad< T >::operator+( const Quad< T >& value ) const
-{
-  Quad< T > qd( *this );
-  qd += value;
-  return qd;
-}
-
-template< class T >
-Quad< T >
-Quad< T >::operator-( const Quad< T >& value ) const
-{
-  Quad< T > qd( *this );
-  qd -= value;
-  return qd;
-}
-
-template< class T >
-Quad< T >
-Quad< T >::operator*( const Quad< T >& value ) const
-{
-  Quad< T > qd( *this );
-  qd *= value;
-  return qd;
-}
-
-template< class T >
-Quad< T >
-Quad< T >::operator/( const Quad< T >& value ) const
-{
-  Quad< T > qd( *this );
-  qd /= value;
-  return qd;
-}
-
-template< class T >
-Quad< T >
-Quad< T >::operator+( const T& value ) const
-{
-  Quad< T > qd( *this );
-  qd += value;
-  return qd;
-}
-
-template< class T >
-Quad< T >
-Quad< T >::operator-( const T& value ) const
-{
-  Quad< T > qd( *this );
-  qd -= value;
-  return qd;
-}
-
-template< class T >
-Quad< T >
-Quad< T >::operator*( const T& value ) const
-{
-  Quad< T > qd( *this );
-  qd *= value;
-  return qd;
-}
-
-template< class T >
-Quad< T >
-Quad< T >::operator/( const T& value ) const
-{
-  Quad< T > qd( *this );
-  qd /= value;
-  return qd;
-}
-
-template< class T >
-Quad< T >
-Quad< T >::operator+()
-{
-  Quad< T > qd( *this );
-  return qd;
-}
-
-template< class T >
-Quad< T >
-Quad< T >::operator-()
-{
-  Quad< T > qd( *this );
-  qd[ 0 ] = -qd[ 0 ];
-  qd[ 1 ] = -qd[ 1 ];
-  qd[ 2 ] = -qd[ 2 ];
-  qd[ 3 ] = -qd[ 3 ];
-  return qd;
-}
-
-template< class T >
-Quad< T >
-Quad< T >::operator+() const
-{
-  Quad< T > qd( *this );
-  return qd;
-}
-
-template< class T >
-Quad< T >
-Quad< T >::operator-() const
-{
-  Quad< T > qd( *this );
-  qd[ 0 ] = -qd[ 0 ];
-  qd[ 1 ] = -qd[ 1 ];
-  qd[ 2 ] = -qd[ 2 ];
-  qd[ 3 ] = -qd[ 3 ];
-  return qd;
-}
-
+/*
 template< class T >
 bool
 Quad< T >::operator==( const Quad< T >& rhs ) const

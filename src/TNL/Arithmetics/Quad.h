@@ -21,6 +21,7 @@
 #include <TNL/MPI/getDataType.h>
 #include <TNL/Arithmetics/errorFreeOPs.h>
 #include <limits>
+#include "Double.h"
 
 #ifdef isnan
    #undef isnan
@@ -135,7 +136,7 @@ public:
    __cuda_callable__
    constexpr Quad< T >
    operator-() const;
-   //-----------MULT AND DIVS-------------
+   //-----------SELF MULT AND DIVS-------------
 
    template< typename U >
    __cuda_callable__
@@ -151,6 +152,21 @@ public:
 
    __cuda_callable__
    constexpr __tnl_inline__ static Quad<T> ieee_mul( const Quad< T >& A, const Quad< T >& B );
+
+   template< typename U >
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator/=( const U& a );
+
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator/=( const Quad< T >& A );
+
+   __cuda_callable__
+   constexpr __tnl_inline__ static Quad<T> sloppy_div( const Quad< T >& A, const Quad< T >& B );
+
+   __cuda_callable__
+   constexpr __tnl_inline__ static Quad<T> ieee_div( const Quad< T >& A, const Quad< T >& B );
 
    //check functions
 
@@ -226,6 +242,23 @@ template< typename T >
 __cuda_callable__
 constexpr Quad< T >
 operator*( const Quad< T >& A, const Quad< T >& B );
+
+// ------------- DIVISION ---------------
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+__cuda_callable__
+constexpr Quad< T >
+operator/( const Quad< T >& A, const U& b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+__cuda_callable__
+constexpr Quad< T >
+operator/( const U& b, const Quad< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+operator/( const Quad< T >& A, const Quad< T >& B );
 
 }  //namespace TNL::Arithmetics
 
