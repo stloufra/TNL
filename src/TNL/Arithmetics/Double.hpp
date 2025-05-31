@@ -691,7 +691,7 @@ constexpr
 __tnl_inline__ bool
 operator<=( const U& a, const Double< T >& B )
 {
-   return B <= a;
+   return B >= a;
 }
 
 template< typename T >
@@ -726,7 +726,7 @@ constexpr
 __tnl_inline__ bool
 operator>=( const U& a, const Double< T >& B )
 {
-   return B >= a;
+   return B <= a;
 }
 
 template< typename T >
