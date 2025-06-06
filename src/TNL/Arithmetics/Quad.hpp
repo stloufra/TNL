@@ -1379,7 +1379,212 @@ __cuda_callable__
 constexpr Quad< T >
 max( const Quad< T >& a, const Quad< T >& b, const Quad< T >& c )
 {
-    return (a > b) ? ((a > c) ? a : c) : ((b > c) ? b : c);
+   return ( a > b ) ? ( ( a > c ) ? a : c ) : ( ( b > c ) ? b : c );
 }
-}  // namespace TNL::Arithmetics
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+sqr( const Quad< T >& A )
+{
+   auto p0q0 = two_sqr( A[ 0 ] );
+   auto p1q1 = two_prod( mul_rn( static_cast< T >( 2.0 ), A[ 0 ] ), A[ 1 ] );
+   auto p2q2 = two_prod( mul_rn( static_cast< T >( 2.0 ), A[ 0 ] ), A[ 2 ] );
+   auto p3q3 = two_sqr( A[ 1 ] );
+
+   auto p1q0 = two_sum( p0q0.error, p1q1.sum );
+
+   auto q0q1 = two_sum( p1q0.error, p1q1.error );
+   auto p2p3 = two_sum( p2q2.sum, p3q3.sum );
+
+   auto s0t0 = two_sum( q0q1.sum, p2p3.sum );
+   auto s1t1 = two_sum( q0q1.error, p2p3.error );
+
+   auto s1t0 = two_sum( s1t1.sum, s0t0.error );
+
+   auto s1t0_ = quick_two_sum( s1t0.sum, add_rn( s1t0.error, s1t1.error ) );
+   auto p2t1 = quick_two_sum( s0t0.sum, s1t0_.sum );
+   auto p3q0 = quick_two_sum( p2t1.error, s1t0_.error );
+
+   auto p4p5 = two_sum( mul_rn( mul_rn( static_cast< T >( 2.0 ), A[ 0 ] ), A[ 3 ] ),
+                        mul_rn( mul_rn( static_cast< T >( 2.0 ), A[ 0 ] ), A[ 3 ] ) );
+   auto q2q3 = two_sum( p2q2.error, p3q3.error );
+
+   auto t0t1 = two_sum( p4p5.sum, q2q3.sum );
+
+   auto p3p4 = two_sum( p3q0.sum, t0t1.sum );
+
+   auto ren = renorm( p0q0.sum,
+                      p1q0.sum,
+                      p2t1.sum,
+                      p3p4.sum,
+                      add_rn( add_rn( add_rn( add_rn( p3p4.error, p3q0.error ), t0t1.error ), p4p5.error ), q2q3.error ) );
+   return { ren.first, ren.second, ren.third, ren.fourth };
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+pow( const Quad< T >& A, int n ){
+
+   if (n == 0)
+      return 1.0;
+
+   Quad<T> r = A;   // odd-case multiplier
+   Quad<T> s = 1.0f;  // current answer
+   int N = std::abs(n);
+
+   if (N > 1) {
+
+      // Use binary exponentiation.
+      while (N > 0) {
+         if (N % 2 == 1) {
+            // If odd, multiply by r. Note eventually N = 1, so this
+            // eventually executes.
+            s *= r;
+         }
+         N /= 2;
+         if (N > 0)
+            r = sqr(r);
+      }
+
+   } else {
+      s = r;
+   }
+
+   if (n < 0)
+      return (1.0f / s);
+
+   return s;
+}
+/*
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+ldexp( const Quad< T >& A, const int& n )
+{
+return {std::ldexp( A[ 0 ], n ),std::ldexp( A[ 1 ], n ), std::ldexp( A[ 2 ], n ),std::ldexp( A[ 3 ], n )};
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+exp( const Quad< T >& A )
+{
+  /* Strategy:  We first reduce the size of x by noting that
+
+          exp(kr + m * log(2)) = 2^m * exp(r)^k
+
+     where m and k are integers.  By choosing m appropriately
+     we can make |kr| <= log(2) / 2 = 0.347.  Then exp(r) is
+     evaluated using the familiar Taylor series.  Reducing the
+     argument substantially speeds up the convergence.       */
+/*
+  const T k = std::ldexp(static_cast<T>(1.0), 16);
+  const T inv_k =  static_cast<T>(1.0)/ k;
+
+   if constexpr(std::is_same_v<T,double>) {
+      if (A[0] <= -709.0)
+         return 0.0;
+
+      if (A[0] >=  709.0)
+         return Quad<T>::_inf;
+   }
+
+   else if constexpr (std::is_same_v<T,float>) {
+      if (A[0] <= -88.0f)
+         return 0.0f;
+
+      if (A[0] >=  88.0f)
+         return Quad<T>::_inf;
+   }
+
+  if (A.is_zero())
+    return static_cast<T>(1.0);
+
+  if (A.is_one())
+    return Quad<T>::_e;
+
+  T m = std::floor(A[0] /  Quad<T>::_log2[0] + 0.5);
+  Quad<T> r = mul_pwr2(A - Quad<T>::_log2 * m, inv_k);
+  Quad<T> s;
+  Quad<T> p;
+  Quad<T> t;
+  T thresh = inv_k * Quad<T>::_eps;
+
+  p = sqr(r);
+  s = r + mul_pwr2(p, 0.5);
+  int i = 0;
+  do {
+    p *= r;
+    t = p * inv_fact[i++];
+    s += t;
+  } while (std::abs(to_T(t)) > thresh && i < 9);
+
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s = mul_pwr2(s, 2.0) + sqr(s);
+  s += 1.0;
+  return ldexp(s, static_cast<int>(m));
+}
+
+/* Logarithm.  Computes log(x) in quad-T precision.
+   This is a natural logarithm (i.e., base e).            */
+
+/*
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+log( const Quad< T >& A ) {
+  /* Strategy.  The Taylor series for log converges much more
+     slowly than that of exp, due to the lack of the factorial
+     term in the denominator.  Hence this routine instead tries
+     to determine the root of the function
+
+         f(x) = exp(x) - a
+
+     using Newton iteration.  The iteration is given by
+
+         x' = x - f(x)/f'(x)
+            = x - (1 - a * exp(-x))
+            = x + a * exp(-x) - 1.
+
+     Two iteration is needed, since Newton's iteration
+     approximately Ts the number of digits per iteration. */
+/*
+  if (A.is_one()) {
+    return 0.0;
+  }
+
+  if (A[0] <= 0.0) {
+    Quad<T>::error("(Quad<T>::log): Non-positive argument.");
+    return Quad<T>::_nan;
+  }
+
+  if (A[0] == 0.0) {
+    return -Quad<T>::_inf;
+  }
+
+  Quad<T> x = std::log(A[0]);   /* Initial approximation */
+/*
+  x = x + A * exp(-x) - 1.0;
+  x = x + A * exp(-x) - 1.0;
+  x = x + A * exp(-x) - 1.0;
+
+  return x;
+}*/
+}  //namespace TNL::Arithmetics
 #endif
