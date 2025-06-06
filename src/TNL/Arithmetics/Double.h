@@ -572,6 +572,7 @@ __cuda_callable__
 constexpr Double< T >
 sqr( const U& a );
 
+//TODO: THIS IS NOT PYTHON YOU MORON
 template< typename T >
 __cuda_callable__
 constexpr Double< T >

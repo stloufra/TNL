@@ -54,7 +54,86 @@ class alignas( 4 * sizeof( T ) ) Quad
 private:
    T data[ 4 ];
 
-public:
+   __host__
+   __device__
+   static constexpr T
+   getNaN();
+   __host__
+   __device__
+   static constexpr T
+   getInf();
+
+
+   public:
+   using BaseType = T;
+
+   //-----DEFINED IN QUADCONSTANTS.HPP-----
+
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _e();
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _log2();
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _log10();
+
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _nan();
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _inf();
+
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _2pi();
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _pi();
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _pi1024();
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _pi2();
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _pi4();
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _3pi4();
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _sin_table( int idx );
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _cos_table( int idx );
+
+   __host__
+   __device__
+   static constexpr T
+   _eps();
+
+   __host__
+   __device__
+   static constexpr Quad< T >
+   _inv_factor( int idx );
+
    //----------ASSIGN AND COPY----------------
 
    __cuda_callable__
@@ -73,7 +152,7 @@ public:
    __cuda_callable__
    constexpr Quad( const U rhs );
 
-   __cuda_callable__
+   explicit __cuda_callable__
    constexpr Quad(const Double<T>& Rhs);
 
    __cuda_callable__
@@ -191,7 +270,7 @@ public:
    constexpr __tnl_inline__ static Quad<T> sloppy_div( const Quad< T >& A, const Double< T >& B );
 
    __cuda_callable__
-   constexpr __tnl_inline__ static Quad<T> ieee_div( const Quad< T >& A, const Double< T >& B );
+   constexpr __tnl_inline__ static Quad<T> ieee_div_D( const Quad< T >& A, const Double< T >& B );
 
    //check functions
 
@@ -495,8 +574,63 @@ constexpr Quad< T > min( const Quad< T >& a, const Quad< T >& b, const Quad< T >
 template< typename T >
 __cuda_callable__
 constexpr Quad< T > max( const Quad< T >& a, const Quad< T >& b, const Quad< T >& c );
+
+//-----------------TRANSCENDENTAL-------------------
+
+//SQR AND POWER
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+sqr( const Quad< T >& A );
+
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+pow( const Quad< T >& A, int n );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+npwr( const Quad< T >& A, int n );
+/*
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+exp( const Quad< T >& A );
+
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+ldexp( const Quad< T >& A, int n );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+log( const Quad< T >& A );
+*/
+
+/*
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Quad< T > >, int > = 0 >
+__cuda_callable__
+constexpr Quad< T >
+sqr( const U& a );
+//TODO look if this does not colide with else in TNL
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+pow( const Quad< T >& A, const Quad< T >& B );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+pow( const Quad< T >& A, int n );*/
+
 }  //namespace TNL::Arithmetics
 
 #include "Quad.hpp"
+#include "QuadConst.hpp"
 
 #endif
