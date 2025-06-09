@@ -41,11 +41,11 @@ __host__ __device__ constexpr Quad<T>  Quad< T >::_inf()
 
       if constexpr ( std::is_same<T, double>::value )
       {
-        return 4.93038065763132e-32; //2^-104
+        return 1.21543267145725e-63; // = 2^-209
       }
       else if constexpr ( std::is_same<T, float>::value )
       {
-         return 1.42108547152020e-14f; //2^-46
+         return 4.038967835e-28f; //2^-93
       }
      return std::numeric_limits<T>::quiet_NaN();
    }
@@ -84,8 +84,7 @@ template< typename T >
    {
       return Quad<T>(3.141592741e+00f,
                      -8.742277657e-08f,
-                     -3.430249020e-15f,
-                     2.112599796e-23f);
+                     -3.430249020e-15f, 2.112599796e-23f );
    }
    return Quad<T>::_nan();
 }
@@ -135,10 +134,10 @@ template< typename T >
 {
    if constexpr ( std::is_same<T, double>::value )
    {
-      return Quad<T>(2.35619449019234484e+00,
-                     9.18485099360514844e-17,
-                     3.91689846475040032e-33,
-                     -2.58679816327048604e-49);
+      return Quad<T>(2.718281828459045091e+00,
+                     1.445646891729250158e-16,
+                     -2.127717108038176765e-33,
+                     1.515630159841218954e-49);
    }
    else if constexpr ( std::is_same<T, float>::value )
    {
@@ -175,10 +174,10 @@ template< typename T >
 {
    if constexpr ( std::is_same<T, double>::value )
    {
-      return Quad<T>(6.93147180559945286e-01,
-                     2.31904681384629956e-17,
-                     5.70770843841621207e-34,
-                     -3.58243221060181142e-50);
+      return Quad<T>(6.931471805599452862e-01,
+                     2.319046813846299558e-17,
+                     5.707708438416212066e-34,
+                     -3.582432210601811423e-50);
    }
    else if constexpr ( std::is_same<T, float>::value )
    {
@@ -244,7 +243,7 @@ TNL_ASSERT_LE( idx, n_inv_fact, "Can't access element of TNL::Double<T>::_inv_fa
 
       if constexpr ( std::is_same<T, double>::value )
       {
-        constexpr Quad<double> inv_fact[n_inv_fact][4] = {
+        constexpr Quad<double> inv_fact[n_inv_fact] = {
             {1.66666666666666657e-01, 9.25185853854297066e-18, 5.13581318503262866e-34, 2.85094902409834186e-50},
             {4.16666666666666644e-02, 2.31296463463574266e-18, 1.28395329625815716e-34, 7.12737256024585466e-51},
             {8.33333333333333322e-03, 1.15648231731787138e-19, 1.60494162032269652e-36, 2.22730392507682967e-53},
@@ -266,7 +265,7 @@ TNL_ASSERT_LE( idx, n_inv_fact, "Can't access element of TNL::Double<T>::_inv_fa
       }
       else if constexpr ( std::is_same<T, float>::value )
       {
-        constexpr Quad<float> inv_fact[n_inv_fact][4] = {
+        constexpr Quad<float> inv_fact[n_inv_fact] = {
            {1.666666716e-01f, -4.967053879e-09f, 1.480297410e-16f, -4.411630065e-24f},
            {4.166666791e-02f, -1.241763470e-09f, 3.700743526e-17f, -1.102907516e-24f},
            {8.333333768e-03f, -4.346172033e-10f, 1.850371804e-18f, -9.650440521e-26f},
@@ -303,7 +302,7 @@ TNL_ASSERT_LE( idx,sin_table_size, "Can't access element of TNL::Double<T>::_inv
 
       if constexpr ( std::is_same<T, double>::value )
       {
-        constexpr Quad<double> sin_table[sin_table_size][4] = {
+        constexpr Quad<double> sin_table[sin_table_size] = {
             {3.06795676296597614e-03, 1.26902790854559250e-19, 5.28794642453283888e-36, -1.78203340819552983e-52},
             {6.13588464915447527e-03, 9.05452574824749325e-20, 1.62601131337453203e-37, -9.74920012087674099e-55},
             {9.20375478205981944e-03, -1.21365916935359338e-19, 5.56969039494255674e-36, 1.25056357919369509e-52},
@@ -566,7 +565,7 @@ TNL_ASSERT_LE( idx,sin_table_size, "Can't access element of TNL::Double<T>::_inv
       }
       else if constexpr ( std::is_same<T, float>::value )
       {
-        constexpr Quad<float> sin_table[sin_table_size][4] = {
+        constexpr Quad<float> sin_table[sin_table_size] = {
            {3.067956772e-03f, -8.735598182e-12f, 1.269027926e-19f, -1.699664376e-27f},
            {6.135884672e-03f, -2.324885943e-11f, -7.768164802e-19f, -3.191108473e-28f},
            {9.203754365e-03f, 4.166156309e-10f, 5.082804421e-18f, 9.048995094e-26f},
@@ -843,7 +842,7 @@ template< typename T >
 
    if constexpr ( std::is_same<T, double>::value )
    {
-      constexpr Quad<T> cos_table[cos_table_size][4] = {
+      constexpr Quad<T> cos_table[cos_table_size] = {
          {9.99995293809576191e-01, -1.96680642853221887e-17, -6.30539550958834812e-34, 5.32661108557267312e-52},
          {9.99981175282601109e-01, 3.35681035228955846e-17, -1.47401325593680629e-35, 9.86030975947555961e-52},
          {9.99957644551963898e-01, -3.15278368666472871e-17, 2.63632511866384370e-33, 1.00075048154883985e-49},
@@ -1106,7 +1105,7 @@ template< typename T >
    }
    else if constexpr ( std::is_same<T, float>::value )
    {
-      constexpr Quad<T> cos_table[cos_table_size][4] = {
+      constexpr Quad<T> cos_table[cos_table_size] = {
          {9.999952912e-01f, 2.576513447e-09f, -1.966806368e-17f, -6.091079532e-25f},
          {9.999811649e-01f, 1.035034991e-08f, 2.556127059e-16f, 2.534750506e-24f},
          {9.999576211e-01f, 2.345439931e-08f, -1.425501393e-16f, -2.042134702e-26f},

@@ -1466,8 +1466,8 @@ constexpr
 __tnl_inline__ Double< T >
 nint( const Double< T >& A )
 {
-   double hi = nint( A[ 0 ] );
-   double lo;
+   T hi = nint( A[ 0 ] );
+   T lo;
 
    if( hi == A[ 0 ] ) {
       /* High word is an integer already.  Round the low word.*/
@@ -1480,11 +1480,11 @@ nint( const Double< T >& A )
    }
    else {
       /* High word is not an integer. */
-      lo = 0.0;
-      if( std::abs( hi - A[ 0 ] ) == 0.5 && A[ 1 ] < 0.0 ) {
+      lo = static_cast<T>(0.0);
+      if( std::abs( hi - A[ 0 ] ) == 0.5f && A[ 1 ] < 0.0f ) {
          /* There is a tie in the high word, consult the low word
             to break the tie. */
-         hi -= 1.0; /* NOTE: This does not cause INEXACT. */
+         hi -= 1.0f; /* NOTE: This does not cause INEXACT. */
       }
    }
 

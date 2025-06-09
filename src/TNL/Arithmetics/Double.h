@@ -621,6 +621,12 @@ template< typename T >
 __cuda_callable__
 constexpr Double< T >
 log( const Double< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr
+Double< T >
+log10( const Double< T >& A );
 //-------------GONIOMETRIC FUNCTIONS--------------
 
 template< typename T >

@@ -376,11 +376,87 @@ renorm( const T& c0, const T& c1, const T& c2, const T& c3, const T& c4 )
          qts4 = quick_two_sum( qts3.sum, qts2.error );
          if( qts4.error != 0.0 ) {
             qts2 = quick_two_sum( qts4.error, qts1.error );
+            printf("Last -1 \n");
             return { qts4.sum, qts2.sum, qts2.error, 0.0f };
          }
          else {
             qts2 = quick_two_sum( qts4.sum, qts1.error );
+            printf("Last\n");
             return { qts2.sum, qts2.error, 0.0f, 0.0f };
+         }
+      }
+   }*/
+
+ if (std::isnan(c0) || std::isinf(c0))
+      return { c0, c1, c2, c3 };
+
+   T t0, t1, t2, t3, t4;
+
+   auto s0 = quick_two_sum(c3, c4);        // t0 = c3 + c4
+   auto s1 = quick_two_sum(c2, s0.sum);    // t1 = c2 + (c3 + c4)
+   auto s2 = quick_two_sum(c1, s1.sum);    // t2 = c1 + ...
+   auto s3 = quick_two_sum(c0, s2.sum);    // t3 = final sum
+
+   t0 = s3.sum;
+   t1 = s3.error;
+   t2 = s2.error;
+   t3 = s1.error;
+   t4 = s0.error;
+
+   if (t1 != 0.0) {
+      auto q1 = quick_two_sum(t1, t2);
+      t1 = q1.sum;
+      T e1 = q1.error;
+
+      if (e1 != 0.0) {
+         auto q2 = quick_two_sum(e1, t3);
+         t2 = q2.sum;
+         T e2 = q2.error;
+
+         if (e2 != 0.0) {
+            t3 = e2 + t4;
+            return { t0, t1, t2, t3 };
+         } else {
+            auto q3 = quick_two_sum(t2, t4);
+            return { t0, t1, q3.sum, q3.error };
+         }
+      } else {
+         auto q2 = quick_two_sum(t1, t3);
+         t1 = q2.sum;
+         if (q2.error != 0.0) {
+            auto q3 = quick_two_sum(q2.error, t4);
+            return { t0, t1, q3.sum, q3.error };
+         } else {
+            auto q3 = quick_two_sum(t1, t4);
+            return { t0, q3.sum, q3.error, T(0.0) };
+         }
+      }
+   } else {
+      auto q1 = quick_two_sum(t0, t2);
+      t0 = q1.sum;
+      T e1 = q1.error;
+
+      if (e1 != 0.0) {
+         auto q2 = quick_two_sum(e1, t3);
+         t1 = q2.sum;
+         T e2 = q2.error;
+
+         if (e2 != 0.0) {
+            auto q3 = quick_two_sum(e2, t4);
+            return { t0, t1, q3.sum, q3.error };
+         } else {
+            auto q3 = quick_two_sum(t1, t4);
+            return { t0, q3.sum, q3.error, T(0.0) };
+         }
+      } else {
+         auto q2 = quick_two_sum(t0, t3);
+         t0 = q2.sum;
+         if (q2.error != 0.0) {
+            auto q3 = quick_two_sum(q2.error, t4);
+            return { t0, q3.sum, q3.error, T(0.0) };
+         } else {
+            auto q3 = quick_two_sum(t0, t4);
+            return { q3.sum, q3.error, T(0.0), T(0.0) };
          }
       }
    }
