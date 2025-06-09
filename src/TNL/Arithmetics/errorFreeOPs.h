@@ -326,7 +326,7 @@ __cuda_callable__
 __tnl_inline__ constexpr qrne< T >
 renorm( const T& c0, const T& c1, const T& c2, const T& c3, const T& c4 )
 {
-   if( std::isnan( c0 ) )
+ /*  if( std::isnan( c0 ) )
       return { c0, c1, c2, c3 };
 
    auto qts1 = quick_two_sum( c3, c4 );
@@ -365,10 +365,12 @@ renorm( const T& c0, const T& c1, const T& c2, const T& c3, const T& c4 )
          qts4 = quick_two_sum( qts3.error, qts2.error );
          if( qts4.error != 0.0 ) {
             qts2 = quick_two_sum( qts4.error, qts1.error );
+            printf("Last -3 \n");
             return { qts3.sum, qts4.sum, qts2.sum, qts2.error };
          }
          else {
             qts2 = quick_two_sum( qts3.sum, qts1.error );
+            printf("Last -2 \n");
             return { qts3.sum, qts2.sum, qts2.error, 0.0f };
          }
       }

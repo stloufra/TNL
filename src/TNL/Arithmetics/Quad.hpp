@@ -308,6 +308,10 @@ operator+( const Quad< T >& A, const U& b )
       const auto qts4 = two_sum( A[ 3 ], qts3.error );
 
       const auto r = renorm( qts1.sum, qts2.sum, qts3.sum, qts4.sum, qts4.error );
+#ifdef DEBUG_ARTH
+      printf("Quad<T> + T is used.\n");
+      printf("Renorm - %.18e, %.18e, %.18e, %.18e, %.18e \n", qts1.sum, qts2.sum, qts3.sum, qts4.sum, qts4.error);
+#endif
       return { r.first, r.second, r.third, r.fourth };
    }
 }
@@ -596,9 +600,7 @@ Quad< T >::sloppy_mul( const Quad< T >& A, const Quad< T >& B )
    //s1 = add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn(ts2.sum, mul_rn(A[0],B[3])), mul_rn(A[1],B[2])),
    //mul_rn(A[2],B[1])), mul_rn(A[3],B[0])), q0), q3), q4), q5) ;
 
-
-
- /*  const auto term1 = mul_rn( A[ 0 ], B[ 3 ] );
+ /*  const auto term1 = mul_rn( A[ 0 ], B[ 3 ] ); //TODO look into this
    const auto term2 = mul_rn( A[ 1 ], B[ 2 ] );
    const auto term3 = mul_rn( A[ 2 ], B[ 1 ] );
    const auto term4 = mul_rn( A[ 3 ], B[ 0 ] );
@@ -611,20 +613,6 @@ Quad< T >::sloppy_mul( const Quad< T >& A, const Quad< T >& B )
 
    s1t0.sum += A[0]*B[3] + A[1]*B[2] + A[2]*B[1] + A[3]*B[0] + p1p2q0.third +p3q3.error  + p4q4.error +  p5q5.error;
 #ifdef DEBUG_ARTH
-  /*    printf("renorm - %.18e, %.18e, %.18e, %.18e, %.18e \n",
-                            p0q0.sum,
-                            p1p2q0.first,
-                            s0t0.sum,
-                            add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( s1t0.sum, mul_rn( A[ 0 ], B[ 3 ] ) ),
-                                                                                    mul_rn( A[ 1 ], B[ 2 ] ) ),
-                                                                            mul_rn( A[ 2 ], B[ 1 ] ) ),
-                                                                    mul_rn( A[ 3 ], B[ 0 ] ) ),
-                                                            p1p2q0.third ),
-                                                    p3q3.error ),
-                                            p4q4.error ),
-                                    p5q5.error ),
-                            add_rn( add_rn( add_rn( p3p4p5.third, p2q1q2.third ), s1t0.error), s1t1.error )
-      );*/
     printf("renorm - %.18e, %.18e, %.18e, %.18e, %.18e \n",
                             p0q0.sum,
                             p1p2q0.first,
@@ -633,20 +621,11 @@ Quad< T >::sloppy_mul( const Quad< T >& A, const Quad< T >& B )
                             add_rn( add_rn( add_rn( p3p4p5.third, p2q1q2.third ), s1t0.error), s1t1.error ));
    printf("Before renorm - s1 = %.18e, a0b3 = %.18e, a1b2 = %.18e, a2b1 = %.18e, a3b0 = %.18e, q0 = %.18e, q3 = %.18e, q4 = %.18e, q5 =  %.18e;  \n",
    s1t0.sum,  mul_rn( A[ 0 ], B[ 3 ] ) ,  mul_rn( A[ 1 ], B[ 2 ] )  , mul_rn( A[ 2 ], B[ 1 ] ),  mul_rn( A[ 3 ], B[ 0 ] ), p1p2q0.third, p3q3.error, p4q4.error, p5q5.error);
-  #endif
+#endif
    const auto ren = renorm( p0q0.sum,
                             p1p2q0.first,
                             s0t0.sum,
                             s1t0.sum,
-
-                           /* add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( s1t0.sum, mul_rn( A[ 0 ], B[ 3 ] ) ),
-                                                                                    mul_rn( A[ 1 ], B[ 2 ] ) ),
-                                                                            mul_rn( A[ 2 ], B[ 1 ] ) ),
-                                                                    mul_rn( A[ 3 ], B[ 0 ] ) ),
-                                                            p1p2q0.third ),
-                                                    p3q3.error ),
-                                            p4q4.error ),
-                                    p5q5.error ),*/
                             add_rn( add_rn( p3p4p5.third, p2q1q2.third ), add_rn(s1t0.error, s1t1.error )  ));
 
    return { ren.first, ren.second, ren.third, ren.fourth };
