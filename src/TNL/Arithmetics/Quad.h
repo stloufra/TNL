@@ -45,7 +45,8 @@
 #endif
 
 namespace TNL::Arithmetics {
-
+template< typename T >
+struct twoQ;
 template< typename T >
 class alignas( 4 * sizeof( T ) ) Quad
 {
@@ -706,7 +707,42 @@ __cuda_callable__
 constexpr Quad< T >
 nroot( const Quad< T >& A, int n );
 
+//-------------GONIOMETRIC FUNCTIONS--------------
 
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+sin( const Quad< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+cos( const Quad< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+tan( const Quad< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr twoQ< T >
+sincos( const Quad< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+asin( const Quad< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+acos( const Quad< T >& a );
+
+template< typename T >
+__cuda_callable__
+Quad< T >
+atan( const Quad< T >& a );
 //----------------HELP FUNCTIONS------------------
 template< typename T >
 __cuda_callable__
@@ -745,13 +781,7 @@ struct TypeResolver< Arithmetics::Quad< T > > : public TypeResolver< T >
 }  // namespace TNL::MPI
 #endif
 
-template< typename Test, template< typename... > class Ref >
-struct is_instantiation_of : std::false_type
-{};
 
-template< template< typename... > class Ref, typename... Args >
-struct is_instantiation_of< Ref< Args... >, Ref > : std::true_type
-{};
 #include "Quad.hpp"
 #include "QuadConst.hpp"
 #include <TNL/Arithmetics/QuadGonio.h>
