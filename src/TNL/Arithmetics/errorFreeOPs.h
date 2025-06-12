@@ -250,13 +250,15 @@ two_sqr( const T a )
    return { p, err };
 
    #else
+
    const T q = mul_rn( a, a );
    auto sp = split< T, T >( a );
-   const T hi = sp.sum;
-   const T lo = sp.error;
-   constexpr T no2 = static_cast< T >( 2.0 );
-   const T err = add_rn( add_rn( add_rn( mul_rn( hi, hi ), -q ), mul_rn( no2, mul_rn( hi, lo ) ) ),
-                         mul_rn( lo, lo ) );  // ( ( hi * hi - q ) + 2.0F * hi * lo ) + lo * lo;
+   T temp = mul_rn( sp.sum, sp.sum );
+   temp = add_rn( temp, -q );
+   T err = mul_rn( static_cast<T>(2.0), mul_rn( sp.sum, sp.error ) );
+   err = add_rn( err, temp );
+   err = add_rn(mul_rn( sp.error, sp.error), err);
+   // ( ( hi * hi - q ) + 2.0F * hi * lo ) + lo * lo;
    return { q, err };
    #endif
 #endif

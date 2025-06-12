@@ -310,6 +310,28 @@ public:
    static void
    error( const char* msg );
 
+   __host__
+   [[nodiscard]] std::string
+   to_string( int precision = get_default_precision(),
+              int width = 0,
+              std::ios_base::fmtflags fmt = std::ios_base::fmtflags( 0 ),
+              bool showpos = false,
+              bool uppercase = false,
+              char fill = ' ' ) const;
+
+   __host__
+   __device__
+   [[nodiscard]] char*
+   to_cstr( int precision = get_default_precision(), bool uppercase = false, bool showpos = false ) const;
+
+   __cuda_callable__
+   void
+   to_digits( char* s, int& expn, int precision ) const;
+
+     __cuda_callable__
+   static constexpr int
+   get_default_precision();
+
    __cuda_callable__
    void
    prettyPrint()
@@ -819,6 +841,20 @@ template< typename T >
 __cuda_callable__
 constexpr Quad< T >
 atanh( const Quad< T >& a );
+
+//-------------I/O functions--------------
+template< typename T >
+std::ostream&
+operator<<( std::ostream& os, const Quad< T >& QD );
+
+__cuda_callable__
+inline void
+append_expn_Quad( std::string& str, int expn );
+
+__cuda_callable__
+inline void
+round_string_Quad( char* s, int precision, int* offset );
+
 //----------------HELP FUNCTIONS------------------
 template< typename T >
 __cuda_callable__
@@ -913,4 +949,5 @@ struct TypeResolver< Arithmetics::Quad< T > > : public TypeResolver< T >
 #include <TNL/Arithmetics/Quad.hpp>
 #include <TNL/Arithmetics/QuadConst.hpp>
 #include <TNL/Arithmetics/QuadGonio.h>
+#include <TNL/Arithmetics/QuadIO.h>
 #endif

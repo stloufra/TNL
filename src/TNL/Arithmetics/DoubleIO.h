@@ -139,7 +139,7 @@ Double< T >::to_string( int precision, int width, std::ios_base::fmtflags fmt, b
       // and are output with the point in the wrong place, leading to a dramatically off value
       if( fixed && ( precision > 0 ) ) {
          // make sure that the value isn't dramatically larger
-         double from_string = atof( s.c_str() );
+         T from_string = atof( s.c_str() );
 
          // if this ratio is large, then we've got problems
          if( fabs( from_string / this->data[ 0 ] ) > 3.0F ) {
@@ -250,36 +250,36 @@ Double< T >::to_digits( char* s, int& expn, const int precision ) const
 
    if constexpr( std::is_same_v< T, double > ) {
       if( e < -300 ) {
-         /*r *= Double<T>(10.0F) ^ 300; // *10^300
-         r /= Double<T>(10.0F) ^ (e + 300);*/
-         r = ldexp( r, 53 );
-         r *= Double< T >( 10.0F ) ^ e;
-         r = ldexp( r, -53 );
+         r *= pow(Double<T>(10.0F), 300); // *10^300
+         r /= pow(Double<T>(10.0F), (e + 300));
+         /*r = ldexp( r, 53 );
+         r *= pow(Double< T >( 10.0F ) , e);
+         r = ldexp( r, -53 );*/
       }
       else if( e > 300 ) {
          r = ldexp( r, -53 );
-         r /= Double< T >( 10.0F ) ^ e;
+         r /= pow(Double< T >( 10.0F ) , e);
          r = ldexp( r, 53 );
       }
       else {
-         r /= Double< T >( 10.0F ) ^ e;
+         r /= pow(Double< T >( 10.0F ) , e);
       }
    }
    else if constexpr( std::is_same_v< T, float > ) {
       if( e < -30 ) {
-         /*r *= Double<T>(10.0F) ^ 15;      // *10^30
-         r /= Double<T>(10.0F) ^ (e + 15);*/
-         r = ldexp( r, 24 );
-         r *= Double< T >( 10.0F ) ^ e;
-         r = ldexp( r, -24 );
+         r *= pow(Double<T>(10.0F) , 15);      // *10^30
+         r /= pow(Double<T>(10.0F) , (e + 15));
+         /*r = ldexp( r, 24 );
+         r *= pow(Double< T >( 10.0F ) , e);
+         r = ldexp( r, -24 );*/
       }
       else if( e > 30 ) {
          r = ldexp( r, -26 );  // Scale by 2^-24 (float precision)
-         r /= Double< T >( 10.0F ) ^ e;
+         r /= pow(Double< T >( 10.0F ) , e);
          r = ldexp( r, 26 );  // Scale back by 2^24
       }
       else {
-         r /= Double< T >( 10.0F ) ^ e;
+         r /= pow(Double< T >( 10.0F ) , e);
       }
    }
 

@@ -9,7 +9,6 @@
 #ifndef TNL_Arithmetics_DOUBLE_HPP
 #define TNL_Arithmetics_DOUBLE_HPP
 
-
 #pragma once
 
 #include "Double.h"
@@ -37,12 +36,10 @@ constexpr Double< T >::Double( const int value )
    data[ 1 ] = 0.0F;
 }
 
-
 template< typename T >
- template<typename U,
-             std::enable_if_t<std::is_same_v<U, float>, int> >
-    __cuda_callable__
-    constexpr Double< T >::Double(const U rhs)
+template< typename U, std::enable_if_t< std::is_same_v< U, float >, int > >
+__cuda_callable__
+constexpr Double< T >::Double( const U rhs )
 {
    if constexpr( std::is_same_v< T, float > ) {
       data[ 0 ] = rhs;
@@ -54,15 +51,13 @@ template< typename T >
    }
 }
 
-
 template< typename T >
- template<typename U,
-             std::enable_if_t<std::is_same_v<U, double>, int> >
-    __cuda_callable__
-    constexpr Double< T >::Double(const U rhs)
+template< typename U, std::enable_if_t< std::is_same_v< U, double >, int > >
+__cuda_callable__
+constexpr Double< T >::Double( const U rhs )
 {
    if constexpr( std::is_same_v< T, float > ) {
-      auto sp = split<double,float>( rhs );
+      const auto sp = split< double, float >( rhs );
       data[ 0 ] = sp.sum;
       data[ 1 ] = sp.error;
    }
@@ -78,12 +73,12 @@ __cuda_callable__
 constexpr Double< T >::Double( const Double< U >& Other )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
-      auto sp = split<double,float>( Other[ 0 ]);
+      const auto sp = split< double, float >( Other[ 0 ] );
       data[ 0 ] = sp.sum;
       data[ 1 ] = sp.error;
    }
    else if constexpr( std::is_same_v< U, float > && std::is_same_v< T, double > ) {
-      auto tsRes = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ) );
+      const auto tsRes = two_sum( static_cast< T >( Other[ 0 ] ), static_cast< T >( Other[ 1 ] ) );
       data[ 0 ] = tsRes.sum;
       data[ 1 ] = tsRes.error;
    }
@@ -99,7 +94,7 @@ constexpr Double< T >&
 Double< T >::operator=( const Double< U >& Other )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
-      auto sp = split<double,float>( Other[ 0 ]);
+      const auto sp = split< double, float >( Other[ 0 ] );
       data[ 0 ] = sp.sum;
       data[ 1 ] = sp.error;
    }
@@ -137,8 +132,7 @@ Double< T >::operator[]( int idx ) const
 template< typename T >
 template< typename U >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >&
+constexpr Double< T >&
 Double< T >::operator+=( const U& a )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -146,17 +140,16 @@ Double< T >::operator+=( const U& a )
       *this += A;
       return *this;
    }
-   else if constexpr( ! std::is_same_v< U, T > )
-   {
-      auto tsRes = two_sum( data[ 0 ], static_cast< T >( a ) );
-      auto qtsRes = quick_two_sum( tsRes.sum, tsRes.error + data[ 1 ] );
+   else if constexpr( ! std::is_same_v< U, T > ) {
+      const auto tsRes = two_sum( data[ 0 ], static_cast< T >( a ) );
+      const auto qtsRes = quick_two_sum( tsRes.sum, add_rn( tsRes.error, data[ 1 ] ) );
       data[ 0 ] = qtsRes.sum;
       data[ 1 ] = qtsRes.error;
       return *this;
    }
    else {
-      auto tsRes = two_sum( data[ 0 ], a);
-      auto qtsRes = quick_two_sum( tsRes.sum, tsRes.error + data[ 1 ] );
+      auto tsRes = two_sum( data[ 0 ], a );
+      auto qtsRes = quick_two_sum( tsRes.sum, add_rn( tsRes.error, data[ 1 ] ) );
       data[ 0 ] = qtsRes.sum;
       data[ 1 ] = qtsRes.error;
       return *this;
@@ -165,21 +158,21 @@ Double< T >::operator+=( const U& a )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >&
+constexpr Double< T >&
 Double< T >::operator+=( const Double< T >& A )
 {
-   #ifndef ARITHMETICS_IEEE_ADD
+#ifndef ARITHMETICS_IEEE_ADD
    auto tsRes = two_sum( this->data[ 0 ], A.data[ 0 ] );
-   auto qtsRes = quick_two_sum( tsRes.sum, tsRes.error + this->data[1]+ A.data[ 1 ] );
+   tsRes.error = add_rn( tsRes.error, this->data[ 1 ] );
+   const auto qtsRes = quick_two_sum( tsRes.sum, add_rn( tsRes.error, A.data[ 1 ] ) );
    this->data[ 0 ] = qtsRes.sum;
    this->data[ 1 ] = qtsRes.error;
    return *this;
 #else
    auto tsRes = two_sum( this->data[ 0 ], A[ 0 ] );
    auto tsRes2 = two_sum( this->data[ 1 ], A[ 1 ] );
-   auto qtsRes = quick_two_sum( tsRes.sum, tsRes.error +  tsRes2.sum);
-   auto qtsRes2 = quick_two_sum( qtsRes.sum,  qtsRes.error +  tsRes2.error );
+   auto qtsRes = quick_two_sum( tsRes.sum, add_rn( tsRes.error, tsRes2.sum ) );
+   auto qtsRes2 = quick_two_sum( qtsRes.sum, add_rn( qtsRes.error, tsRes2.error ) );
    this->data[ 0 ] = qtsRes2.sum;
    this->data[ 1 ] = qtsRes2.error;
    return *this;
@@ -188,66 +181,62 @@ Double< T >::operator+=( const Double< T >& A )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 Double< T >::add( T a, T b )
 {
    auto tsRes = two_sum( a, b );
-   return Double< T >( tsRes.sum,  tsRes.error );
+   return Double< T >( tsRes.sum, tsRes.error );
 }
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 Double< T >::ieee_add( const Double< T >& a, const Double< T >& b )
 {
    auto tsRes = two_sum( a[ 0 ], b[ 0 ] );
    auto tsRes2 = two_sum( a[ 1 ], b[ 1 ] );
-   auto qtsRes = quick_two_sum( tsRes.sum, tsRes.error +  tsRes2.sum);
-   auto qtsRes2 = quick_two_sum( qtsRes.sum,  qtsRes.error +  tsRes2.error );
+   auto qtsRes = quick_two_sum( tsRes.sum, add_rn( tsRes.error, tsRes2.sum ) );
+   auto qtsRes2 = quick_two_sum( qtsRes.sum, add_rn( qtsRes.error, tsRes2.error ) );
    return Double< T >( qtsRes2.sum, qtsRes2.error );
 }
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 Double< T >::sloppy_add( const Double< T >& a, const Double< T >& b )
 {
    auto tsRes = two_sum( a[ 0 ], b[ 0 ] );
-   auto qtsRes = quick_two_sum(  tsRes.sum,  tsRes.error +  ( a[ 1 ] + b[ 1 ] ) );
+   const T temp = add_rn( a[ 1 ], b[ 1 ] );
+   auto qtsRes = quick_two_sum( tsRes.sum, add_rn( tsRes.error, temp ) );
    return Double< T >( qtsRes.sum, qtsRes.error );
 }
 
 // end of methods begin of functions
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 operator+( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
-      Double< T > B( b );
+      const Double< T > B( b );
       return A + B;
    }
    else if constexpr( ! std::is_same_v< U, T > ) {
       auto tsRes = two_sum( A[ 0 ], static_cast< T >( b ) );
-      auto qtsRes2 = quick_two_sum( tsRes.sum, tsRes.error + A[ 1 ] );
+      auto qtsRes2 = quick_two_sum( tsRes.sum, add_rn( tsRes.error, A[ 1 ] ) );
       return Double< T >( qtsRes2.sum, qtsRes2.error );
    }
    else {
-       auto tsRes = two_sum( A[ 0 ], b );
-      auto qtsRes2 = quick_two_sum( tsRes.sum, tsRes.error + A[ 1 ] );
+      auto tsRes = two_sum( A[ 0 ], b );
+      auto qtsRes2 = quick_two_sum( tsRes.sum, add_rn( tsRes.error, A[ 1 ] ) );
       return Double< T >( qtsRes2.sum, qtsRes2.error );
    }
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 operator+( const U& b, const Double< T >& A )
 {
    return A + b;
@@ -255,8 +244,7 @@ operator+( const U& b, const Double< T >& A )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 operator+( const Double< T >& A, const Double< T >& B )
 {
 #ifndef ARITHMETICS_IEEE_ADD
@@ -271,25 +259,24 @@ operator+( const Double< T >& A, const Double< T >& B )
 template< typename T >
 template< typename U >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >&
+constexpr Double< T >&
 Double< T >::operator-=( const U& a )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
-      Double< T > A( a );
+      const Double< T > A( a );
       *this -= A;
       return *this;
    }
    else if constexpr( ! std::is_same_v< U, T > ) {
       auto tdRes = two_diff( this->data[ 0 ], static_cast< T >( a ) );
-      auto qtsRes = quick_two_sum( tdRes.sum, tdRes.error + this -> data[ 1 ] );
+      auto qtsRes = quick_two_sum( tdRes.sum, add_rn( tdRes.error, this->data[ 1 ] ) );
       this->data[ 0 ] = qtsRes.sum;
       this->data[ 1 ] = qtsRes.error;
       return *this;
    }
    else {
       auto tdRes = two_diff( this->data[ 0 ], a );
-      auto qtsRes = quick_two_sum( tdRes.sum, tdRes.error + this -> data[ 1 ] );
+      auto qtsRes = quick_two_sum( tdRes.sum, add_rn( tdRes.error, this->data[ 1 ] ) );
       this->data[ 0 ] = qtsRes.sum;
       this->data[ 1 ] = qtsRes.error;
       return *this;
@@ -298,31 +285,30 @@ Double< T >::operator-=( const U& a )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >&
+constexpr Double< T >&
 Double< T >::operator-=( const Double< T >& A )
 {
 #ifndef ARITHMETICS_IEEE_ADD
    auto td = two_diff( this->data[ 0 ], A[ 0 ] );
-   auto qtsRes = quick_two_sum( td.sum, td.error + this-> data[1] - A[ 1 ] );
+   td.error = add_rn( td.error, this->data[ 1 ] );
+   auto qtsRes = quick_two_sum( td.sum, add_rn( td.error, -A[ 1 ] ) );
    this->data[ 0 ] = qtsRes.sum;
    this->data[ 1 ] = qtsRes.error;
    return *this;
 #else
    auto td1 = two_diff( this->data[ 0 ], A[ 0 ] );
    auto td2 = two_diff( this->data[ 1 ], A[ 1 ] );
-   auto qtsRes = quick_two_sum(  td1.sum, td1.error + td2.sum );
-   auto qtsRes2 = quick_two_sum( qtsRes.sum, qtsRes.error + td2.error);
+   auto qtsRes = quick_two_sum( td1.sum, add_rn( td1.error, td2.sum ) );
+   auto qtsRes2 = quick_two_sum( qtsRes.sum, add_rn( qtsRes.error, td2.error ) );
    this->data[ 0 ] = qtsRes2.sum;
    this->data[ 1 ] = qtsRes2.error;
    return *this;
 #endif
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 operator-( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -331,48 +317,46 @@ operator-( const Double< T >& A, const U& b )
    }
    else if constexpr( ! std::is_same_v< U, T > ) {
       auto td = two_diff( A[ 0 ], static_cast< T >( b ) );
-      auto qtsRes = quick_two_sum( td.sum, td.error + A[ 1 ] );
+      auto qtsRes = quick_two_sum( td.sum, add_rn( td.error, A[ 1 ] ) );
       return Double< T >( qtsRes.sum, qtsRes.error );
    }
    else {
-      auto td = two_diff( A[ 0 ],  b );
-      auto qtsRes = quick_two_sum( td.sum, td.error + A[ 1 ] );
+      auto td = two_diff( A[ 0 ], b );
+      auto qtsRes = quick_two_sum( td.sum, add_rn( td.error, A[ 1 ] ) );
       return Double< T >( qtsRes.sum, qtsRes.error );
    }
 }
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 operator-( const Double< T >& A, const Double< T >& B )
 {
 #ifndef ARITHMETICS_IEEE_ADD
    auto td = two_diff( A[ 0 ], B[ 0 ] );
-   auto qtsRes = quick_two_sum( td.sum, td.error + A[1] - B[ 1 ] );
+   td.error = add_rn( td.error, A[ 1 ] );
+   auto qtsRes = quick_two_sum( td.sum, add_rn( td.error, -B[ 1 ] ) );
    return Double< T >( qtsRes.sum, qtsRes.error );
 #else
    auto td1 = two_diff( A[ 0 ], B[ 0 ] );
    auto td2 = two_diff( A[ 1 ], B[ 1 ] );
-   auto qtsRes = quick_two_sum(  td1.sum, td1.error + td2.sum );
-   auto qtsRes2 = quick_two_sum( qtsRes.sum, qtsRes.error + td2.error);
+   auto qtsRes = quick_two_sum( td1.sum, add_rn( td1.error, td2.sum ) );
+   auto qtsRes2 = quick_two_sum( qtsRes.sum, add_rn( qtsRes.error, td2.error ) );
    return Double< T >( qtsRes2.sum, qtsRes2.error );
 #endif
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 operator-( const U& b, const Double< T >& A )
 {
-   return -A + b;
+   return ( -A ) + b;
 }
 
 template< typename T >
-__tnl_inline__ __cuda_callable__
-constexpr
-Double< T >
+__cuda_callable__
+constexpr Double< T >
 Double< T >::operator-() const
 {
    return Double< T >( -this->data[ 0 ], -this->data[ 1 ] );
@@ -383,8 +367,7 @@ Double< T >::operator-() const
 template< typename T >
 template< typename U >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >&
+constexpr Double< T >&
 Double< T >::operator*=( const U& a )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -393,15 +376,17 @@ Double< T >::operator*=( const U& a )
       return *this;
    }
    else if constexpr( ! std::is_same_v< U, T > ) {
-      auto tp = two_prod( data[ 0 ], static_cast<T>(a));
-      auto qtsRes = quick_two_sum( tp.sum, tp.error + data[ 1 ]*static_cast<T>(a) );
+      auto tp = two_prod( data[ 0 ], static_cast< T >( a ) );
+      const T temp = mul_rn( data[ 1 ], static_cast< T >( a ) );
+      auto qtsRes = quick_two_sum( tp.sum, add_rn( temp, tp.error ) );
       this->data[ 0 ] = qtsRes.sum;
       this->data[ 1 ] = qtsRes.error;
       return *this;
    }
    else {
-      auto tp = two_prod( data[ 0 ], a);
-      auto qtsRes = quick_two_sum( tp.sum, tp.error + data[ 1 ]*a );
+      auto tp = two_prod( data[ 0 ], a );
+      const T temp = mul_rn( data[ 1 ], a );
+      auto qtsRes = quick_two_sum( tp.sum, add_rn( tp.error, temp ) );
       this->data[ 0 ] = qtsRes.sum;
       this->data[ 1 ] = qtsRes.error;
       return *this;
@@ -410,21 +395,21 @@ Double< T >::operator*=( const U& a )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >&
+constexpr Double< T >&
 Double< T >::operator*=( const Double< T >& A )
 {
    auto tp = two_prod( this->data[ 0 ], A[ 0 ] );
-   auto qtsRes = quick_two_sum( tp.sum, tp.error + A[ 1 ]*this->data[ 0 ] + A[ 0 ]*this->data[ 1 ] );
+   const T temp = mul_rn( this->data[ 1 ], A[ 0 ] );
+
+   auto qtsRes = quick_two_sum( tp.sum, tp.error + A[ 1 ] * this->data[ 0 ] + A[ 0 ] * this->data[ 1 ] );
    this->data[ 0 ] = qtsRes.sum;
    this->data[ 1 ] = qtsRes.error;
    return *this;
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 operator*( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -432,46 +417,44 @@ operator*( const Double< T >& A, const U& b )
       return A * B;
    }
    else if constexpr( ! std::is_same_v< U, T > ) {
-      auto tp = two_prod( A[ 0 ], static_cast< T >( b ));
-      auto qtsRes = quick_two_sum( tp.sum, tp.error + A[ 1 ]*static_cast< T >( b ) );
+      auto tp = two_prod( A[ 0 ], static_cast< T >( b ) );
+      T temp = mul_rn( A[ 1 ], static_cast< T >( b ) );
+      auto qtsRes = quick_two_sum( tp.sum, add_rn( tp.error, temp ) );
       return Double< T >( qtsRes.sum, qtsRes.error );
    }
    else {
-      auto tp = two_prod( A[ 0 ], b);
-      auto qtsRes = quick_two_sum( tp.sum, tp.error + A[ 1 ]*b );
+      auto tp = two_prod( A[ 0 ], b );
+      T temp = mul_rn( A[ 1 ], b );
+      auto qtsRes = quick_two_sum( tp.sum, add_rn( tp.error, temp ) );
       return Double< T >( qtsRes.sum, qtsRes.error );
    }
 }
 
-
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 operator*( const Double< T >& A, const Double< T >& B )
 {
    auto tp = two_prod( A[ 0 ], B[ 0 ] );
-   auto qtsRes = quick_two_sum( tp.sum, tp.error + ( A[ 0 ] * B[ 1 ] + A[ 1 ] * B[ 0 ] )  );
+   /*volatile*/ const T temp = add_rn( mul_rn( A[ 1 ], B[ 0 ] ), mul_rn( A[ 0 ], B[ 1 ] ) );
+   auto qtsRes = quick_two_sum( tp.sum, add_rn( tp.error, temp ) );
    return Double< T >( qtsRes.sum, qtsRes.error );
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 operator*( const U& b, const Double< T >& A )
 {
    return A * b;
 }
-
 
 //-----------------DIVISION---------------
 
 template< typename T >
 template< typename U >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >&
+constexpr Double< T >&
 Double< T >::operator/=( const U& a )
 {
    *this = *this / a;
@@ -480,18 +463,16 @@ Double< T >::operator/=( const U& a )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >&
+constexpr Double< T >&
 Double< T >::operator/=( const Double< T >& A )
 {
    *this = *this / A;
    return *this;
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 operator/( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -499,87 +480,49 @@ operator/( const Double< T >& A, const U& b )
       return A / B;
    }
    else if constexpr( ! std::is_same_v< U, T > ) {
-      T q1;
-      T q2;
-      T p1;
-      T p2;
-      T s;
-      T e;
-      Double< T > r;
+      const T B = static_cast< T >( b );
+      const T q1 = div_rn( A[ 0 ], B );
+      auto tp = two_prod( q1, B );
+      auto td = two_diff( A[ 0 ], tp.sum );
+      td.error = add_rn( td.error, A[ 1 ] );
+      td.error = add_rn( td.error, -tp.error );
 
-      T B = static_cast< T >( b );
-      q1 = A[ 0 ] / B;
+      td.sum = add_rn( td.sum, td.error );
 
-      auto tp = two_prod( q1, B);
-      p1 = tp.sum;
-      p2 = tp.error;
-      auto td = two_diff( A[ 0 ], p1 );
-      s = td.sum;
-      e = td.error;
-      e += A[ 1 ];
-      e -= p2;
-
-      q2 = ( s + e ) / B;
-
-      auto qtsRes = quick_two_sum( q1, q2 );
-      r[ 0 ] = qtsRes.sum;
-      r[ 1 ] = qtsRes.error;
-      return r;
+      auto qtsRes = quick_two_sum( q1, div_rn( td.sum, B ) );
+      return Double< T >( qtsRes.sum, qtsRes.error );
    }
    else {
-      T q1;
-      T q2;
-      T p1;
-      T p2;
-      T s;
-      T e;
-      Double< T > r;
-
-      q1 = A[ 0 ] / b;
-
+      const T q1 = div_rn( A[ 0 ], b );
       auto tp = two_prod( q1, b );
-      p1 = tp.sum;
-      p2 = tp.error;
-      auto td = two_diff( A[ 0 ], p1 );
-      s = td.sum;
-      e = td.error;
-      e += A[ 1 ];
-      e -= p2;
+      auto td = two_diff( A[ 0 ], tp.sum );
+      td.error = add_rn( td.error, A[ 1 ] );
+      td.error = add_rn( td.error, -tp.error );
 
-      q2 = ( s + e ) / b;
+      td.sum = add_rn( td.sum, td.error );
 
-      auto qtsRes = quick_two_sum( q1, q2 );
-      r[ 0 ] = qtsRes.sum;
-      r[ 1 ] = qtsRes.error;
-      return r;
+      auto qtsRes = quick_two_sum( q1, div_rn( td.sum, b ) );
+      return Double< T >( qtsRes.sum, qtsRes.error );
    }
 }
 
 template< typename T >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 Double< T >::sloppy_div( const Double< T >& A, const Double< T >& B )
 {
-   T s1;
-   T s2;
-   T q1;
-   T q2;
 
-   q1 = A[ 0 ] / B[ 0 ]; /* approximate quotient */
+   const T q1 = div_rn( A[ 0 ], B[ 0 ] ); /* approximate quotient */
 
-   Double< T > r = B * q1; /* compute  this - q1 * dd */
+   Double< T > r = B * q1; /* compute this - q1 * dd */
    auto td = two_diff( A[ 0 ], r[ 0 ] );
-   s1 = td.sum;
-   s2 = td.error;
-   s2 -= r[ 1 ];
-   s2 += A[ 1 ];
-
+   td.error = add_rn( td.error, -r[ 1 ] );
+   td.error = add_rn( td.error, A[ 1 ] );  //s2
    /* get next approximation */
-   q2 = ( s1 + s2 ) / B[ 0 ];
+   td.sum = add_rn( td.sum, td.error );
 
    /* renormalize */
-   auto qtsRes = quick_two_sum( q1, q2 );
+   auto qtsRes = quick_two_sum( q1, div_rn( td.sum, B[ 0 ] ) );
    r[ 0 ] = qtsRes.sum;
    r[ 1 ] = qtsRes.error;
    return r;
@@ -587,35 +530,29 @@ Double< T >::sloppy_div( const Double< T >& A, const Double< T >& B )
 
 template< typename T >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 Double< T >::accurate_div( const Double< T >& A, const Double< T >& B )
 {
    T q1;
    T q2;
    T q3;
 
-   q1 = A[ 0 ] / B[ 0 ]; /* approximate quotient */
-
+   q1 = div_rn( A[ 0 ], B[ 0 ] ); /* approximate quotient */
    Double< T > r = A - q1 * B;
 
-   q2 = r[ 0 ] / B[ 0 ];
+   q2 = div_rn( r[ 0 ], B[ 0 ] );
    r -= ( q2 * B );
 
-   q3 = r[ 0 ] / B[ 0 ];
-
+   q3 = div_rn( r[ 0 ], B[ 0 ] );
    auto qtsRes = quick_two_sum( q1, q2 );
-   q1 = qtsRes.sum;
-   q2 = qtsRes.error;
 
    // r = Double<T>(q1, q2) + q3;
-   return Double< T >( q1, q2 ) + q3;
+   return Double< T >( qtsRes.sum, qtsRes.error ) + q3;
 }
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 operator/( const Double< T >& A, const Double< T >& B )
 {
 #ifdef ARITHMETICS_SLOPPY_DIV
@@ -625,20 +562,18 @@ operator/( const Double< T >& A, const Double< T >& B )
 #endif
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 operator/( const U& b, const Double< T >& A )
 {
    return Double< T >( b ) / A;
 }
 
 //-----------------EQUALITY-----------------
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator==( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -650,10 +585,9 @@ operator==( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator==( const U& a, const Double< T >& B )
 {
    return B == a;
@@ -661,8 +595,7 @@ operator==( const U& a, const Double< T >& B )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator==( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] == B[ 0 ] && A[ 1 ] == B[ 1 ];
@@ -670,10 +603,9 @@ operator==( const Double< T >& A, const Double< T >& B )
 
 //LESS OR EQUAL TO
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator<=( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -685,10 +617,9 @@ operator<=( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator<=( const U& a, const Double< T >& B )
 {
    return B >= a;
@@ -696,8 +627,7 @@ operator<=( const U& a, const Double< T >& B )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator<=( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] < B[ 0 ] || ( A[ 0 ] == B[ 0 ] && A[ 1 ] <= B[ 1 ] );
@@ -705,10 +635,9 @@ operator<=( const Double< T >& A, const Double< T >& B )
 
 //GREATER OR EQUAL
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator>=( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -720,10 +649,9 @@ operator>=( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator>=( const U& a, const Double< T >& B )
 {
    return B <= a;
@@ -731,8 +659,7 @@ operator>=( const U& a, const Double< T >& B )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator>=( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] > B[ 0 ] || ( A[ 0 ] == B[ 0 ] && A[ 1 ] >= B[ 1 ] );
@@ -740,10 +667,9 @@ operator>=( const Double< T >& A, const Double< T >& B )
 
 //LESS THAN
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator<( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -755,10 +681,9 @@ operator<( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator<( const U& a, const Double< T >& B )
 {
    return B > a;
@@ -766,8 +691,7 @@ operator<( const U& a, const Double< T >& B )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator<( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] < B[ 0 ] || ( A[ 0 ] == B[ 0 ] && A[ 1 ] < B[ 1 ] );
@@ -775,10 +699,9 @@ operator<( const Double< T >& A, const Double< T >& B )
 
 //GREATER THAN
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator>( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -790,10 +713,9 @@ operator>( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator>( const U& a, const Double< T >& B )
 {
    return B < a;
@@ -801,8 +723,7 @@ operator>( const U& a, const Double< T >& B )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator>( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] > B[ 0 ] || ( A[ 0 ] == B[ 0 ] && A[ 1 ] > 0.0F );
@@ -810,10 +731,9 @@ operator>( const Double< T >& A, const Double< T >& B )
 
 //NOT EQUAL
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator!=( const Double< T >& A, const U& b )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -825,10 +745,9 @@ operator!=( const Double< T >& A, const U& b )
    }
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator!=( const U& a, const Double< T >& B )
 {
    return B != a;
@@ -836,8 +755,7 @@ operator!=( const U& a, const Double< T >& B )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 operator!=( const Double< T >& A, const Double< T >& B )
 {
    return A[ 0 ] != B[ 0 ] || ( A[ 0 ] == B[ 0 ] && A[ 1 ] != 0.0F );
@@ -845,10 +763,9 @@ operator!=( const Double< T >& A, const Double< T >& B )
 
 //MIN / MAX
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 min( const Double< T >& a, const U& b )
 {
    if( a < b )
@@ -857,10 +774,9 @@ min( const Double< T >& a, const U& b )
       return b;
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 min( const U& a, const Double< T >& b )
 {
    if( a < b )
@@ -871,8 +787,7 @@ min( const U& a, const Double< T >& b )
 
 template< typename T, typename U >
 __cuda_callable__
-constexpr
-Double< std::common_type_t< T, U > >
+constexpr Double< std::common_type_t< T, U > >
 min( const Double< T >& a, const Double< U >& b )
 {
    if( a < b )
@@ -881,10 +796,9 @@ min( const Double< T >& a, const Double< U >& b )
       return b;
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 max( const Double< T >& a, const U& b )
 {
    if( a < b )
@@ -893,10 +807,9 @@ max( const Double< T >& a, const U& b )
       return a;
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 max( const U& a, const Double< T >& b )
 {
    if( a < b )
@@ -907,8 +820,7 @@ max( const U& a, const Double< T >& b )
 
 template< typename T, typename U >
 __cuda_callable__
-constexpr
-Double< std::common_type_t< T, U > >
+constexpr Double< std::common_type_t< T, U > >
 max( const Double< T >& a, const Double< U >& b )
 {
    if( a < b )
@@ -923,8 +835,7 @@ max( const Double< T >& a, const Double< U >& b )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 sqr( const Double< T >& A )
 {
    T p1;
@@ -938,10 +849,9 @@ sqr( const Double< T >& A )
    return Double< T >( qtsRes.sum, qtsRes.error );
 }
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 sqr( const U& a )
 {
    if constexpr( std::is_same_v< T, float > && std::is_same_v< U, double > ) {
@@ -951,7 +861,7 @@ sqr( const U& a )
    else {
       T p1;
       T p2;
-      auto ts = two_sqr( a);
+      auto ts = two_sqr( a );
       p1 = ts.sum;
       p2 = ts.error;
       return Double< T >( p1, p2 );
@@ -962,8 +872,7 @@ sqr( const U& a )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 npwr( const Double< T >& A, int n )
 {
    if( n == 0 ) {
@@ -1003,11 +912,10 @@ npwr( const Double< T >& A, int n )
 //SQRT AND NROOT
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 sqrt( const Double< T >& A )
 {
-   /* Strategy:  Use Karp's trick:  if x is an approximation
+   /* Strategy: Use Karp's trick: if x is an approximation
       to sqrt(a), then
 
          sqrt(a) = a*x + [a - (a*x)^2] * x / 2   (approx)
@@ -1032,10 +940,9 @@ sqrt( const Double< T >& A )
 
 /* Computes the square root of a U d in Double<T> precision.
    NOTE: d must not be negative.                                   */
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 sqrt( U d )
 {
    return sqrt( Double< T >( static_cast< double >( d ) ) );
@@ -1046,12 +953,10 @@ sqrt( U d )
    NOTE: If n is even, then A must not be negative.  */
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 nroot( const Double< T >& A, int n )
 {
-
-   /* Strategy:  Use Newton iteration for the function
+   /* Strategy: Use Newton iteration for the function
 
            f(x) = x^(-n) - a
 
@@ -1063,41 +968,40 @@ nroot( const Double< T >& A, int n )
      a^{1/n} by taking the reciprocal.
    */
 
-    if (n <= 0) {
-       Double<T>::error("(Double<T>::nroot): N must be positive.");
-       return Double<T>::_nan();
-    }
+   if( n <= 0 ) {
+      Double< T >::error( "(Double<T>::nroot): N must be positive." );
+      return Double< T >::_nan();
+   }
 
-    if (n%2 == 0 && A.is_negative()) {
-       Double<T>::error("(Double<T>::nroot): Negative argument.");
-       return Double<T>::_nan();
-    }
+   if( n % 2 == 0 && A.is_negative() ) {
+      Double< T >::error( "(Double<T>::nroot): Negative argument." );
+      return Double< T >::_nan();
+   }
 
-    if (n == 1) {
-       return A;
-    }
-    if (n == 2) {
-       return sqrt(A);
-    }
+   if( n == 1 ) {
+      return A;
+   }
+   if( n == 2 ) {
+      return sqrt( A );
+   }
 
-    if (A.is_zero())
-       return 0.0F;
+   if( A.is_zero() )
+      return 0.0F;
 
-    //Note  a^{-1/n} = exp(-log(a)/n)
-    Double<T> r = abs(A);
-    Double<T> x = std::exp(-std::log(r[0]) / n);
+   //Note  a^{-1/n} = exp(-log(a)/n)
+   Double< T > r = abs( A );
+   Double< T > x = std::exp( -std::log( r[ 0 ] ) / n );
 
-    // Perform Newton's iteration.
-    x += x * (1.0F - r * npwr(x, n)) / static_cast<T>(n);
-    if (A[0] < 0.0F)
-       x = -x;
-    return 1.0F/x;
+   // Perform Newton's iteration.
+   x += x * ( 1.0F - r * npwr( x, n ) ) / static_cast< T >( n );
+   if( A[ 0 ] < 0.0F )
+      x = -x;
+   return 1.0F / x;
 }
 
 template< typename T >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 pow( const Double< T >& A, const Double< T >& B )
 {
    return exp( B * TNL::Arithmetics::log( A ) );
@@ -1105,8 +1009,7 @@ pow( const Double< T >& A, const Double< T >& B )
 
 template< typename T >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 pow( const Double< T >& A, const int n )
 {
    return npwr( A, n );
@@ -1116,21 +1019,20 @@ pow( const Double< T >& A, const int n )
 
 template< typename T >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 exp( const Double< T >& A )
 {
-   /* Strategy:  We first reduce the size of x by noting that
+   /* Strategy: We first reduce the size of x by noting that
 
            exp(kr + m * log(2)) = 2^m * exp(r)^k
 
-      where m and k are integers.  By choosing m appropriately
+      where m and k are integers.  By choosing m appropriately,
       we can make |kr| <= log(2) / 2 = 0.347.  Then exp(r) is
       evaluated using the familiar Taylor series.  Reducing the
       argument substantially speeds up the convergence.       */
 
    const T k = 512.0F;
-   const T inv_k = 1.0F / k;
+   const T inv_k = div_rn( static_cast< T >( 1.0 ), k );
 
    if constexpr( std::is_same_v< T, double > ) {
       if( A[ 0 ] <= -709.0F )
@@ -1156,17 +1058,26 @@ exp( const Double< T >& A )
    if( A.is_one() )
       return Double< T >::_e();
 
-   T m = std::floor( A[ 0 ] / Double< T >::_log2()[ 0 ] + 0.5F );
+   T m = std::floor( add_rn( div_rn( A[ 0 ], Double< T >::_log2()[ 0 ] ), static_cast< T >( 0.5 ) ) );
    Double< T > r = mul_pwr2( A - Double< T >::_log2() * m, inv_k );
    Double< T > s;
    Double< T > t;
    Double< T > p;
 
    p = sqr( r );
-   constexpr T multFact = 0.5F;
-   s = r + mul_pwr2( p, multFact );
+   s = r + mul_pwr2( p, static_cast< T >( 0.5 ) );
    p *= r;
    t = p * Double< T >::_inv_factor( 0 );
+
+#ifndef ARITHMETICS_IEEE_MULA
+   #define ITERATIONS 5
+#else
+   #ifdef __CUDA_ARCH__
+      #define ITERATIONS 6
+   #else
+      #defin ITERATIONS 5
+   #endif
+#endif
 
    int i = 0;
    do {
@@ -1174,39 +1085,37 @@ exp( const Double< T >& A )
       p *= r;
       ++i;
       t = p * Double< T >::_inv_factor( i );
-   } while( std::abs( to_T( t ) ) > inv_k * Double< T >::_eps() && i < 5 );  //Taylor series loop
-
+   } while( std::abs( to_T( t ) ) > mul_rn( inv_k, Double< T >::_eps() ) && i < ITERATIONS);  //Taylor series loop
+#undef ITERATIONS
    s += t;
 
-   constexpr T multFact2 = 2.0F;
-   s = mul_pwr2( s, multFact2 ) + sqr( s );
-   s = mul_pwr2( s, multFact2 ) + sqr( s );
-   s = mul_pwr2( s, multFact2 ) + sqr( s );
-   s = mul_pwr2( s, multFact2 ) + sqr( s );
-   s = mul_pwr2( s, multFact2 ) + sqr( s );
-   s = mul_pwr2( s, multFact2 ) + sqr( s );
-   s = mul_pwr2( s, multFact2 ) + sqr( s );
-   s = mul_pwr2( s, multFact2 ) + sqr( s );
-   s = mul_pwr2( s, multFact2 ) + sqr( s );  //because of k = 512.0 = 2^9 todo look into k=32/64
-   s += 1.0F;
+   s = mul_pwr2( s, static_cast< T >( 2.0 ) ) + sqr( s );
+   s = mul_pwr2( s, static_cast< T >( 2.0 ) ) + sqr( s );
+   s = mul_pwr2( s, static_cast< T >( 2.0 ) ) + sqr( s );
+   s = mul_pwr2( s, static_cast< T >( 2.0 ) ) + sqr( s );
+   s = mul_pwr2( s, static_cast< T >( 2.0 ) ) + sqr( s );
+   s = mul_pwr2( s, static_cast< T >( 2.0 ) ) + sqr( s );
+   s = mul_pwr2( s, static_cast< T >( 2.0 ) ) + sqr( s );
+   s = mul_pwr2( s, static_cast< T >( 2.0 ) ) + sqr( s );
+   s = mul_pwr2( s, static_cast< T >( 2.0 ) ) + sqr( s );  //because of k = 512.0 = 2^9 todo look into k=32/64
+   s += static_cast< T >( 1.0 );
 
    return ldexp( s, static_cast< int >( m ) );
 }
 
 template< typename T >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 log( const Double< T >& A )
 {
    /* Strategy.  The Taylor series for log converges much more
       slowly than that of exp, due to the lack of the factorial
-      term in the denominator.  Hence this routine instead tries
+      term in the denominator. Hence, this routine instead tries
       to determine the root of the function
 
           f(x) = exp(x) - a
 
-      using Newton iteration.  The iteration is given by
+      using Newton iteration. The iteration is given by
 
           x' = x - f(x)/f'(x)
              = x - (1 - a * exp(-x))
@@ -1216,7 +1125,7 @@ log( const Double< T >& A )
       approximately doubles the number of digits per iteration. */
 
    if( A.is_one() ) {
-      return 0.0F;
+      return static_cast< T >( 0.0 );
    }
 
    if( A[ 0 ] <= 0.0F ) {
@@ -1224,23 +1133,21 @@ log( const Double< T >& A )
       return Double< T >::_nan();
    }
 
-   Double<T> X;
-   if constexpr(std::is_same_v<T,double>) {
+   Double< T > X;
+   if constexpr( std::is_same_v< T, double > ) {
       X = std::log( A[ 0 ] ); /* Initial approximation */
    }
-   else if constexpr(std::is_same_v<T,float>) {
-
+   else if constexpr( std::is_same_v< T, float > ) {
       X = ::logf( A[ 0 ] ); /* Initial approximation */
    }
 
-   X = X + A * exp( -X ) - 1.0F;
+   X = X + A * exp( -X ) - static_cast< T >( 1.0 );
    return X;
 }
 
 template< typename T >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 log10( const Double< T >& A )
 {
    return log( A ) / Double< T >::_log10();
@@ -1266,8 +1173,7 @@ Double< T >::error( const char* msg )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 Double< T >::is_zero() const
 {
    return data[ 0 ] == 0.0F;
@@ -1275,8 +1181,7 @@ Double< T >::is_zero() const
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 Double< T >::is_one() const
 {
    return data[ 0 ] == 1.0F && data[ 1 ] == 0.0F;
@@ -1284,8 +1189,7 @@ Double< T >::is_one() const
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 Double< T >::is_positive() const
 {
    return data[ 0 ] > 0.0F;
@@ -1293,8 +1197,7 @@ Double< T >::is_positive() const
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 Double< T >::is_negative() const
 {
    return data[ 0 ] < 0.0F;
@@ -1302,8 +1205,7 @@ Double< T >::is_negative() const
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 Double< T >::is_nan() const
 {
    return std::isnan( this->data[ 0 ] ) || std::isnan( this->data[ 1 ] );
@@ -1311,8 +1213,7 @@ Double< T >::is_nan() const
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ bool
+constexpr bool
 Double< T >::is_inf() const
 {
    return std::isinf( this->data[ 0 ] ) || std::isinf( this->data[ 1 ] );
@@ -1320,27 +1221,24 @@ Double< T >::is_inf() const
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 abs( const Double< T >& A )
 {
    return ( A[ 0 ] < 0.0F ) ? -A : A;
 }
 
-template<typename T>
+template< typename T >
 __cuda_callable__
 constexpr Double< T >
-inv(const Double< T >& A )
+inv( const Double< T >& A )
 {
-   return(1.0f/A);
+   return (static_cast<T>(1) / A);
 }
 
 //----------------HELP FUNCTIONS------------------
-
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ T
+constexpr T
 to_T( const Double< T >& A )
 {
    return A[ 0 ];
@@ -1348,8 +1246,7 @@ to_T( const Double< T >& A )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ int
+constexpr int
 to_int( const Double< T >& A )
 {
    if constexpr( std::is_same_v< T, double > ) {
@@ -1363,18 +1260,16 @@ to_int( const Double< T >& A )
 // Double<T> * (2.0 ^ exp)
 template< typename T >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 ldexp( const Double< T >& A, int exp )
 {
    return Double< T >( std::ldexp( A[ 0 ], exp ), std::ldexp( A[ 1 ], exp ) );
 }
 
-// Double<T> * double,  where double is a power of 2.
+// Double<T> * double, where double is a power of 2.
 template< typename T >
 __cuda_callable__
-constexpr
-Double< T >
+constexpr Double< T >
 mul_pwr2( const Double< T >& A, T b )
 {
    return Double< T >( A[ 0 ] * b, A[ 1 ] * b );
@@ -1382,8 +1277,7 @@ mul_pwr2( const Double< T >& A, T b )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 floorD( const Double< T >& A )
 {
    T hi = std::floor( A[ 0 ] );
@@ -1401,8 +1295,7 @@ floorD( const Double< T >& A )
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 ceilD( const Double< T >& A )
 {
    T hi = std::ceil( A[ 0 ] );
@@ -1420,8 +1313,7 @@ ceilD( const Double< T >& A )
 
 template< typename T >
 __cuda_callable__
-constexpr
-int
+constexpr int
 floor( const Double< T >& A )
 {
    return to_int( floorD( A ) );
@@ -1429,8 +1321,7 @@ floor( const Double< T >& A )
 
 template< typename T >
 __cuda_callable__
-constexpr
-int
+constexpr int
 ceil( const Double< T >& A )
 {
    return to_int( ceilD( A ) );
@@ -1445,8 +1336,7 @@ constexpr Double< T >::operator T() const
 
 template< typename T >
 __cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
+constexpr Double< T >
 nint( const Double< T >& A )
 {
    T hi = nint( A[ 0 ] );
@@ -1463,7 +1353,7 @@ nint( const Double< T >& A )
    }
    else {
       /* High word is not an integer. */
-      lo = static_cast<T>(0.0);
+      lo = static_cast< T >( 0.0 );
       if( std::abs( hi - A[ 0 ] ) == 0.5f && A[ 1 ] < 0.0f ) {
          /* There is a tie in the high word, consult the low word
             to break the tie. */
