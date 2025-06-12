@@ -193,7 +193,7 @@ Quad< T >::ieee_add( const Quad< T >& a, const Quad< T >& b )
 
    rne< T > uv;
    trne< T > ts;
-   qrne< T > x = { 0.0, 0.0, 0.0, 0.0 };
+   qrne< T > x = { static_cast< T >( 0.0 ), static_cast< T >( 0.0 ), static_cast< T >( 0.0 ), static_cast< T >( 0.0 ) };
 
    if( std::abs( a[ i ] ) > std::abs( b[ j ] ) )
       uv.sum = a[ i++ ];
@@ -309,8 +309,8 @@ operator+( const Quad< T >& A, const U& b )
 
       const auto r = renorm( qts1.sum, qts2.sum, qts3.sum, qts4.sum, qts4.error );
 #ifdef DEBUG_ARTH
-      printf("Quad<T> + T is used.\n");
-      printf("Renorm - %.18e, %.18e, %.18e, %.18e, %.18e \n", qts1.sum, qts2.sum, qts3.sum, qts4.sum, qts4.error);
+      printf( "Quad<T> + T is used.\n" );
+      printf( "Renorm - %.18e, %.18e, %.18e, %.18e, %.18e \n", qts1.sum, qts2.sum, qts3.sum, qts4.sum, qts4.error );
 #endif
       return { r.first, r.second, r.third, r.fourth };
    }
@@ -400,7 +400,7 @@ __cuda_callable__
 constexpr Quad< T >
 operator-( const Quad< T >& A, const U& b )
 {
-   return (A + ( -b ));
+   return A + ( -b );
 }
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > >
@@ -408,7 +408,7 @@ __cuda_callable__
 constexpr Quad< T >
 operator-( const U& b, const Quad< T >& A )
 {
-   return ( b + ( -A ));
+   return b + ( -A );
 }
 
 template< typename T >
@@ -485,10 +485,11 @@ operator*( const Quad< T >& A, const U& b_ )
       auto tp2 = two_prod( A[ 2 ], b );
 
       auto ths = three_sum( ts1.error, tp1.error, tp2.sum );
+      const T A3b = mul_rn( A[ 3 ], b );
+      auto ths2 = three_sum2( ths.second, tp2.error, A3b );
 
-      auto ths2 = three_sum2( ths.second, tp2.error, mul_rn( A[ 3 ], b ) );
-
-      auto rn = renorm( tp0.sum, ts1.sum, ths.first, ths2.sum, add_rn( ths2.error, ths.third ) );
+      const T temp = add_rn( ths2.error, ths.third );
+      auto rn = renorm( tp0.sum, ts1.sum, ths.first, ths2.sum, temp );
       return { rn.first, rn.second, rn.third, rn.fourth };
    }
    else {
@@ -499,9 +500,11 @@ operator*( const Quad< T >& A, const U& b_ )
 
       auto ths = three_sum( ts1.error, tp1.error, tp2.sum );
 
-      auto ths2 = three_sum2( ths.second, tp2.error, mul_rn( A[ 3 ], b_ ) );
+      const T A3b = mul_rn( A[ 3 ], b_ );
+      auto ths2 = three_sum2( ths.second, tp2.error, A3b );
 
-      auto rn = renorm( tp0.sum, ts1.sum, ths.first, ths2.sum, add_rn( ths2.error, ths.third ) );
+      const T temp = add_rn( ths2.error, ths.third );
+      auto rn = renorm( tp0.sum, ts1.sum, ths.first, ths2.sum, temp );
       return { rn.first, rn.second, rn.third, rn.fourth };
    }
 }
@@ -593,40 +596,47 @@ Quad< T >::sloppy_mul( const Quad< T >& A, const Quad< T >& B )
    /* compute (s0, s1, s2) = (p2, q1, q2) + (p3, p4, p5). */
    const auto s0t0 = two_sum( p2q1q2.first, p3p4p5.first );
    const auto s1t1 = two_sum( p2q1q2.second, p3p4p5.second );
-    auto s1t0 = two_sum( s1t1.sum, s0t0.error );
+   auto s1t0 = two_sum( s1t1.sum, s0t0.error );
 
    /* O(eps^3) order terms */
    //s1 = ts2.sum + A[0]*B[3] + A[1]*B[2] + A[2]*B[1] + A[3]*B[0] + q0 + q3 + q4 + q5;
    //s1 = add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn( add_rn(ts2.sum, mul_rn(A[0],B[3])), mul_rn(A[1],B[2])),
    //mul_rn(A[2],B[1])), mul_rn(A[3],B[0])), q0), q3), q4), q5) ;
 
- /*  const auto term1 = mul_rn( A[ 0 ], B[ 3 ] ); //TODO look into this
-   const auto term2 = mul_rn( A[ 1 ], B[ 2 ] );
-   const auto term3 = mul_rn( A[ 2 ], B[ 1 ] );
-   const auto term4 = mul_rn( A[ 3 ], B[ 0 ] );
+   /*  const auto term1 = mul_rn( A[ 0 ], B[ 3 ] ); //TODO look into this
+     const auto term2 = mul_rn( A[ 1 ], B[ 2 ] );
+     const auto term3 = mul_rn( A[ 2 ], B[ 1 ] );
+     const auto term4 = mul_rn( A[ 3 ], B[ 0 ] );
 
-   const auto q_sum = add_rn( add_rn( add_rn( p1p2q0.third, p3q3.error ), p4q4.error ), p5q5.error );
-   const auto prod_sum = add_rn( add_rn( add_rn( term1, term2 ), term3 ), term4 );
+     const auto q_sum = add_rn( add_rn( add_rn( p1p2q0.third, p3q3.error ), p4q4.error ), p5q5.error );
+     const auto prod_sum = add_rn( add_rn( add_rn( term1, term2 ), term3 ), term4 );
 
-   const auto correction = add_rn( prod_sum, q_sum );
-   const auto s1 = add_rn( s1t0.sum, correction );*/
-
-   s1t0.sum += A[0]*B[3] + A[1]*B[2] + A[2]*B[1] + A[3]*B[0] + p1p2q0.third +p3q3.error  + p4q4.error +  p5q5.error;
+     const auto correction = add_rn( prod_sum, q_sum );
+     const auto s1 = add_rn( s1t0.sum, correction );*/
+   const T s2 = add_rn( p3p4p5.third, p2q1q2.third );
+   const T temp = add_rn( s1t0.error, s1t1.error );
+   s1t0.sum += A[ 0 ] * B[ 3 ] + A[ 1 ] * B[ 2 ] + A[ 2 ] * B[ 1 ] + A[ 3 ] * B[ 0 ] + p1p2q0.third + p3q3.error + p4q4.error
+             + p5q5.error;
 #ifdef DEBUG_ARTH
-    printf("renorm - %.18e, %.18e, %.18e, %.18e, %.18e \n",
-                            p0q0.sum,
-                            p1p2q0.first,
-                            s0t0.sum,
-                            s1t0.sum,
-                            add_rn( add_rn( add_rn( p3p4p5.third, p2q1q2.third ), s1t0.error), s1t1.error ));
-   printf("Before renorm - s1 = %.18e, a0b3 = %.18e, a1b2 = %.18e, a2b1 = %.18e, a3b0 = %.18e, q0 = %.18e, q3 = %.18e, q4 = %.18e, q5 =  %.18e;  \n",
-   s1t0.sum,  mul_rn( A[ 0 ], B[ 3 ] ) ,  mul_rn( A[ 1 ], B[ 2 ] )  , mul_rn( A[ 2 ], B[ 1 ] ),  mul_rn( A[ 3 ], B[ 0 ] ), p1p2q0.third, p3q3.error, p4q4.error, p5q5.error);
+   printf( "renorm - %.18e, %.18e, %.18e, %.18e, %.18e \n",
+           p0q0.sum,
+           p1p2q0.first,
+           s0t0.sum,
+           s1t0.sum,
+           add_rn( add_rn( add_rn( p3p4p5.third, p2q1q2.third ), s1t0.error ), s1t1.error ) );
+   printf( "Before renorm - s1 = %.18e, a0b3 = %.18e, a1b2 = %.18e, a2b1 = %.18e, a3b0 = %.18e, q0 = %.18e, q3 = %.18e, q4 = "
+           "%.18e, q5 =  %.18e;  \n",
+           s1t0.sum,
+           mul_rn( A[ 0 ], B[ 3 ] ),
+           mul_rn( A[ 1 ], B[ 2 ] ),
+           mul_rn( A[ 2 ], B[ 1 ] ),
+           mul_rn( A[ 3 ], B[ 0 ] ),
+           p1p2q0.third,
+           p3q3.error,
+           p4q4.error,
+           p5q5.error );
 #endif
-   const auto ren = renorm( p0q0.sum,
-                            p1p2q0.first,
-                            s0t0.sum,
-                            s1t0.sum,
-                            add_rn( add_rn( p3p4p5.third, p2q1q2.third ), add_rn(s1t0.error, s1t1.error )  ));
+   const auto ren = renorm( p0q0.sum, p1p2q0.first, s0t0.sum, s1t0.sum, add_rn( s2, temp ) );
 
    return { ren.first, ren.second, ren.third, ren.fourth };
 }
@@ -636,57 +646,75 @@ constexpr __tnl_inline__ Quad< T >
 Quad< T >::ieee_mul( const Quad< T >& A, const Quad< T >& b )
 {
    // First order
-   const auto p0 = two_prod( A[ 0 ], b[ 0 ] );
+   const auto p0q0 = two_prod( A[ 0 ], b[ 0 ] );
 
    // Second order
-   const auto p1 = two_prod( A[ 0 ], b[ 1 ] );
-   const auto p2 = two_prod( A[ 1 ], b[ 0 ] );
+   const auto p1q1 = two_prod( A[ 0 ], b[ 1 ] );
+   const auto p2q2 = two_prod( A[ 1 ], b[ 0 ] );
 
    // Third order
-   const auto p3 = two_prod( A[ 0 ], b[ 2 ] );
-   const auto p4 = two_prod( A[ 1 ], b[ 1 ] );
-   const auto p5 = two_prod( A[ 2 ], b[ 0 ] );
+   const auto p3q3 = two_prod( A[ 0 ], b[ 2 ] );
+   const auto p4q4 = two_prod( A[ 1 ], b[ 1 ] );
+   const auto p5q5 = two_prod( A[ 2 ], b[ 0 ] );
 
    // Start accumulation
-   const auto s1 = three_sum( p1.sum, p2.sum, p0.error );
+   const auto p1p2q0 = three_sum( p1q1.sum, p2q2.sum, p0q0.error );
 
    // Six-Three Sum of p2, q1, q2, p3, p4, p5
-   const auto s2 = three_sum( s1.second, p1.error, p2.error );
-   const auto s3 = three_sum( p3.sum, p4.sum, p5.sum );
+   const auto p2q1q2 = three_sum( p1p2q0.second, p1q1.error, p2q2.error );
+   const auto p3p4p5 = three_sum( p3q3.sum, p4q4.sum, p5q5.sum );
 
    // (s0, s1, s2) = (p2, q1, q2) + (p3, p4, p5)
-   const auto ts0 = two_sum( s2.first, s3.first );
-   const auto ts1 = two_sum( s2.second, s3.second );
-   const auto ts1b = two_sum( ts1.sum, ts0.error );
+   const auto s0t0 = two_sum( p2q1q2.first, p3p4p5.first );
+   const auto s1t1 = two_sum( p2q1q2.second, p3p4p5.second );
+
+   T s2 = add_rn( p2q1q2.third, p3p4p5.third );
+   const T temp = add_rn( s0t0.error, s1t1.error );
+   s2 = add_rn( s2, temp );
+
+   const auto s1t0 = two_sum( s1t1.sum, s0t0.error );
 
    // Fourth order
-   const auto p6 = two_prod( A[ 0 ], b[ 3 ] );
-   const auto p7 = two_prod( A[ 1 ], b[ 2 ] );
-   const auto p8 = two_prod( A[ 2 ], b[ 1 ] );
-   const auto p9 = two_prod( A[ 3 ], b[ 0 ] );
+   const auto p6q6 = two_prod( A[ 0 ], b[ 3 ] );
+   const auto p7q7 = two_prod( A[ 1 ], b[ 2 ] );
+   const auto p8q8 = two_prod( A[ 2 ], b[ 1 ] );
+   const auto p9q9 = two_prod( A[ 3 ], b[ 0 ] );
 
    // Nine-Two-Sum
-   const auto q0 = two_sum( s1.third, p3.error );
-   const auto q1 = two_sum( p4.error, p5.error );
-   const auto q2 = two_sum( p6.sum, p7.sum );
-   const auto q3 = two_sum( p8.sum, p9.sum );
+   const auto q0q3 = two_sum( p1p2q0.third, p3q3.error );
+   const auto q4q5 = two_sum( p4q4.error, p5q5.error );
+   const auto p6p7 = two_sum( p6q6.sum, p7q7.sum );
+   const auto p8p9 = two_sum( p8q8.sum, p9q9.sum );
 
-   const auto t0 = two_sum( q0.sum, q1.sum );
-   const auto r0 = two_sum( q2.sum, q3.sum );
-   const auto u0 = two_sum( t0.sum, r0.sum );
-   const auto v0 = two_sum( u0.sum, ts1b.sum );
+   auto t0t1 = two_sum( q0q3.sum, q4q5.sum );
+   const T temp2 = add_rn( q0q3.error, q4q5.error );
+   t0t1.error = add_rn( t0t1.error, temp2 );
 
-   auto ren = renorm( p0.sum,
-                      s1.first,
-                      ts0.sum,
-                      v0.sum,
-                      add_rn( add_rn( add_rn( add_rn( q0.error, add_rn( q1.error, t0.error ) ),
-                                              add_rn( add_rn( q2.error, add_rn( q3.error, r0.error ) ), u0.error ) ),
-                                      v0.error ),
-                              add_rn( add_rn( mul_rn( A[ 1 ], b[ 3 ] ), mul_rn( A[ 2 ], b[ 2 ] ) ),
-                                      add_rn( add_rn( mul_rn( A[ 3 ], b[ 1 ] ),
-                                                      add_rn( p6.error, add_rn( p7.error, add_rn( p8.error, p9.error ) ) ) ),
-                                              add_rn( add_rn( s2.third, s3.third ), add_rn( ts1.error, ts1b.error ) ) ) ) ) );
+   auto r0r1 = two_sum( p6p7.sum, p8p9.sum );
+   const T temp3 = add_rn( p6p7.error, p8p9.error );
+   r0r1.error = add_rn( r0r1.error, temp3 );
+
+   auto q3q4 = two_sum( t0t1.sum, r0r1.sum );
+   const T temp4 = add_rn( t0t1.error, r0r1.error );
+   q3q4.error = add_rn( q3q4.error, temp4 );
+   auto t0t1_ = two_sum( q3q4.sum, s1t0.sum );
+   t0t1_.error = add_rn( t0t1_.error, q3q4.error );
+
+   const T mt = mul_rn( A[ 1 ], b[ 3 ] );
+   t0t1_.error = add_rn( t0t1_.error, mt );
+   const T mt2 = mul_rn( A[ 2 ], b[ 2 ] );
+   t0t1_.error = add_rn( t0t1_.error, mt2 );
+   const T mt3 = mul_rn( A[ 3 ], b[ 1 ] );
+   t0t1_.error = add_rn( t0t1_.error, mt3 );
+
+   t0t1_.error = add_rn( t0t1_.error, p6q6.error );
+   t0t1_.error = add_rn( t0t1_.error, p7q7.error );
+   t0t1_.error = add_rn( t0t1_.error, p8q8.error );
+   t0t1_.error = add_rn( t0t1_.error, p9q9.error );
+   t0t1_.error = add_rn( t0t1_.error, s2 );
+
+   auto ren = renorm( p0q0.sum, p1p2q0.first, s0t0.sum, t0t1_.sum, t0t1_.error );
+
    return { ren.first, ren.second, ren.third, ren.fourth };
 }
 
@@ -868,18 +896,18 @@ __cuda_callable__
 constexpr __tnl_inline__ Quad< T >
 Quad< T >::ieee_div( const Quad< T >& A, const Quad< T >& B )
 {
-   const T q0 = div_rn( A[ 0 ], B[ 0 ] );     // A[ 0 ] / B[ 0 ];
-   Quad< T > r = ieee_add( A, -( B * q0 ) );  //
+   const T q0 = div_rn( A[ 0 ], B[ 0 ] );  // A[ 0 ] / B[ 0 ];
+   Quad< T > r = A - ( B * q0 );           //
 
    const T q1 = div_rn( r[ 0 ], B[ 0 ] );  //r[ 0 ] / B[ 0 ];
-   r = ieee_add( r, -( B * q1 ) );         // -= ( B * q1 );
+   r -= ( B * q1 );                        // -= ( B * q1 );
 
    const T q2 = div_rn( r[ 0 ], B[ 0 ] );  // r[ 0 ] / B[ 0 ];
-   r = ieee_add( r, -( B * q2 ) );         //-= ( B * q2 );
+   r -= ( B * q2 );                        //-= ( B * q2 );
 
    const T q3 = div_rn( r[ 0 ], B[ 0 ] );  // r[ 0 ] / B[ 0 ];
+   r -= ( B * q3 );                        //-= ( B * q3 );
 
-   r = ieee_add( r, -( B * q3 ) );         //-= ( B * q3 );
    const T q4 = div_rn( r[ 0 ], B[ 0 ] );  // r[ 0 ] / B[ 0 ];
 
    auto ren = renorm( q0, q1, q2, q3, q4 );
@@ -1648,94 +1676,92 @@ __cuda_callable__
 constexpr Quad< T >
 sqrt( const Quad< T >& A )
 {
-    /* Strategy:
+   /* Strategy:
 
-     Perform the following Newton iteration:
-       x = 1/ sqrt(A);
-       f(x) = 1 / sqr(x) - A;
-       x' = x - f(x)/f'(x)
-       x' = x + (1 - A * x^2) * x / 2;
+    Perform the following Newton iteration:
+      x = 1/ sqrt(A);
+      f(x) = 1 / sqr(x) - A;
+      x' = x - f(x)/f'(x)
+      x' = x + (1 - A * x^2) * x / 2;
 
-     which converges to 1/sqrt(A), starting with the
-     double precision approximation to 1/sqrt(A).
-     Since Newton's iteration more or less doubles the
-     number of correct digits, we only need to perform it
-     twice.
-  */
+    which converges to 1/sqrt(A), starting with the
+    double precision approximation to 1/sqrt(A).
+    Since Newton's iteration more or less doubles the
+    number of correct digits, we only need to perform it
+    twice.
+ */
    if( A.is_zero() )
       return 0.0;
 
    if( A.is_negative() ) {
-      Quad<T>::error( "(Quad<T>::sqrt): Negative argument." );
-      return Quad<T>::_nan();
+      Quad< T >::error( "(Quad<T>::sqrt): Negative argument." );
+      return Quad< T >::_nan();
    }
 
-   Quad<T> R = ( static_cast<T>(1.0) / std::sqrt( A[ 0 ] ) );
-   Quad<T> H = mul_pwr2( A, static_cast<T>(0.5) );
+   Quad< T > R = ( static_cast< T >( 1.0 ) / std::sqrt( A[ 0 ] ) );
+   Quad< T > H = mul_pwr2( A, static_cast< T >( 0.5 ) );
 
-   R += ( ( static_cast<T>(0.5) - H * sqr( R ) ) * R );
-   R += ( ( static_cast<T>(0.5) - H * sqr( R ) ) * R );
-   R += ( ( static_cast<T>(0.5) - H * sqr( R ) ) * R );
+   R += ( ( static_cast< T >( 0.5 ) - H * sqr( R ) ) * R );
+   R += ( ( static_cast< T >( 0.5 ) - H * sqr( R ) ) * R );
+   R += ( ( static_cast< T >( 0.5 ) - H * sqr( R ) ) * R );
 
-   R *= A; // A^(-1/2) * A
+   R *= A;  // A^(-1/2) * A
    return R;
 }
-
 
 template< typename T >
 __cuda_callable__
 constexpr Quad< T >
 nroot( const Quad< T >& A, int n )
 {
-  /* Strategy:  Use Newton's iteration to solve
+   /* Strategy:  Use Newton's iteration to solve
 
-        1/(x^n) - A = 0
+         1/(x^n) - A = 0
 
-     Newton iteration becomes
+      Newton iteration becomes
 
-        x' = x + x * (1 - A * x^n) / n
+         x' = x + x * (1 - A * x^n) / n
 
-     Since Newton's iteration converges quadratically,
-     we only need to perform it twice.
+      Since Newton's iteration converges quadratically,
+      we only need to perform it twice.
 
-   */
-	if (n <= 0) {
-		Quad<T>::error("(Quad<T>::nroot): N must be positive.");
-		return Quad<T>::_nan();
-	}
+    */
+   if( n <= 0 ) {
+      Quad< T >::error( "(Quad<T>::nroot): N must be positive." );
+      return Quad< T >::_nan();
+   }
 
-	if (n % 2 == 0 && A.is_negative()) {
-		Quad<T>::error("(Quad<T>::nroot): Negative argument for even n.");
-		return Quad<T>::_nan();
-	}
+   if( n % 2 == 0 && A.is_negative() ) {
+      Quad< T >::error( "(Quad<T>::nroot): Negative argument for even n." );
+      return Quad< T >::_nan();
+   }
 
-	if (n == 1) {
-		return A;
-	}
-	if (n == 2) {
-		return sqrt(A);
-	}
-	if (A.is_zero()) {
-		return Quad<T>(static_cast<T>(0.0));
-	}
+   if( n == 1 ) {
+      return A;
+   }
+   if( n == 2 ) {
+      return sqrt( A );
+   }
+   if( A.is_zero() ) {
+      return Quad< T >( static_cast< T >( 0.0 ) );
+   }
 
-   T T_n = static_cast<T>(n);
+   T T_n = static_cast< T >( n );
 
-	/* Note  a^{-1/n} = exp(-log(a)/n) */
-	Quad<T> R = abs(A);
-	Quad<T> X = std::exp(-std::log(R[0]) / T_n); //first guess
+   /* Note  a^{-1/n} = exp(-log(a)/n) */
+   Quad< T > R = abs( A );
+   Quad< T > X = std::exp( -std::log( R[ 0 ] ) / T_n );  //first guess
 
-	/* Perform Newton's iteration. */
+   /* Perform Newton's iteration. */
 
+   X += X * ( static_cast< T >( 1.0 ) - R * npwr( X, n ) ) / T_n;
+   X += X * ( static_cast< T >( 1.0 ) - R * npwr( X, n ) ) / T_n;
+   X += X * ( static_cast< T >( 1.0 ) - R * npwr( X, n ) ) / T_n;
 
-	X += X * (static_cast<T>(1.0)- R * npwr(X, n)) / T_n;
-	X += X * (static_cast<T>(1.0)- R * npwr(X, n)) / T_n;
-	X += X * (static_cast<T>(1.0)- R * npwr(X, n)) / T_n;
-
-	if (A[0] < static_cast<T>(0.0)){
-		X = -X;
-	}
-	return static_cast<T>(1.0) / X;
+   if( A[ 0 ] < static_cast< T >( 0.0 ) ) {
+      X = -X;
+   }
+   return static_cast< T >( 1.0 ) / X;
 }
 
 //----------------HELP FUNCTIONS------------------
@@ -1847,7 +1873,7 @@ __cuda_callable__
 constexpr Quad< T >
 abs( const Quad< T >& A )
 {
-  return (A[0] < 0.0) ? -A : A;
+   return ( A[ 0 ] < 0.0 ) ? -A : A;
 }
 
 template< typename T >
@@ -1855,7 +1881,7 @@ __cuda_callable__
 constexpr Quad< T >
 inv( const Quad< T >& A )
 {
-  return (static_cast<T>(1.0) / A);
+   return static_cast< T >( 1.0 ) / A;
 }
 
 template< typename T >

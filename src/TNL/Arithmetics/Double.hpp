@@ -1112,23 +1112,6 @@ pow( const Double< T >& A, const int n )
    return npwr( A, n );
 }
 
-template< typename T >
-__cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
-operator^( const Double< T >& A, const int n )
-{
-   return npwr( A, n );
-}
-
-template< typename T >
-__cuda_callable__
-constexpr
-__tnl_inline__ Double< T >
-operator^( const Double< T >& A, const Double< T >& B )
-{
-   return pow( A, B );
-}
 // EXP AND LOG
 
 template< typename T >

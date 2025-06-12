@@ -6,7 +6,7 @@
 #define QUADGONIO_H
 #include "Quad.h"
 #pragma once
-//#define DEBUG_ARTH
+#define DEBUG_ARTH_ATAN2
 namespace TNL::Arithmetics {
 template< typename T >
 struct twoQ
@@ -391,6 +391,226 @@ tan( const Quad< T >& A )
    Quad< T > c;
    auto sc = sincos( A );
    return sc.first / sc.second;
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+atan2( const Quad< T >& y, const Quad<T>& x )
+{
+
+   /* Strategy: Instead of using Taylor series to compute
+      arctan, we instead use Newton's iteration to solve
+      the equation
+
+         sin(z) = y/r    or    cos(z) = x/r
+
+      where r = sqrt(x^2 + y^2).
+      The iteration is given by
+
+         z' = z + (y - sin(z)) / cos(z)          (for equation 1)
+         z' = z - (x - cos(z)) / sin(z)          (for equation 2)
+
+      Here, x and y are normalized so that x^2 + y^2 = 1.
+      If |x| > |y|, then first iteration is used since the
+      denominator is larger.  Otherwise, the second is used.
+   */
+
+   if (x.is_zero()) {
+
+      if (y.is_zero()) {
+         /* Both x and y is zero. */
+         Quad<T>::error("(Quad<T>::atan2): Both arguments zero.");
+         return Quad<T>::_nan();
+      }
+
+      return (y.is_positive()) ? Quad<T>::_pi2() : -Quad<T>::_pi2();
+   } else if (y.is_zero()) {
+      return (x.is_positive()) ? Quad<T>(static_cast<T>(0.0)) : Quad<T>::_pi();
+   }
+
+   if (x == y) {
+      return (y.is_positive()) ? Quad<T>::_pi4() : -Quad<T>::_3pi4();
+   }
+
+   if (x == -y) {
+      return (y.is_positive()) ? Quad<T>::_3pi4() : -Quad<T>::_pi4();
+   }
+
+   Quad<T> r = sqrt(sqr(x) + sqr(y));
+   Quad<T> xx = x / r;
+   Quad<T> yy = y / r;
+
+   /* Compute double precision approximation to atan. */
+   Quad<T> z = std::atan2(to_T(y), to_T(x));
+   Quad<T> sin_z;
+   Quad<T> cos_z;
+
+   #ifdef DEBUG_ARTH_ATAN2
+   printf("Atan2 got here.\n");
+   #endif
+
+   if (std::abs(xx[0]) > std::abs(yy[0])) {
+      /* Use Newton iteration 1.  z' = z + (y - sin(z)) / cos(z)  */
+      const auto sc1 = sincos(z);
+      z += (yy - sc1.first) / sc1.second;
+      const auto sc2 = sincos(z);
+      z += (yy - sc2.first) / sc2.second;
+      const auto sc3 = sincos(z);
+      z += (yy - sc3.first) / sc3.second;
+   } else {
+      /* Use Newton iteration 2.  z' = z - (x - cos(z)) / sin(z)  */
+      const auto sc1 = sincos(z);
+      z -= (xx - sc1.second) / sc1.first;
+      const auto sc2 = sincos(z);
+      z -= (xx - sc2.second) / sc2.first;
+      const auto sc3 = sincos(z);
+      z -= (xx - sc3.second) / sc3.first;
+   }
+
+   return z;
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+asin( const Quad< T >& a ) {
+   Quad<T> abs_a = abs(a);
+
+   if (abs_a > static_cast<T>(1.0)) {
+      Quad<T>::error("(Quad<T>::asin): Argument out of domain.");
+      return Quad<T>::_nan();
+   }
+
+   if (abs_a.is_one()) {
+      return (a.is_positive()) ? Quad<T>::_pi2() : -Quad<T>::_pi2();
+   }
+
+   return atan2(a, sqrt(static_cast<T>(1.0) - sqr(a)));
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+acos( const Quad< T >& a ) {
+   Quad<T> abs_a = abs(a);
+
+   if (abs_a > static_cast<T>(1.0)) {
+      Quad<T>::error("(Quad<T>::acos): Argument out of domain.");
+      return Quad<T>::_nan();
+   }
+
+   if (abs_a.is_one()) {
+      return (a.is_positive()) ? Quad<T>(0.0) : Quad<T>::_pi();
+   }
+
+   return atan2(sqrt(static_cast<T>(1.0) - sqr(a)), a);
+}
+
+template< typename T >
+__cuda_callable__
+Quad< T >
+atan( const Quad< T >& a ) {
+   return atan2(a, Quad<T>(static_cast<T>(1.0)));
+}
+
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+sinh( const Quad< T >& a )
+{
+ if (a.is_zero()) {
+    return static_cast<T>(0.0);
+  }
+
+  if (abs(a) > static_cast<T>(0.05)) {
+    Quad<T> ea = exp(a);
+    return mul_pwr2(ea - inv(ea), static_cast<T>(0.5));
+  }
+
+  /* Since a is small, using the above formula gives
+     a lot of cancellation.   So use Taylor series. */
+  Quad<T> s = a;
+  Quad<T> t = a;
+  Quad<T> r = sqr(t);
+  T m = static_cast<T>(1.0);
+  T thresh = std::abs(to_T(a) * Quad<T>::_eps());
+
+  do {
+    m += static_cast<T>(2.0);
+    t *= r;
+    t /= (m-1) * m;
+
+    s += t;
+  } while (abs(t) > thresh);
+
+  return s;
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+cosh( const Quad< T >& a )
+{
+if (a.is_zero()) {
+    return 1.0;
+  }
+
+  Quad<T> ea = exp(a);
+  return mul_pwr2(ea + inv(ea), 0.5);
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+tanh( const Quad< T >& a ) {
+  if (a.is_zero()) {
+    return static_cast<T>(0.0);
+  }
+
+  if (std::abs(to_T(a)) > static_cast<T>(0.05)) {
+    Quad<T> ea = exp(a);
+    Quad<T> inv_ea = inv(ea);
+    return (ea - inv_ea) / (ea + inv_ea);
+  } else {
+    Quad<T> s, c;
+    s = sinh(a);
+    c = sqrt(static_cast<T>(1.0) + sqr(s));
+    return s / c;
+  }
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+asinh( const Quad< T >& a ){
+
+  return log(a + sqrt(sqr(a) + static_cast<T>(1.0)));
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+acosh( const Quad< T >& a ){
+  if (a < static_cast<T>(1.0)) {
+    Quad<T>::error("(Quad<T>::acosh): Argument out of domain.");
+    return Quad<T>::_nan();
+  }
+
+  return log(a + sqrt(sqr(a) - static_cast<T>( 1.0)));
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+atanh( const Quad< T >& a ){
+  if (abs(a) >= static_cast<T>(1.0)) {
+    Quad<T>::error("(Quad<T>::atanh): Argument out of domain.");
+    return Quad<T>::_nan();
+  }
+
+  return mul_pwr2(log((static_cast<T>(1.0) + a) / (static_cast<T>(1.0) - a)), static_cast<T>(0.5));
 }
 }
 #endif  //QUADGONIO_H

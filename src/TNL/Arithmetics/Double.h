@@ -48,7 +48,7 @@ namespace TNL::Arithmetics {
 template< typename T >
 struct twoD;
 
-template< typename T = double >  //todo remove double
+template< typename T = double >
 static constexpr T _nan = std::numeric_limits< T >::quiet_NaN();
 template< typename T = double >
 static constexpr T _inf = std::numeric_limits< T >::infinity();
@@ -194,6 +194,18 @@ public:
    operator[]( int idx ) const;
 
    //--------------SELF ADDS AND SUBS-------------
+   __cuda_callable__
+   constexpr static Double< T >
+   add( T a, T b );
+
+   __cuda_callable__
+   constexpr static Double< T >
+   ieee_add( const Double< T >& a, const Double< T >& b );
+
+   __cuda_callable__
+   constexpr static Double< T >
+   sloppy_add( const Double< T >& a, const Double< T >& b );
+
    template< typename U >
    __cuda_callable__
    constexpr Double< T >&
@@ -236,28 +248,15 @@ public:
    constexpr Double< T >&
    operator/=( const Double< T >& A );
 
-   //--------------HELP FUNCTIONS-------------
-
-   /* double-double + double-double */
-   __cuda_callable__
-   constexpr static Double< T >
-   add( T a, T b );
-
-   __cuda_callable__
-   constexpr static Double< T >
-   ieee_add( const Double< T >& a, const Double< T >& b );
-
-   __cuda_callable__
-   constexpr static Double< T >
-   sloppy_add( const Double< T >& a, const Double< T >& b );
-
-   __cuda_callable__
+       __cuda_callable__
    constexpr static Double< T >
    sloppy_div( const Double< T >& A, const Double< T >& B );
 
    __cuda_callable__
    constexpr static Double< T >
    accurate_div( const Double< T >& A, const Double< T >& B );
+
+   //--------------HELP FUNCTIONS-------------
 
    __cuda_callable__
    static void
@@ -348,7 +347,7 @@ __cuda_callable__
 constexpr int
 ceil( const Double< T >& A );
 
-//ADDITION
+// --------------- ADITION --------------
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
@@ -365,7 +364,7 @@ __cuda_callable__
 constexpr Double< T >
 operator+( const Double< T >& A, const Double< T >& B );
 
-//SUBTRACTION
+// --------------- SUBTRACTION -------------
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
@@ -382,7 +381,13 @@ __cuda_callable__
 constexpr Double< T >
 operator-( const Double< T >& A, const Double< T >& B );
 
-//MULTIPLICATION
+// ------------- MULTIPLICATION ------------
+
+// Double<T> * T,where T is a power of 2.
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+mul_pwr2( const Double< T >& A, T b );
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
@@ -399,7 +404,7 @@ __cuda_callable__
 constexpr Double< T >
 operator*( const Double< T >& A, const Double< T >& B );
 
-//DIVISION
+// ------------- DIVISION ---------------
 
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > || std::is_same_v< U, Double< T > >, int > = 0 >
 __cuda_callable__
@@ -572,17 +577,6 @@ __cuda_callable__
 constexpr Double< T >
 sqr( const U& a );
 
-//TODO: THIS IS NOT PYTHON YOU MORON
-template< typename T >
-__cuda_callable__
-constexpr Double< T >
-operator^( const Double< T >& A, int n );
-
-template< typename T >
-__cuda_callable__
-constexpr Double< T >
-operator^( const Double< T >& A, const Double< T >& B );
-
 template< typename T >
 __cuda_callable__
 constexpr Double< T >
@@ -611,6 +605,12 @@ constexpr Double< T >
 nroot( const Double< T >& A, int n );
 
 //EXP AND LOG
+
+// Double<T> * (2.0 ^ exp)
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+ldexp( const Double< T >& A, int exp );
 
 template< typename T >
 __cuda_callable__
@@ -727,18 +727,6 @@ __cuda_callable__
 constexpr int
 to_int( const Double< T >& A );
 
-// Double<T> * (2.0 ^ exp)
-template< typename T >
-__cuda_callable__
-constexpr Double< T >
-ldexp( const Double< T >& A, int exp );
-
-// Double<T> * T,  where double is a power of 2.
-template< typename T >
-__cuda_callable__
-constexpr Double< T >
-mul_pwr2( const Double< T >& A, T b );
-
 template< typename T >
 __cuda_callable__
 constexpr inline Double< T >
@@ -747,7 +735,6 @@ nint( const Double< T >& A );
 }  // namespace TNL::Arithmetics
 
 namespace TNL {
-
 
 using TNL::Arithmetics::max;
 using TNL::Arithmetics::min;
@@ -767,12 +754,12 @@ using TNL::Arithmetics::pow;
 // Exponential and logarithmic
 using TNL::Arithmetics::exp;
 using TNL::Arithmetics::log;
+using TNL::Arithmetics::log10;
 
 // Trigonometric functions
 using TNL::Arithmetics::sin;
 using TNL::Arithmetics::cos;
 using TNL::Arithmetics::tan;
-using TNL::Arithmetics::sincos;
 using TNL::Arithmetics::asin;
 using TNL::Arithmetics::acos;
 using TNL::Arithmetics::atan;
@@ -782,7 +769,6 @@ using TNL::Arithmetics::atan2;
 using TNL::Arithmetics::sinh;
 using TNL::Arithmetics::cosh;
 using TNL::Arithmetics::tanh;
-using TNL::Arithmetics::sincosh;
 using TNL::Arithmetics::asinh;
 using TNL::Arithmetics::acosh;
 using TNL::Arithmetics::atanh;
@@ -798,7 +784,7 @@ using TNL::Arithmetics::operator<;
 using TNL::Arithmetics::operator>;
 using TNL::Arithmetics::operator<=;
 using TNL::Arithmetics::operator>=;
-using TNL::Arithmetics::operator^;
+
 }
 
 namespace std {
@@ -813,13 +799,13 @@ struct IsScalarType< Arithmetics::Double< T > > : public std::true_type
 {};
 }  // namespace TNL
 
-   #ifdef HAVE_MPI
+#ifdef HAVE_MPI
 namespace TNL::MPI {
 template< typename T >
 struct TypeResolver< Arithmetics::Double< T > > : public TypeResolver< T >
 {};
 }  // namespace TNL::MPI
-   #endif
+#endif
 
 template< typename Test, template< typename... > class Ref >
 struct is_instantiation_of : std::false_type
@@ -828,7 +814,6 @@ struct is_instantiation_of : std::false_type
 template< template< typename... > class Ref, typename... Args >
 struct is_instantiation_of< Ref< Args... >, Ref > : std::true_type
 {};
-#endif  //TNL_Arithmetics_DOUBLE_H
 
 #include <TNL/Arithmetics/DoubleConst.hpp>
 #include <TNL/Arithmetics/DoubleIO.h>
@@ -836,4 +821,4 @@ struct is_instantiation_of< Ref< Args... >, Ref > : std::true_type
 #include <TNL/Arithmetics/Double.hpp>
 #include <TNL/Arithmetics/DoubleTNLcomp.h>
 
-
+#endif  //TNL_Arithmetics_DOUBLE_H

@@ -45,8 +45,10 @@
 #endif
 
 namespace TNL::Arithmetics {
+
 template< typename T >
 struct twoQ;
+
 template< typename T >
 class alignas( 4 * sizeof( T ) ) Quad
 {
@@ -65,12 +67,10 @@ private:
    static constexpr T
    getInf();
 
-
-   public:
+public:
    using BaseType = T;
 
    //-----DEFINED IN QUADCONSTANTS.HPP-----
-
 
    __host__
    __device__
@@ -131,7 +131,6 @@ private:
    __device__
    static constexpr T
    _eps();
-
    __host__
    __device__
    static constexpr Quad< T >
@@ -156,7 +155,7 @@ private:
    constexpr Quad( const U rhs );
 
    explicit __cuda_callable__
-   constexpr Quad(const Double<T>& Rhs);
+   constexpr Quad( const Double< T >& Rhs );
 
    __cuda_callable__
    constexpr Quad( const Quad& other ) = default;
@@ -206,7 +205,7 @@ private:
 
    __cuda_callable__
    constexpr Quad< T >&
-   operator+=( const Double<T>& A );
+   operator+=( const Double< T >& A );
 
    __cuda_callable__
    constexpr Quad< T >&
@@ -245,10 +244,12 @@ private:
    operator*=( const Quad< T >& A );
 
    __cuda_callable__
-   constexpr __tnl_inline__ static Quad<T> sloppy_mul( const Quad< T >& A, const Quad< T >& B );
+   constexpr __tnl_inline__ static Quad< T >
+   sloppy_mul( const Quad< T >& A, const Quad< T >& B );
 
    __cuda_callable__
-   constexpr __tnl_inline__ static Quad<T> ieee_mul( const Quad< T >& A, const Quad< T >& B );
+   constexpr __tnl_inline__ static Quad< T >
+   ieee_mul( const Quad< T >& A, const Quad< T >& B );
 
    template< typename U >
    __cuda_callable__
@@ -264,19 +265,22 @@ private:
    operator/=( const Double< T >& A );
 
    __cuda_callable__
-   constexpr __tnl_inline__ static Quad<T> sloppy_div( const Quad< T >& A, const Quad< T >& B );
+   constexpr __tnl_inline__ static Quad< T >
+   sloppy_div( const Quad< T >& A, const Quad< T >& B );
 
    __cuda_callable__
-   constexpr __tnl_inline__ static Quad<T> ieee_div( const Quad< T >& A, const Quad< T >& B );
+   constexpr __tnl_inline__ static Quad< T >
+   ieee_div( const Quad< T >& A, const Quad< T >& B );
 
    __cuda_callable__
-   constexpr __tnl_inline__ static Quad<T> sloppy_div( const Quad< T >& A, const Double< T >& B );
+   constexpr __tnl_inline__ static Quad< T >
+   sloppy_div( const Quad< T >& A, const Double< T >& B );
 
    __cuda_callable__
-   constexpr __tnl_inline__ static Quad<T> ieee_div_D( const Quad< T >& A, const Double< T >& B );
+   constexpr __tnl_inline__ static Quad< T >
+   ieee_div_D( const Quad< T >& A, const Double< T >& B );
 
-   //check functions
-
+   //--------------HELP FUNCTIONS-----------
    __cuda_callable__
    [[nodiscard]] constexpr bool
    is_zero() const;
@@ -303,10 +307,8 @@ private:
 
    __host__
    __device__
-   static void error(const char* msg);
-
-   // ------------- HELP FUNCTIONS -----------
-
+   static void
+   error( const char* msg );
 
    __cuda_callable__
    void
@@ -320,7 +322,7 @@ private:
       }
    }
 
-     __cuda_callable__
+   __cuda_callable__
    constexpr
    operator bool() const
    {
@@ -358,14 +360,13 @@ __cuda_callable__
 constexpr int
 ceil( const Quad< T >& A );
 
-
 // --------------- ADITION --------------
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
 constexpr Quad< T >
 operator+( const Quad< T >& A, const U& b );
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
 constexpr Quad< T >
 operator+( const U& b, const Quad< T >& A );
@@ -386,17 +387,17 @@ constexpr Quad< T >
 operator+( const Quad< T >& A, const Quad< T >& B );
 
 // --------------- SUBTRACTION --------------
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
 constexpr Quad< T >
 operator-( const Quad< T >& A, const U& b );
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
 constexpr Quad< T >
 operator-( const U& b, const Quad< T >& A );
 
-template<typename T>
+template< typename T >
 __cuda_callable__
 constexpr Quad< T >
 operator-( const Quad< T >& A, const Double< T >& B );
@@ -417,12 +418,12 @@ __cuda_callable__
 constexpr Quad< T >
 mul_pwr2( const Quad< T >& a, T b );
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
 constexpr Quad< T >
 operator*( const Quad< T >& A, const U& b );
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
 constexpr Quad< T >
 operator*( const U& b, const Quad< T >& A );
@@ -434,12 +435,12 @@ operator*( const Quad< T >& A, const Quad< T >& B );
 
 // ------------- DIVISION ---------------
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
 constexpr Quad< T >
 operator/( const Quad< T >& A, const U& b );
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
 constexpr Quad< T >
 operator/( const U& b, const Quad< T >& A );
@@ -460,167 +461,212 @@ constexpr Quad< T >
 operator/( const Quad< T >& A, const Quad< T >& B );
 
 //------------- COMPARISON OPERATORS--------
-// Equality operators
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
-__cuda_callable__
-constexpr bool operator==( const Quad< T >& A, const U& b );
+//EQUALITY
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
-constexpr bool operator==( const U& a, const Quad< T >& B );
+constexpr bool
+operator==( const Quad< T >& A, const U& b );
 
-template< typename T >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
-constexpr bool operator==( const Quad< T >& A, const Double< T >& B );
-
-template< typename T >
-__cuda_callable__
-constexpr bool operator==( const Double< T >& A, const Quad< T >& B );
+constexpr bool
+operator==( const U& a, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator==( const Quad< T >& A, const Quad< T >& B );
-
-// Inequality operators
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
-__cuda_callable__
-constexpr bool operator!=( const Quad< T >& A, const U& b );
-
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
-__cuda_callable__
-constexpr bool operator!=( const U& a, const Quad< T >& B );
+constexpr bool
+operator==( const Quad< T >& A, const Double< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator!=( const Quad< T >& A, const Double< T >& B );
+constexpr bool
+operator==( const Double< T >& A, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator!=( const Double< T >& A, const Quad< T >& B );
+constexpr bool
+operator==( const Quad< T >& A, const Quad< T >& B );
+
+//NOT EQUAL
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
+__cuda_callable__
+constexpr bool
+operator!=( const Quad< T >& A, const U& b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
+__cuda_callable__
+constexpr bool
+operator!=( const U& a, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator!=( const Quad< T >& A, const Quad< T >& B );
-
-// Less than operators
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
-__cuda_callable__
-constexpr bool operator<( const Quad< T >& A, const U& b );
-
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
-__cuda_callable__
-constexpr bool operator<( const U& a, const Quad< T >& B );
+constexpr bool
+operator!=( const Quad< T >& A, const Double< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator<( const Quad< T >& A, const Double< T >& B );
+constexpr bool
+operator!=( const Double< T >& A, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator<( const Double< T >& A, const Quad< T >& B );
+constexpr bool
+operator!=( const Quad< T >& A, const Quad< T >& B );
+
+//LESS THAN
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
+__cuda_callable__
+constexpr bool
+operator<( const Quad< T >& A, const U& b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
+__cuda_callable__
+constexpr bool
+operator<( const U& a, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator<( const Quad< T >& A, const Quad< T >& B );
-
-// Greater than operators
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
-__cuda_callable__
-constexpr bool operator>( const Quad< T >& A, const U& b );
-
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
-__cuda_callable__
-constexpr bool operator>( const U& a, const Quad< T >& B );
+constexpr bool
+operator<( const Quad< T >& A, const Double< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator>( const Quad< T >& A, const Double< T >& B );
+constexpr bool
+operator<( const Double< T >& A, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator>( const Double< T >& A, const Quad< T >& B );
+constexpr bool
+operator<( const Quad< T >& A, const Quad< T >& B );
+
+
+//GREATER THAN
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
+__cuda_callable__
+constexpr bool
+operator>( const Quad< T >& A, const U& b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
+__cuda_callable__
+constexpr bool
+operator>( const U& a, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator>( const Quad< T >& A, const Quad< T >& B );
-
-// Less than or equal operators
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
-__cuda_callable__
-constexpr bool operator<=( const Quad< T >& A, const U& b );
-
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
-__cuda_callable__
-constexpr bool operator<=( const U& a, const Quad< T >& B );
+constexpr bool
+operator>( const Quad< T >& A, const Double< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator<=( const Quad< T >& A, const Double< T >& B );
+constexpr bool
+operator>( const Double< T >& A, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator<=( const Double< T >& A, const Quad< T >& B );
+constexpr bool
+operator>( const Quad< T >& A, const Quad< T >& B );
+
+//LESS OR EQUAL
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
+__cuda_callable__
+constexpr bool
+operator<=( const Quad< T >& A, const U& b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
+__cuda_callable__
+constexpr bool
+operator<=( const U& a, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator<=( const Quad< T >& A, const Quad< T >& B );
-
-// Greater than or equal operators
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
-__cuda_callable__
-constexpr bool operator>=( const Quad< T >& A, const U& b );
-
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
-__cuda_callable__
-constexpr bool operator>=( const U& a, const Quad< T >& B );
+constexpr bool
+operator<=( const Quad< T >& A, const Double< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator>=( const Quad< T >& A, const Double< T >& B );
+constexpr bool
+operator<=( const Double< T >& A, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator>=( const Double< T >& A, const Quad< T >& B );
+constexpr bool
+operator<=( const Quad< T >& A, const Quad< T >& B );
+
+//GREATER THAN
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
+__cuda_callable__
+constexpr bool
+operator>=( const Quad< T >& A, const U& b );
+
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
+__cuda_callable__
+constexpr bool
+operator>=( const U& a, const Quad< T >& B );
 
 template< typename T >
 __cuda_callable__
-constexpr bool operator>=( const Quad< T >& A, const Quad< T >& B );
+constexpr bool
+operator>=( const Quad< T >& A, const Double< T >& B );
 
+template< typename T >
+__cuda_callable__
+constexpr bool
+operator>=( const Double< T >& A, const Quad< T >& B );
+
+template< typename T >
+__cuda_callable__
+constexpr bool
+operator>=( const Quad< T >& A, const Quad< T >& B );
 
 // --------------- MIN/MAX ----------------------
 // Quad - U
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
-constexpr Quad< T > min( const Quad< T >& a, const U& b );
+constexpr Quad< T >
+min( const Quad< T >& a, const U& b );
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
-constexpr Quad< T > min( const U& a, const Quad< T >& b );
+constexpr Quad< T >
+min( const U& a, const Quad< T >& b );
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
-constexpr Quad< T > max( const Quad< T >& a, const U& b );
+constexpr Quad< T >
+max( const Quad< T >& a, const U& b );
 
-template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > = 0 >
+template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
 __cuda_callable__
-constexpr Quad< T > max( const U& a, const Quad< T >& b );
+constexpr Quad< T >
+max( const U& a, const Quad< T >& b );
 
 // Quad - Double
 template< typename T >
 __cuda_callable__
-constexpr Quad< T > min( const Quad< T >& a, const Double< T >& b );
+constexpr Quad< T >
+min( const Quad< T >& a, const Double< T >& b );
 
 template< typename T >
 __cuda_callable__
-constexpr Quad< T > min( const Double< T >& a, const Quad< T >& b );
+constexpr Quad< T >
+min( const Double< T >& a, const Quad< T >& b );
 
 template< typename T >
 __cuda_callable__
-constexpr Quad< T > max( const Quad< T >& a, const Double< T >& b );
+constexpr Quad< T >
+max( const Quad< T >& a, const Double< T >& b );
 
 template< typename T >
 __cuda_callable__
-constexpr Quad< T > max( const Double< T >& a, const Quad< T >& b );
+constexpr Quad< T >
+max( const Double< T >& a, const Quad< T >& b );
+
 //Quad - Quad
 template< typename T >
 __cuda_callable__
@@ -634,11 +680,13 @@ max( const Quad< T >& a, const Quad< T >& b );
 // Three-way Quad min/max declarations
 template< typename T >
 __cuda_callable__
-constexpr Quad< T > min( const Quad< T >& a, const Quad< T >& b, const Quad< T >& c );
+constexpr Quad< T >
+min( const Quad< T >& a, const Quad< T >& b, const Quad< T >& c );
 
 template< typename T >
 __cuda_callable__
-constexpr Quad< T > max( const Quad< T >& a, const Quad< T >& b, const Quad< T >& c );
+constexpr Quad< T >
+max( const Quad< T >& a, const Quad< T >& b, const Quad< T >& c );
 
 //TODO: argMin, argMax, argAbsMin, argAbsMax
 //-----------------TRANSCENDENTAL-------------------
@@ -649,7 +697,6 @@ template< typename T >
 __cuda_callable__
 constexpr Quad< T >
 sqr( const Quad< T >& A );
-
 
 template< typename T >
 __cuda_callable__
@@ -686,8 +733,7 @@ log( const Quad< T >& A );
 
 template< typename T >
 __cuda_callable__
-constexpr
-Quad< T >
+constexpr Quad< T >
 log10( const Quad< T >& A );
 
 //SQRT AND NROOT
@@ -696,11 +742,6 @@ template< typename T >
 __cuda_callable__
 constexpr Quad< T >
 sqrt( const Quad< T >& A );
-
-/*template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U >, int > = 0 >
-__cuda_callable__
-constexpr Quad< T >
-sqrt( U d );*/
 
 template< typename T >
 __cuda_callable__
@@ -743,6 +784,41 @@ template< typename T >
 __cuda_callable__
 Quad< T >
 atan( const Quad< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+sinh( const Quad< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+cosh( const Quad< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+tanh( const Quad< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr twoD< T >
+sincosh( const Quad< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+asinh( const Quad< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+acosh( const Quad< T >& a );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+atanh( const Quad< T >& a );
 //----------------HELP FUNCTIONS------------------
 template< typename T >
 __cuda_callable__
@@ -758,8 +834,61 @@ template< typename T >
 __cuda_callable__
 constexpr inline Quad< T >
 nint( const Quad< T >& A );
+
 }  //namespace TNL::Arithmetics
 
+namespace TNL {
+
+using TNL::Arithmetics::max;
+using TNL::Arithmetics::min;
+using TNL::Arithmetics::abs;
+using TNL::Arithmetics::inv;
+using TNL::Arithmetics::floor;
+using TNL::Arithmetics::ceil;
+using TNL::Arithmetics::ldexp;
+
+// Power and root functions
+using TNL::Arithmetics::npwr;
+using TNL::Arithmetics::sqr;
+using TNL::Arithmetics::sqrt;
+using TNL::Arithmetics::nroot;
+using TNL::Arithmetics::pow;
+
+// Exponential and logarithmic
+using TNL::Arithmetics::exp;
+using TNL::Arithmetics::log;
+using TNL::Arithmetics::log10;
+
+// Trigonometric functions
+using TNL::Arithmetics::sin;
+using TNL::Arithmetics::cos;
+using TNL::Arithmetics::tan;
+using TNL::Arithmetics::asin;
+using TNL::Arithmetics::acos;
+using TNL::Arithmetics::atan;
+using TNL::Arithmetics::atan2;
+
+// Hyperbolic functions
+using TNL::Arithmetics::sinh;
+using TNL::Arithmetics::cosh;
+using TNL::Arithmetics::tanh;
+using TNL::Arithmetics::asinh;
+using TNL::Arithmetics::acosh;
+using TNL::Arithmetics::atanh;
+
+// Operators
+using TNL::Arithmetics::operator+;
+using TNL::Arithmetics::operator-;
+using TNL::Arithmetics::operator*;
+using TNL::Arithmetics::operator/;
+using TNL::Arithmetics::operator==;
+using TNL::Arithmetics::operator!=;
+using TNL::Arithmetics::operator<;
+using TNL::Arithmetics::operator>;
+using TNL::Arithmetics::operator<=;
+using TNL::Arithmetics::operator>=;
+
+}
 
 namespace std {
 template< typename T >
@@ -781,8 +910,7 @@ struct TypeResolver< Arithmetics::Quad< T > > : public TypeResolver< T >
 }  // namespace TNL::MPI
 #endif
 
-
-#include "Quad.hpp"
-#include "QuadConst.hpp"
+#include <TNL/Arithmetics/Quad.hpp>
+#include <TNL/Arithmetics/QuadConst.hpp>
 #include <TNL/Arithmetics/QuadGonio.h>
 #endif
