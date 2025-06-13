@@ -253,7 +253,13 @@ operator+( const Double< T >& A, const Double< T >& B )
    return Double< T >::ieee_add( A, B );
 #endif
 }
-
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+Double< T >::operator+() const
+{
+   return *this;
+}
 //-----------------SUBS---------------
 
 template< typename T >
@@ -399,9 +405,8 @@ constexpr Double< T >&
 Double< T >::operator*=( const Double< T >& A )
 {
    auto tp = two_prod( this->data[ 0 ], A[ 0 ] );
-   const T temp = mul_rn( this->data[ 1 ], A[ 0 ] );
-
-   auto qtsRes = quick_two_sum( tp.sum, tp.error + A[ 1 ] * this->data[ 0 ] + A[ 0 ] * this->data[ 1 ] );
+   /*volatile*/ const T temp = add_rn( mul_rn( A[ 1 ], this->data[ 0 ] ), mul_rn( A[ 0 ], this->data[ 1 ] ) );
+   auto qtsRes = quick_two_sum( tp.sum, add_rn( tp.error, temp ) );
    this->data[ 0 ] = qtsRes.sum;
    this->data[ 1 ] = qtsRes.error;
    return *this;
@@ -570,6 +575,25 @@ operator/( const U& b, const Double< T >& A )
    return Double< T >( b ) / A;
 }
 
+
+#define SELF_ASSIGN_OP_D_F_D_D(OP_NAME, OP) \
+template<typename T> \
+template<typename U> \
+__cuda_callable__ \
+constexpr Double<T>& \
+Double<T>::OP_NAME(const Double<U>& other) { \
+    Double<T> typedOther = other;\
+    *this OP typedOther;  \
+    return *this; \
+}
+
+// Use the macro to define operators
+SELF_ASSIGN_OP_D_F_D_D(operator+=, +=)
+SELF_ASSIGN_OP_D_F_D_D(operator-=, -=)
+SELF_ASSIGN_OP_D_F_D_D(operator*=, *=)
+SELF_ASSIGN_OP_D_F_D_D(operator/=, /=)
+
+#undef SELF_ASSIGN_OP_D_F_D_D
 //-----------------EQUALITY-----------------
 template< typename T, typename U, std::enable_if_t< std::is_arithmetic_v< U > , int > >
 __cuda_callable__
@@ -1002,6 +1026,14 @@ nroot( const Double< T >& A, int n )
 template< typename T >
 __cuda_callable__
 constexpr Double< T >
+cbrt( const Double< T >& A )
+{
+   return nroot( A, 3 );
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
 pow( const Double< T >& A, const Double< T >& B )
 {
    return exp( B * TNL::Arithmetics::log( A ) );
@@ -1143,6 +1175,14 @@ log( const Double< T >& A )
 
    X = X + A * exp( -X ) - static_cast< T >( 1.0 );
    return X;
+}
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+log2( const Double< T >& A )
+{
+   return log( A ) / Double< T >::_log2();
 }
 
 template< typename T >

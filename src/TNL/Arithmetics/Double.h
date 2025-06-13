@@ -12,7 +12,9 @@
 
    #pragma once
 
-   #include <cmath>
+#include "Quad.h"
+
+#include <cmath>
    #include <cstdio>
    #include <iostream>
    #include <string>
@@ -223,6 +225,10 @@ public:
    __cuda_callable__
    constexpr Double< T >&
    operator-=( const Double< T >& A );
+   //UNARY MINUS
+   __cuda_callable__
+   constexpr Double< T >
+   operator+() const;
 
    //UNARY MINUS
    __cuda_callable__
@@ -255,6 +261,18 @@ public:
    __cuda_callable__
    constexpr static Double< T >
    accurate_div( const Double< T >& A, const Double< T >& B );
+
+#define SELF_ASSIGN_OP_D_F_D_D(OP_NAME, OP) \
+   template<typename U> \
+   __cuda_callable__ \
+   constexpr Double<T>& \
+   OP_NAME(const Double<U>& other);\
+
+    SELF_ASSIGN_OP_D_F_D_D(operator+=, +=)
+   SELF_ASSIGN_OP_D_F_D_D(operator-=, -=)
+   SELF_ASSIGN_OP_D_F_D_D(operator*=, *=)
+   SELF_ASSIGN_OP_D_F_D_D(operator/=, /=)
+#undef SELF_ASSIGN_OP_D_F_D_D
 
    //--------------HELP FUNCTIONS-------------
 
@@ -604,6 +622,10 @@ __cuda_callable__
 constexpr Double< T >
 nroot( const Double< T >& A, int n );
 
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+cbrt( const Double< T >& A);
 //EXP AND LOG
 
 // Double<T> * (2.0 ^ exp)
@@ -621,6 +643,11 @@ template< typename T >
 __cuda_callable__
 constexpr Double< T >
 log( const Double< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >
+log2( const Double< T >& A );
 
 template< typename T >
 __cuda_callable__
@@ -732,6 +759,49 @@ __cuda_callable__
 constexpr __tnl_inline__ Double< T >
 nint( const Double< T >& A );
 
+// Helper to determine the higher precision type
+template<typename T, typename U>
+using higher_precision_t = std::conditional_t<sizeof(T) >= sizeof(U), T, U>;;
+
+// For operations returning Double<higher_precision_t<T,U>>
+#define BINARY_OP_D_F_D_D(OP_NAME, OP) \
+template<typename T, typename U> \
+__cuda_callable__ \
+constexpr Double<higher_precision_t<T, U>> \
+OP_NAME(const Double<T>& a, const Double<U>& b) { \
+    using R = higher_precision_t<T, U>; \
+    R a_combined = static_cast<R>(a[0]) + static_cast<R>(a[1]); \
+    R b_combined = static_cast<R>(b[0]) + static_cast<R>(b[1]); \
+    return Double<R>(a_combined OP b_combined); \
+}
+
+// For comparison operations returning bool
+#define BINARY_CMP_D_F_D_D(OP_NAME, OP) \
+template<typename T, typename U> \
+__cuda_callable__ \
+constexpr bool \
+OP_NAME(const Double<T>& a, const Double<U>& b) { \
+    using R = higher_precision_t<T, U>; \
+    R a_combined = static_cast<R>(a[0]) + static_cast<R>(a[1]); \
+    R b_combined = static_cast<R>(b[0]) + static_cast<R>(b[1]); \
+    return a_combined OP b_combined; \
+}
+
+// Then use these macros to define all operators:
+BINARY_OP_D_F_D_D(operator+, +)
+BINARY_OP_D_F_D_D(operator-, -)
+BINARY_OP_D_F_D_D(operator*, *)
+BINARY_OP_D_F_D_D(operator/, /)
+
+BINARY_CMP_D_F_D_D(operator==, ==)
+BINARY_CMP_D_F_D_D(operator!=, !=)
+BINARY_CMP_D_F_D_D(operator<, <)
+BINARY_CMP_D_F_D_D(operator>, >)
+BINARY_CMP_D_F_D_D(operator<=, <=)
+BINARY_CMP_D_F_D_D(operator>=, >=)
+
+#undef BINARY_OP_D_F_D_D
+#undef BINARY_CMP_D_F_D_D
 }  // namespace TNL::Arithmetics
 
 namespace TNL {
@@ -749,11 +819,13 @@ using TNL::Arithmetics::npwr;
 using TNL::Arithmetics::sqr;
 using TNL::Arithmetics::sqrt;
 using TNL::Arithmetics::nroot;
+using TNL::Arithmetics::cbrt;
 using TNL::Arithmetics::pow;
 
 // Exponential and logarithmic
 using TNL::Arithmetics::exp;
 using TNL::Arithmetics::log;
+using TNL::Arithmetics::log2;
 using TNL::Arithmetics::log10;
 
 // Trigonometric functions

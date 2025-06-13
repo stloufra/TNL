@@ -385,7 +385,14 @@ Quad< T >::operator+=( const Quad< T >& A )
    *this = *this + A;
    return *this;
 }
-
+//UNARY MINUS
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+Quad< T >::operator+() const
+{
+ return *this;
+}
 //--------------SUBS-------------
 //UNARY MINUS
 template< typename T >
@@ -982,6 +989,26 @@ Quad< T >::operator/=( const Quad< T >& A )
    *this = *this / A;
    return *this;
 }
+
+
+#define SELF_ASSIGN_OP_Q_F_Q_D(OP_NAME, OP) \
+template<typename T> \
+template<typename U> \
+__cuda_callable__ \
+constexpr Quad<T>& \
+Quad<T>::OP_NAME(const Quad<U>& other) { \
+    Quad<T> typedOther = other;\
+    *this OP typedOther;  \
+    return *this; \
+}
+
+// Use the macro to define operators
+SELF_ASSIGN_OP_Q_F_Q_D(operator+=, +=)
+SELF_ASSIGN_OP_Q_F_Q_D(operator-=, -=)
+SELF_ASSIGN_OP_Q_F_Q_D(operator*=, *=)
+SELF_ASSIGN_OP_Q_F_Q_D(operator/=, /=)
+
+#undef SELF_ASSIGN_OP_D_F_D_D
 
 //------------CHECK_FUNCTIONS-------------
 
@@ -1669,6 +1696,13 @@ log10( const Quad< T >& A )
    return log( A ) / Quad< T >::_log10();
 }
 
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+log2( const Quad< T >& A )
+{
+   return log( A ) / Quad< T >::_log2();
+}
 //---------------- SQRT N NROOT ------------------
 
 template< typename T >
@@ -1764,6 +1798,13 @@ nroot( const Quad< T >& A, int n )
    return static_cast< T >( 1.0 ) / X;
 }
 
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+cbrt( const Quad< T >& A)
+{
+   return nroot( A, 3 );
+}
 //----------------HELP FUNCTIONS------------------
 template< typename T >
 __cuda_callable__

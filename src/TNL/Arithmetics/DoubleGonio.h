@@ -304,8 +304,6 @@ __cuda_callable__
 constexpr Double< T >
 tan( const Double< T >& A )
 {
-   Double< T > s;
-   Double< T > c;
    auto sc = sincos( A );
    return sc.first / sc.second;
 }

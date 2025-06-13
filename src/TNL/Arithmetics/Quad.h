@@ -45,6 +45,8 @@
 #endif
 
 namespace TNL::Arithmetics {
+template<typename T>
+class Double;  // Forward declaration
 
 template< typename T >
 struct twoQ;
@@ -223,6 +225,23 @@ public:
    __cuda_callable__
    constexpr Quad< T >&
    operator-=( const Double< T >& A );
+
+#define SELF_ASSIGN_OP_Q_F_Q_Q(OP_NAME, OP) \
+   template<typename U> \
+   __cuda_callable__ \
+   constexpr Quad<T>& \
+   OP_NAME(const Quad<U>& other);\
+
+   SELF_ASSIGN_OP_Q_F_Q_Q(operator+=, +=)
+   SELF_ASSIGN_OP_Q_F_Q_Q(operator-=, -=)
+   SELF_ASSIGN_OP_Q_F_Q_Q(operator*=, *=)
+   SELF_ASSIGN_OP_Q_F_Q_Q(operator/=, /=)
+#undef SELF_ASSIGN_OP_D_F_D_D
+
+   //UNARY MINUS
+   __cuda_callable__
+   constexpr Quad< T >
+   operator+() const;
 
    //UNARY MINUS
    __cuda_callable__
@@ -756,6 +775,11 @@ log( const Quad< T >& A );
 template< typename T >
 __cuda_callable__
 constexpr Quad< T >
+log2( const Quad< T >& A );
+
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
 log10( const Quad< T >& A );
 
 //SQRT AND NROOT
@@ -770,6 +794,10 @@ __cuda_callable__
 constexpr Quad< T >
 nroot( const Quad< T >& A, int n );
 
+template< typename T >
+__cuda_callable__
+constexpr Quad< T >
+cbrt( const Quad< T >& A);
 //-------------GONIOMETRIC FUNCTIONS--------------
 
 template< typename T >
@@ -824,7 +852,7 @@ tanh( const Quad< T >& a );
 
 template< typename T >
 __cuda_callable__
-constexpr twoD< T >
+constexpr twoQ< T >
 sincosh( const Quad< T >& a );
 
 template< typename T >
@@ -888,11 +916,13 @@ using TNL::Arithmetics::npwr;
 using TNL::Arithmetics::sqr;
 using TNL::Arithmetics::sqrt;
 using TNL::Arithmetics::nroot;
+using TNL::Arithmetics::cbrt;
 using TNL::Arithmetics::pow;
 
 // Exponential and logarithmic
 using TNL::Arithmetics::exp;
 using TNL::Arithmetics::log;
+using TNL::Arithmetics::log2;
 using TNL::Arithmetics::log10;
 
 // Trigonometric functions
@@ -902,7 +932,6 @@ using TNL::Arithmetics::tan;
 using TNL::Arithmetics::asin;
 using TNL::Arithmetics::acos;
 using TNL::Arithmetics::atan;
-using TNL::Arithmetics::atan2;
 
 // Hyperbolic functions
 using TNL::Arithmetics::sinh;
