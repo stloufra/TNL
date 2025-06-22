@@ -63,8 +63,14 @@ BICGStabL< Matrix >::solve( ConstVectorViewType b, VectorViewType x )
    compute_residue( r_0, x, b );
 
    sigma[ 0 ] = lpNorm( r_0, 2.0 );
-   if( std::isnan( sigma[ 0 ] ) )
-      throw std::runtime_error( "BiCGstab(ell): initial residue is NAN" );
+     if constexpr (TNL::Arithmetics::is_tnl_arithmetic_v<RealType>) {
+        if( sigma[0].is_nan())
+           throw std::runtime_error( "BiCGstab(ell): initial residue is NAN" );
+     }
+   else {
+      if( std::isnan( sigma[ 0 ] ) )
+           throw std::runtime_error( "BiCGstab(ell): initial residue is NAN" );
+   }
 
    r_ast = r_0;
    r_ast /= sigma[ 0 ];

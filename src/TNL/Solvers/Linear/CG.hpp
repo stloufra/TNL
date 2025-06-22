@@ -52,7 +52,7 @@ CG< Matrix >::solve( ConstVectorViewType b, VectorViewType x )
       s1 = ( r, r );
    }
 
-   this->setResidue( std::sqrt( s1 ) / normb );
+   this->setResidue( TNL::sqrt( s1 ) / normb );
 
    while( this->nextIteration() ) {
       // s2 = (A * p_j, p_j)
@@ -100,7 +100,7 @@ CG< Matrix >::solve( ConstVectorViewType b, VectorViewType x )
          // p_{j+1} = r_{j+1} + beta_j * p_j
          p = r + beta * p;
 
-      this->setResidue( std::sqrt( s1 ) / normb );
+      this->setResidue( TNL::sqrt( s1 ) / normb );
    }
    return this->checkConvergence();
 }

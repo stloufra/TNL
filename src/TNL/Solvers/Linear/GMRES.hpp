@@ -263,7 +263,7 @@ GMRES< Matrix >::orthogonalize_CGS( const int m, const RealType normb, const Rea
        */
       apply_givens_rotations( i, m );
 
-      this->setResidue( std::fabs( s[ i + 1 ] ) / normb );
+      this->setResidue( TNL::abs( s[ i + 1 ] ) / normb );
       if( ! this->checkNextIteration() )
          return i;
    }
@@ -334,7 +334,7 @@ GMRES< Matrix >::orthogonalize_MGS( const int m, const RealType normb, const Rea
        */
       apply_givens_rotations( i, m );
 
-      this->setResidue( std::fabs( s[ i + 1 ] ) / normb );
+      this->setResidue( TNL::abs( s[ i + 1 ] ) / normb );
       if( ! this->checkNextIteration() )
          return i;
    }
@@ -418,7 +418,7 @@ GMRES< Matrix >::orthogonalize_CWY( const int m, const RealType normb, const Rea
       if( i > 0 )
          apply_givens_rotations( i - 1, m );
 
-      this->setResidue( std::fabs( s[ i ] ) / normb );
+      this->setResidue( TNL::abs( s[ i ] ) / normb );
       if( i > 0 && ! this->checkNextIteration() )
          return i - 1;
    }
@@ -494,7 +494,7 @@ GMRES< Matrix >::hauseholder_generate( const int i, VectorViewType y_i, ConstVec
       // compute the norm of the y_i vector; equivalent to this calculation by definition:
       //       norm_yi_squared = y_i.lpNorm( 2.0 );
       //       norm_yi_squared = norm_yi_squared * norm_yi_squared
-      norm_yi_squared = 2 * ( normz * normz + std::fabs( y_ii ) * normz );
+      norm_yi_squared = 2 * ( normz * normz + TNL::abs( y_ii ) * normz );
    }
    // no-op if the problem is not distributed
    MPI::Bcast( &norm_yi_squared, 1, 0, Traits::getCommunicator( *this->matrix ) );
@@ -723,14 +723,14 @@ GMRES< Matrix >::generatePlaneRotation( RealType& dx, RealType& dy, RealType& cs
       cs = 1.0;
       sn = 0.0;
    }
-   else if( std::fabs( dy ) > std::fabs( dx ) ) {
+   else if( TNL::abs( dy ) > TNL::abs( dx ) ) {
       const RealType temp = dx / dy;
-      sn = 1.0 / std::sqrt( 1.0 + temp * temp );
+      sn = 1.0 / TNL::sqrt( 1.0 + temp * temp );
       cs = temp * sn;
    }
    else {
       const RealType temp = dy / dx;
-      cs = 1.0 / std::sqrt( 1.0 + temp * temp );
+      cs = 1.0 / TNL::sqrt( 1.0 + temp * temp );
       sn = temp * cs;
    }
 }

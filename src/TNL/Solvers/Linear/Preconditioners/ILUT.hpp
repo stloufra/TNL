@@ -7,6 +7,8 @@
 #include <set>
 
 #include "ILUT.h"
+#include "TNL/Arithmetics/Double.h"
+
 #include <TNL/Solvers/Linear/Utils/TriangularSolve.h>
 #include <TNL/Timer.h>
 
@@ -132,7 +134,15 @@ ILUT_impl< Matrix, Real, Devices::Host, Index >::update( const MatrixPointer& ma
       //      timer_copy_into_w.stop();
 
       // compute relative tolerance
-      A_i_norm = std::sqrt( A_i_norm );
+      //A_i_norm = std::sqrt( A_i_norm );
+
+      if constexpr (TNL::Arithmetics::is_tnl_arithmetic_v<RealType>) {
+        A_i_norm = TNL::sqrt( A_i_norm );
+      }
+      else {
+        A_i_norm = std::sqrt( A_i_norm );
+      }
+
       const RealType tau_i = tau * A_i_norm;
 
       // loop for k = 0, ..., i - 1; but only over the non-zero entries of w

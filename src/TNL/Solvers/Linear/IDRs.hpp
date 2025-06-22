@@ -6,10 +6,12 @@
 #include <random>
 
 #include "IDRs.h"
+#include "TNL/Assert.h"
 
 #include <TNL/Algorithms/Multireduction.h>
 #include <TNL/Matrices/MatrixOperations.h>
 #include <TNL/Matrices/Factorization/LUsequential.h>
+#include <TNL/Arithmetics/Quad.h>
 
 namespace TNL::Solvers::Linear {
 
@@ -70,8 +72,15 @@ IDRs< Matrix >::solve( ConstVectorViewType b, VectorViewType x )
    this->matrix->vectorProduct( x, r );
    r = b - r;
    RealType r_norm = TNL::l2Norm( r );
-   if( std::isnan( r_norm ) )
-      throw std::runtime_error( "IDR(s): initial residue is NAN" );
+   if constexpr (TNL::Arithmetics::is_tnl_arithmetic_v<RealType>) {
+      if( r_norm.is_nan( ) )
+         throw std::runtime_error( "IDR(s): initial residue is NAN" );
+   }
+   else {
+     if( std::isnan( r_norm ) )
+         throw std::runtime_error( "IDR(s): initial residue is NAN" );
+   }
+
 
    // initialization
    const RealType angle = 0.7;
@@ -307,8 +316,16 @@ IDRs< Matrix >::setSize( const VectorViewType& x )
    // initialize random number generator
    std::mt19937 rng;
    rng.seed( 0 );
-   std::normal_distribution< RealType > dist( 0, 1 );
-
+   // if constexpr (TNL::Arithmetics::is_tnl_arithmetic_v<RealType>) {
+   //      std::normal_distribution< double > dist( 0, 1 );
+   //    }
+   //    else {
+   //     std::normal_distribution< RealType > dist( 0, 1 );
+   //    }
+auto dist = std::normal_distribution<std::conditional_t<
+    TNL::Arithmetics::is_tnl_arithmetic_v<RealType>,
+    double,
+    RealType>>( 0, 1 );
    // generate P on the host, copy to the device
    HostVector P_host( s * sizeWithGhosts );
    for( IndexType i = 0; i < P_host.getSize(); i++ )

@@ -61,7 +61,7 @@ BICGStab< Matrix >::solve( ConstVectorViewType b, VectorViewType x )
    const RealType eps2 = std::numeric_limits< RealType >::epsilon() * std::numeric_limits< RealType >::epsilon();
 
    this->resetIterations();
-   this->setResidue( std::sqrt( rho ) / b_norm );
+   this->setResidue( TNL::sqrt( rho ) / b_norm );
 
    while( this->nextIteration() ) {
       // alpha_j = ( r_j, r^ast_0 ) / ( A * p_j, r^ast_0 )

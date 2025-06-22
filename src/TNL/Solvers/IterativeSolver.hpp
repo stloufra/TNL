@@ -6,6 +6,7 @@
 #include <cmath>
 
 #include "IterativeSolver.h"
+#include "TNL/Arithmetics/Double.hpp"
 
 namespace TNL::Solvers {
 
@@ -111,20 +112,37 @@ template< typename Real, typename Index, typename SolverMonitor >
 bool
 IterativeSolver< Real, Index, SolverMonitor >::checkNextIteration()
 {
-   if( std::isnan( this->getResidue() ) || this->getIterations() > this->getMaxIterations()
-       || ( this->getResidue() > this->getDivergenceResidue() && this->getIterations() >= this->getMinIterations() )
-       || ( this->getResidue() < this->getConvergenceResidue() && this->getIterations() >= this->getMinIterations() ) )
-      return false;
-   return true;
+   if constexpr (TNL::Arithmetics::is_tnl_arithmetic_v< Real>) {
+      if( this->getResidue().is_nan() || this->getIterations() > this->getMaxIterations()
+          || ( this->getResidue() > this->getDivergenceResidue() && this->getIterations() >= this->getMinIterations() )
+          || ( this->getResidue() < this->getConvergenceResidue() && this->getIterations() >= this->getMinIterations() ) )
+         return false;
+      return true;
+   }
+   else {
+       if( std::isnan( this->getResidue() ) || this->getIterations() > this->getMaxIterations()
+          || ( this->getResidue() > this->getDivergenceResidue() && this->getIterations() >= this->getMinIterations() )
+          || ( this->getResidue() < this->getConvergenceResidue() && this->getIterations() >= this->getMinIterations() ) )
+         return false;
+      return true;
+   }
 }
 
 template< typename Real, typename Index, typename SolverMonitor >
 bool
 IterativeSolver< Real, Index, SolverMonitor >::checkConvergence()
 {
-   if( std::isnan( this->getResidue() ) ) {
-      std::cerr << std::endl << "The residue is NaN." << std::endl;
-      return false;
+   if constexpr( TNL::Arithmetics::is_tnl_arithmetic_v< Real > ) {
+      if( this->getResidue().is_nan() ) {
+         std::cerr << std::endl << "The residue is NaN." << std::endl;
+         return false;
+      }
+   }
+   else {
+      if( std::isnan( this->getResidue() ) ) {
+         std::cerr << std::endl << "The residue is NaN." << std::endl;
+         return false;
+      }
    }
    if( this->getResidue() > this->getDivergenceResidue() && this->getIterations() > this->minIterations ) {
       std::cerr << std::endl

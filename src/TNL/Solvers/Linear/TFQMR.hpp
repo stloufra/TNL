@@ -78,7 +78,7 @@ TFQMR< Matrix >::solve( ConstVectorViewType b, VectorViewType x )
       d = u + ( theta * theta * eta / alpha ) * d;
       w_norm = lpNorm( w, 2.0 );
       theta = w_norm / tau;
-      const RealType c = 1.0 / std::sqrt( 1.0 + theta * theta );
+      const RealType c = 1.0 / TNL::sqrt( 1.0 + theta * theta );
       tau = tau * theta * c;
       eta = c * c * alpha;
       x += eta * d;
