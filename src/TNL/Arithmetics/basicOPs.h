@@ -27,7 +27,7 @@ namespace TNL::Arithmetics {
 
 template< typename T, typename U = T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
-static __tnl_inline__ T
+static constexpr __tnl_inline__ T
 add_rn( const T x, const T y )
 {
 #if defined __CUDA_ARCH__
@@ -44,7 +44,7 @@ add_rn( const T x, const T y )
 
 template< typename T, typename U = T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
-static __tnl_inline__ T
+static constexpr __tnl_inline__ T
 mul_rn( const T x, const T y )
 {
 #if defined __CUDA_ARCH__
@@ -61,7 +61,7 @@ mul_rn( const T x, const T y )
 
 template< typename T, typename U = T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
-static __tnl_inline__ T
+static constexpr __tnl_inline__ T
 div_rn( const T x, const T y )
 {
 #if defined __CUDA_ARCH__
@@ -78,7 +78,7 @@ div_rn( const T x, const T y )
 
 template< typename T, typename U = T, std::enable_if_t< std::is_floating_point_v< T >, int > = 0 >
 __cuda_callable__
-static __tnl_inline__ T
+static constexpr __tnl_inline__ T
 fma_rn( const T x, const T y, const T z )
 {
 #if defined __CUDA_ARCH__

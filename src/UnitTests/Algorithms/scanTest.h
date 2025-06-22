@@ -91,9 +91,15 @@ protected:
       }
 
       array_host = array;
+      if constexpr( TNL::Arithmetics::is_tnl_arithmetic_v< typename ArrayType::ValueType> ) {
+         for( int i = 0; i < array.getSize(); i++ )
+            EXPECT_EQ( (double)array_host[ i ], (double)expected_host[ i ] ) << "arrays differ at index i = " << i;
+      }
+      else {
+        for( int i = 0; i < array.getSize(); i++ )
+            EXPECT_EQ( array_host[ i ], expected_host[ i ] ) << "arrays differ at index i = " << i;
+      }
 
-      for( int i = 0; i < array.getSize(); i++ )
-         EXPECT_EQ( array_host[ i ], expected_host[ i ] ) << "arrays differ at index i = " << i;
    }
 };
 
@@ -101,88 +107,72 @@ protected:
 // TODO: Quad must be fixed
 using ArrayTypes = ::testing::Types<
 #if ! defined( __CUDACC__ ) && ! defined( __HIP__ )
-   Array< CustomScalar< int >, Devices::Sequential, short >,
-   Array< int, Devices::Sequential, short >,
-   Array< long, Devices::Sequential, short >,
-   Array< double, Devices::Sequential, short >,
-   //Array< Quad< float >,  Devices::Sequential, short >,
-   //Array< Quad< double >, Devices::Sequential, short >,
    Array< CustomScalar< int >, Devices::Sequential, int >,
    Array< int, Devices::Sequential, int >,
    Array< long, Devices::Sequential, int >,
    Array< double, Devices::Sequential, int >,
-   //Array< Quad< float >,  Devices::Sequential, int >,
-   //Array< Quad< double >, Devices::Sequential, int >,
+   Array< Double< float >,  Devices::Sequential, int >,
+   Array< Double< double >,  Devices::Sequential, int >,
+   Array< Quad< float >, Devices::Sequential, int >,
+   Array< Quad< double >, Devices::Sequential, int >,
    Array< CustomScalar< int >, Devices::Sequential, long >,
    Array< int, Devices::Sequential, long >,
    Array< long, Devices::Sequential, long >,
    Array< double, Devices::Sequential, long >,
-   //Array< Quad< float >,  Devices::Sequential, long >,
-   //Array< Quad< double >, Devices::Sequential, long >,
+   Array< Quad< float >,  Devices::Sequential, long >,
+   Array< Quad< double >, Devices::Sequential, long >,
 
-   Array< CustomScalar< int >, Devices::Host, short >,
-   Array< int, Devices::Host, short >,
-   Array< long, Devices::Host, short >,
-   Array< double, Devices::Host, short >,
-   //Array< Quad< float >,  Devices::Host, short >,
-   //Array< Quad< double >, Devices::Host, short >,
    Array< CustomScalar< int >, Devices::Host, int >,
    Array< int, Devices::Host, int >,
    Array< long, Devices::Host, int >,
    Array< double, Devices::Host, int >,
-   //Array< Quad< float >,  Devices::Host, int >,
-   //Array< Quad< double >, Devices::Host, int >,
+   Array< Double< float >,  Devices::Host, int >,
+   Array< Double< float >,  Devices::Host, int >,
+   Array< Quad< float >,  Devices::Host, int >,
+   Array< Quad< double >, Devices::Host, int >,
    Array< CustomScalar< int >, Devices::Host, long >,
    Array< int, Devices::Host, long >,
    Array< long, Devices::Host, long >,
-   Array< double, Devices::Host, long >
-//Array< Quad< float >,  Devices::Host, long >,
-//Array< Quad< double >, Devices::Host, long >
+   Array< double, Devices::Host, long >,
+   Array< Quad< float >,  Devices::Host, long >,
+   Array< Quad< double >, Devices::Host, long >
 #elif defined( __CUDACC__ )
-   // the scan kernel for CustomScalar is not specialized with __shfl instructions
-   Array< CustomScalar< int >, Devices::Cuda, short >,
-   Array< int, Devices::Cuda, short >,
-   Array< long, Devices::Cuda, short >,
-   Array< double, Devices::Cuda, short >,
-   //Array< Quad< float >,  Devices::Cuda, short >,
-   //Array< Quad< double >, Devices::Cuda, short >,
-   // the scan kernel for CustomScalar is not specialized with __shfl instructions
+   // the reduction kernel for CustomScalar is not specialized with __shfl instructions
    Array< CustomScalar< int >, Devices::Cuda, int >,
    Array< int, Devices::Cuda, int >,
    Array< long, Devices::Cuda, int >,
    Array< double, Devices::Cuda, int >,
-   //Array< Quad< float >,  Devices::Cuda, int >,
-   //Array< Quad< double >, Devices::Cuda, int >,
-   // the scan kernel for CustomScalar is not specialized with __shfl instructions
+   Array< Double< float >,  Devices::Cuda, int >,
+   Array< Double< float >,  Devices::Cuda, int >,
+   Array< Quad< float >,  Devices::Cuda, int >,
+   Array< Quad< double >, Devices::Cuda, int >,
+  // the reduction kernel for CustomScalar is not specialized with __shfl instructions
    Array< CustomScalar< int >, Devices::Cuda, long >,
    Array< int, Devices::Cuda, long >,
    Array< long, Devices::Cuda, long >,
-   Array< double, Devices::Cuda, long >
-//Array< Quad< float >,  Devices::Cuda, long >,
-//Array< Quad< double >, Devices::Cuda, long >
+   Array< double, Devices::Cuda, long >,
+   Array< Quad< float >,  Devices::Cuda, long >,
+   Array< Quad< double >, Devices::Cuda, long >
+
 #elif defined( __HIP__ )
-   // the scan kernel for CustomScalar is not specialized with __shfl instructions
-   Array< CustomScalar< int >, Devices::Hip, short >,
-   Array< int, Devices::Hip, short >,
-   Array< long, Devices::Hip, short >,
-   Array< double, Devices::Hip, short >,
-   //Array< Quad< float >,  Devices::Hip, short >,
-   //Array< Quad< double >, Devices::Hip, short >,
-   // the scan kernel for CustomScalar is not specialized with __shfl instructions
+    // the reduction kernel for CustomScalar is not specialized with __shfl instructions
    Array< CustomScalar< int >, Devices::Hip, int >,
    Array< int, Devices::Hip, int >,
    Array< long, Devices::Hip, int >,
    Array< double, Devices::Hip, int >,
-   //Array< Quad< float >,  Devices::Hip, int >,
-   //Array< Quad< double >, Devices::Hip, int >,
-   // the scan kernel for CustomScalar is not specialized with __shfl instructions
+   Array< Double< float >,  Devices::Hip, int >,
+   Array< Double< float >,  Devices::Hip, int >,
+   Array< Quad< float >,  Devices::Hip, int >,
+   Array< Quad< double >, Devices::Hip, int >,
+  // the reduction kernel for CustomScalar is not specialized with __shfl instructions
    Array< CustomScalar< int >, Devices::Hip, long >,
    Array< int, Devices::Hip, long >,
    Array< long, Devices::Hip, long >,
-   Array< double, Devices::Hip, long >
-//Array< Quad< float >,  Devices::Hip, long >,
-//Array< Quad< double >, Devices::Hip, long >
+   Array< double, Devices::Hip, long >,
+   Array< Quad< float >,  Devices::Hip, long >,
+   Array< Quad< double >, Devices::Hip, long >
 #endif
+
    >;
 
 TYPED_TEST_SUITE( ScanTest, ArrayTypes );
@@ -426,6 +416,7 @@ TYPED_TEST( ScanTest, inclusiveScan_linear_sequence )
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 }
+
 
 TYPED_TEST( ScanTest, inplaceInclusiveScan_linear_sequence )
 {

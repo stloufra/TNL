@@ -145,7 +145,7 @@ Quad< T >::to_string( int precision, int width, std::ios_base::fmtflags fmt, boo
 
     		// loop on the string, find the point, move it up one
     		// don't act on the first character
-    		for(i=1; i < s.length(); i++){
+    		for(i=1; i < static_cast< int >( s.length() ); i++){
     			if(s[i] == '.'){
     				s[i] = s[i-1] ;
     				s[i-1] = '.' ;

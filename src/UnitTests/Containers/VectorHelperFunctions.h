@@ -3,6 +3,7 @@
 #include <TNL/Math.h>
 #include <TNL/TypeTraits.h>
 #include <TNL/Devices/Host.h>
+#include <TNL/Arithmetics/Quad.h>
 
 template< typename Vector >
 void
@@ -135,18 +136,25 @@ bindOrAssign( V1& v1, V2& v2 )
 template<
    typename T1,
    typename T2,
+   typename T3,
    std::enable_if_t< ! TNL::HasSubscriptOperator< T1 >::value && ! TNL::HasSubscriptOperator< T2 >::value, bool > = true >
 void
-expect_near( const T1& arg, const T2& expected, double epsilon )
+expect_near( const T1& arg, const T2& expected, const T3 epsilon )
 {
-   EXPECT_NEAR( arg, expected, epsilon );
+  if constexpr  (TNL::Arithmetics::is_tnl_arithmetic_v<T1>) {
+     EXPECT_NEAR( (double)arg, (double)expected, (double)epsilon );
+  }
+   else {
+      EXPECT_NEAR( arg, expected, epsilon );
+   }
 }
 
 template< typename T1,
           typename T2,
+          typename T3,
           std::enable_if_t< TNL::HasSubscriptOperator< T1 >::value && ! TNL::HasSubscriptOperator< T2 >::value, bool > = true >
 void
-expect_near( const T1& arg, const T2& expected, double epsilon )
+expect_near( const T1& arg, const T2& expected, const T3 epsilon )
 {
    for( int i = 0; i < arg.getSize(); i++ )
       expect_near( arg[ i ], expected, epsilon );
@@ -154,9 +162,10 @@ expect_near( const T1& arg, const T2& expected, double epsilon )
 
 template< typename T1,
           typename T2,
+          typename T3,
           std::enable_if_t< TNL::HasSubscriptOperator< T1 >::value && TNL::HasSubscriptOperator< T2 >::value, bool > = true >
 void
-expect_near( const T1& arg, const T2& expected, double epsilon )
+expect_near( const T1& arg, const T2& expected, const T3 epsilon )
 {
    ASSERT_EQ( arg.getSize(), expected.getSize() );
    for( int i = 0; i < arg.getSize(); i++ )

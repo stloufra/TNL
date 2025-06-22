@@ -107,49 +107,75 @@ using VectorTypes = ::testing::Types<
    DistributedVectorView< double, Devices::Cuda, int >,
    DistributedVectorView< const double, Devices::Cuda, int >,
    DistributedVector< CustomScalar< double >, Devices::Cuda, int >,
-   DistributedVector< Arithmetics::Double< double >, Devices::Cuda, int >
+   DistributedVector< Arithmetics::Double< double >, Devices::Cuda, int >,
+   DistributedVector< Arithmetics::Double< float >, Devices::Cuda, int >,
+   DistributedVector< Arithmetics::Quad< float >, Devices::Cuda, int >,
+   DistributedVector< Arithmetics::Quad< double >, Devices::Cuda, int >
    #elif defined( __HIP__ )
    DistributedVector< double, Devices::Hip, int >,
    DistributedVectorView< double, Devices::Hip, int >,
    DistributedVectorView< const double, Devices::Hip, int >,
    DistributedVector< CustomScalar< double >, Devices::Hip, int >,
-   DistributedVector< Arithmetics::Double< double >, Devices::Hip, int >
+   DistributedVector< Arithmetics::Double< double >, Devices::Hip, int >,
+   DistributedVector< Arithmetics::Double< float >, Devices::Hip, int >,
+   DistributedVector< Arithmetics::Quad< float >, Devices::Hip, int >,
+   DistributedVector< Arithmetics::Quad< double >, Devices::Hip, int >
    #else
    DistributedVector< double, Devices::Host, int >,
    DistributedVectorView< double, Devices::Host, int >,
    DistributedVectorView< const double, Devices::Host, int >,
    DistributedVector< CustomScalar< double >, Devices::Host, int >,
-   DistributedVector< Arithmetics::Double< double >, Devices::Host, int >
+   DistributedVector< Arithmetics::Double< double >, Devices::Host, int >,
+   DistributedVector< Arithmetics::Double< float >, Devices::Host, int >,
+   DistributedVector< Arithmetics::Quad< float >, Devices::Host, int >,
+   DistributedVector< Arithmetics::Quad< double >, Devices::Host, int >
    #endif
    >;
 #elif defined( STATIC_VECTOR )
    #ifdef VECTOR_OF_STATIC_VECTORS
-using VectorTypes = ::testing::Types< StaticVector< 1, StaticVector< 3, double > >,
-                                      StaticVector< 2, StaticVector< 3, double > >,
-                                      StaticVector< 3, StaticVector< 3, double > >,
-                                      StaticVector< 4, StaticVector< 3, double > >,
-                                      StaticVector< 5, StaticVector< 3, CustomScalar< double > > >,
-                                      StaticVector< 5, StaticVector< 3, Arithmetics::Double< double > > > >;
+using VectorTypes = ::testing::Types<
+   StaticVector< 1, StaticVector< 3, double > >,
+   StaticVector< 2, StaticVector< 3, double > >,
+   StaticVector< 3, StaticVector< 3, double > >,
+   StaticVector< 4, StaticVector< 3, double > >,
+   StaticVector< 5, StaticVector< 3, CustomScalar< double > > >,
+   StaticVector< 5, StaticVector< 3, Arithmetics::Double< double > > >,
+   StaticVector< 5, StaticVector< 3, Arithmetics::Double< float > > >,
+   StaticVector< 5, StaticVector< 3, Arithmetics::Quad< float > > >,
+   StaticVector< 5, StaticVector< 3, Arithmetics::Quad< double > > > >;
    #else
-using VectorTypes = ::testing::Types< StaticVector< 1, double >,
-                                      StaticVector< 2, double >,
-                                      StaticVector< 3, double >,
-                                      StaticVector< 4, double >,
-                                      StaticVector< 5, CustomScalar< double > >,
-                                      StaticVector< 5, Arithmetics::Double< double > > >;
+using VectorTypes = ::testing::Types<
+   StaticVector< 1, double >,
+   StaticVector< 2, double >,
+   StaticVector< 3, double >,
+   StaticVector< 4, double >,
+   StaticVector< 5, CustomScalar< double > >,
+   StaticVector< 5, Arithmetics::Double< double > >,
+   StaticVector< 5, Arithmetics::Double< float > >,
+   StaticVector< 5, Arithmetics::Quad< float > >,
+   StaticVector< 5, Arithmetics::Quad< double > > >;
    #endif
 #else
    #ifdef VECTOR_OF_STATIC_VECTORS
 using VectorTypes = ::testing::Types<
       #if defined( __CUDACC__ )
    Vector< StaticVector< 3, double >, Devices::Cuda >,
-   VectorView< StaticVector< 3, double >, Devices::Cuda >
+   VectorView< StaticVector< 3, double >, Devices::Cuda >,
+   Vector< StaticVector< 3, Arithmetics::Double< float > >, Devices::Cuda >,
+   Vector< StaticVector< 3, Arithmetics::Quad< float > >, Devices::Cuda >,
+   Vector< StaticVector< 3, Arithmetics::Quad< double > >, Devices::Cuda >
       #elif defined( __HIP__ )
    Vector< StaticVector< 3, double >, Devices::Hip >,
-   VectorView< StaticVector< 3, double >, Devices::Hip >
+   VectorView< StaticVector< 3, double >, Devices::Hip >,
+   Vector< StaticVector< 3, Arithmetics::Double< float > >, Devices::Hip >,
+   Vector< StaticVector< 3, Arithmetics::Quad< float > >, Devices::Hip >,
+   Vector< StaticVector< 3, Arithmetics::Quad< double > >, Devices::Hip >
       #else
    Vector< StaticVector< 3, double >, Devices::Host >,
-   VectorView< StaticVector< 3, double >, Devices::Host >
+   VectorView< StaticVector< 3, double >, Devices::Host >,
+   Vector< StaticVector< 3, Arithmetics::Double< float > >, Devices::Host >,
+   Vector< StaticVector< 3, Arithmetics::Quad< float > >, Devices::Host >,
+   Vector< StaticVector< 3, Arithmetics::Quad< double > >, Devices::Host >
       #endif
    >;
    #else
@@ -163,6 +189,9 @@ using VectorTypes = ::testing::Types<
    Vector< CustomScalar< int >, Devices::Cuda >,
    VectorView< CustomScalar< int >, Devices::Cuda >,
    Vector< Arithmetics::Double< double >, Devices::Cuda >,
+   Vector< Arithmetics::Double< float >, Devices::Cuda >,
+   Vector< Arithmetics::Quad< float >, Devices::Cuda >,
+   Vector< Arithmetics::Quad< double >, Devices::Cuda >,
    VectorView< Arithmetics::Double< double >, Devices::Cuda >
       #elif defined( __HIP__ )
    Vector< int, Devices::Hip >,
@@ -173,6 +202,9 @@ using VectorTypes = ::testing::Types<
    Vector< CustomScalar< int >, Devices::Hip >,
    VectorView< CustomScalar< int >, Devices::Hip >,
    Vector< Arithmetics::Double< double >, Devices::Hip >,
+   Vector< Arithmetics::Double< float >, Devices::Hip >,
+   Vector< Arithmetics::Quad< float >, Devices::Hip >,
+   Vector< Arithmetics::Quad< double >, Devices::Hip >,
    VectorView< Arithmetics::Double< double >, Devices::Hip >
       #else
    Vector< int, Devices::Host >,
@@ -183,6 +215,9 @@ using VectorTypes = ::testing::Types<
    Vector< CustomScalar< int >, Devices::Host >,
    VectorView< CustomScalar< int >, Devices::Host >,
    Vector< Arithmetics::Double< double >, Devices::Host >,
+   Vector< Arithmetics::Double< float >, Devices::Host >,
+   Vector< Arithmetics::Quad< float >, Devices::Host >,
+   Vector< Arithmetics::Quad< double >, Devices::Host >,
    VectorView< Arithmetics::Double< double >, Devices::Host >
       #endif
    >;
@@ -317,12 +352,25 @@ TYPED_TEST( VectorVerticalOperationsTest, l2Norm )
 
    const auto expected = std::sqrt( size );
 
-   // vector or vector view
-   EXPECT_EQ( l2Norm( V1 ), expected );
-   // unary expression
-   EXPECT_EQ( l2Norm( -V1 ), expected );
-   // binary expression
-   EXPECT_EQ( l2Norm( 2 * V1 - V1 ), expected );
+
+   if constexpr  (TNL::Arithmetics::is_tnl_arithmetic_v<typename TestFixture::VectorOrView::RealType>) {
+      const typename TestFixture::VectorOrView::RealType epsilon = 64 * TestFixture::VectorOrView::RealType::_eps();
+      //vector or vector view
+      expect_near( l2Norm( V1 ), expected, epsilon );
+      //unary expresion
+      expect_near( l2Norm( -V1 ), expected, epsilon );
+      //binary expression
+      expect_near( l2Norm( 2 * V1 - V1 ), expected, epsilon );
+   }
+   else {
+      // vector or vector view
+      EXPECT_EQ( l2Norm( V1 ), expected );
+      // unary expression
+      EXPECT_EQ( l2Norm( -V1 ), expected );
+      // binary expression
+      EXPECT_EQ( l2Norm( 2 * V1 - V1 ), expected );
+   }
+
 }
 #endif
 
@@ -344,20 +392,40 @@ TYPED_TEST( VectorVerticalOperationsTest, lpNorm )
    const auto expectedL2norm = std::sqrt( size );
    const auto expectedL3norm = std::cbrt( size );
 
-   const auto epsilon = 64 * std::numeric_limits< decltype( expectedL3norm ) >::epsilon();
 
-   // vector or vector view
-   EXPECT_EQ( lpNorm( V1, 1.0 ), expectedL1norm );
-   EXPECT_EQ( lpNorm( V1, 2.0 ), expectedL2norm );
-   expect_near( lpNorm( V1, 3.0 ), expectedL3norm, epsilon );
-   // unary expression
-   EXPECT_EQ( lpNorm( -V1, 1.0 ), expectedL1norm );
-   EXPECT_EQ( lpNorm( -V1, 2.0 ), expectedL2norm );
-   expect_near( lpNorm( -V1, 3.0 ), expectedL3norm, epsilon );
-   // binary expression
-   EXPECT_EQ( lpNorm( 2 * V1 - V1, 1.0 ), expectedL1norm );
-   EXPECT_EQ( lpNorm( 2 * V1 - V1, 2.0 ), expectedL2norm );
-   expect_near( lpNorm( 2 * V1 - V1, 3.0 ), expectedL3norm, epsilon );
+
+  if constexpr  (TNL::Arithmetics::is_tnl_arithmetic_v<typename TestFixture::VectorOrView::RealType>) {
+     const typename TestFixture::VectorOrView::RealType epsilon = 64 * TestFixture::VectorOrView::RealType::_eps();
+     // vector or vector view
+     EXPECT_EQ( lpNorm( V1, 1.0 ), expectedL1norm );
+     expect_near( lpNorm( V1, 2.0 ), expectedL2norm, epsilon  );
+     expect_near( lpNorm( V1, 3.0 ), expectedL3norm, epsilon );
+     // unary expression
+     EXPECT_EQ( lpNorm( -V1, 1.0 ), expectedL1norm );
+     expect_near( lpNorm( -V1, 2.0 ), expectedL2norm, epsilon );
+     expect_near( lpNorm( -V1, 3.0 ), expectedL3norm, epsilon );
+     // binary expression
+     EXPECT_EQ( lpNorm( 2 * V1 - V1, 1.0 ), expectedL1norm );
+     expect_near( lpNorm( 2 * V1 - V1, 2.0 ), expectedL2norm, epsilon );
+     expect_near( lpNorm( 2 * V1 - V1, 3.0 ), expectedL3norm, epsilon );
+  }
+   else {
+
+   const auto epsilon = 64 * std::numeric_limits< decltype( expectedL3norm ) >::epsilon();
+     // vector or vector view
+     EXPECT_EQ( lpNorm( V1, 1.0 ), expectedL1norm );
+     EXPECT_EQ( lpNorm( V1, 2.0 ), expectedL2norm );
+     expect_near( lpNorm( V1, 3.0 ), expectedL3norm, epsilon );
+     // unary expression
+     EXPECT_EQ( lpNorm( -V1, 1.0 ), expectedL1norm );
+     EXPECT_EQ( lpNorm( -V1, 2.0 ), expectedL2norm );
+     expect_near( lpNorm( -V1, 3.0 ), expectedL3norm, epsilon );
+     // binary expression
+     EXPECT_EQ( lpNorm( 2 * V1 - V1, 1.0 ), expectedL1norm );
+     EXPECT_EQ( lpNorm( 2 * V1 - V1, 2.0 ), expectedL2norm );
+     expect_near( lpNorm( 2 * V1 - V1, 3.0 ), expectedL3norm, epsilon );
+  }
+
 }
 #endif
 

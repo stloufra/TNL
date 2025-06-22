@@ -446,10 +446,6 @@ atan2( const Quad< T >& y, const Quad<T>& x )
    Quad<T> sin_z;
    Quad<T> cos_z;
 
-   #ifdef DEBUG_ARTH_ATAN2
-   printf("Atan2 got here.\n");
-   #endif
-
    if (std::abs(xx[0]) > std::abs(yy[0])) {
       /* Use Newton iteration 1.  z' = z + (y - sin(z)) / cos(z)  */
       const auto sc1 = sincos(z);
@@ -558,7 +554,7 @@ if (a.is_zero()) {
   }
 
   Quad<T> ea = exp(a);
-  return mul_pwr2(ea + inv(ea), 0.5);
+  return mul_pwr2(ea + inv(ea), static_cast<T> (0.5));
 }
 
 template< typename T >

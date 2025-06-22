@@ -198,6 +198,6 @@ export LD_LIBRARY_PATH="\$LD_LIBRARY_PATH:$PREFIX/lib"
 EOF
 fi
 
-cd ~/git/tnl_test
-make tests
-./tests
+#cd ~/git/tnl_test
+#make tests
+#./tests

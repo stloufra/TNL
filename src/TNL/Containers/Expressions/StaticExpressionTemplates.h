@@ -452,12 +452,32 @@ lpNorm( const ET1& a, const Real& p )
    -> double
 //-> RemoveET< decltype(pow( StaticExpressionLpNorm( a, p ), 1.0 / p )) >
 {
-   if( p == 1.0 )
-      return l1Norm( a );
-   if( p == 2.0 )
-      return l2Norm( a );
-   using TNL::pow;
-   return pow( sum( pow( abs( a ), p ) ), 1.0 / p );
+   using ResultType = typename ET1::ValueType;
+   /* int status;
+    char* demangled = abi::__cxa_demangle(typeid(typename ET1::ValueType).name(), 0, 0, &status);
+    printf("Value type is: %s\n", demangled);
+    free(demangled);*/
+   if constexpr( TNL::Arithmetics::is_tnl_arithmetic_v< typename ET1::ValueType > ) {
+      if( p == 1.0 )
+         return (double) l1Norm( a );
+      if( p == 2.0 )
+         return (double) l2Norm( a );
+      using TNL::pow;
+      const ResultType p_converted( p );
+      const ResultType one( 1.0 );
+      const ResultType p_inv = one / p_converted;
+
+      return (double) pow( sum( pow( abs( a ), p_converted ) ), p_inv );
+   }
+   else {
+      if( p == 1.0 )
+         return l1Norm( a );
+      if( p == 2.0 )
+         return l2Norm( a );
+      using TNL::pow;
+      return pow( sum( pow( abs( a ), p ) ), 1.0 / p );
+   }
+
 }
 
 template< typename ET1,

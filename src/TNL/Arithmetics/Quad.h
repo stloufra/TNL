@@ -58,7 +58,7 @@ class alignas( 4 * sizeof( T ) ) Quad
                   "Quad<T> can only be instantiated with float or double." );
 
 private:
-   T data[ 4 ];
+    T data[ 4 ];
 
    __host__
    __device__
@@ -181,7 +181,11 @@ public:
 
    __cuda_callable__
    explicit constexpr
-   operator T() const;
+   operator float() const;
+
+   __cuda_callable__
+   explicit constexpr
+   operator double() const;
 
    __cuda_callable__
    constexpr T&
@@ -238,7 +242,7 @@ public:
    SELF_ASSIGN_OP_Q_F_Q_Q(operator/=, /=)
 #undef SELF_ASSIGN_OP_D_F_D_D
 
-   //UNARY MINUS
+   //UNARY PLUS
    __cuda_callable__
    constexpr Quad< T >
    operator+() const;
@@ -247,6 +251,23 @@ public:
    __cuda_callable__
    constexpr Quad< T >
    operator-() const;
+
+   //INCREMENT/DECREMENT OPERATORS
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator++();
+
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator++(int);
+
+    __cuda_callable__
+   constexpr Quad< T >&
+   operator--();
+
+   __cuda_callable__
+   constexpr Quad< T >&
+   operator--(int);
    //-----------SELF MULT AND DIVS-------------
 
    template< typename U >
@@ -718,6 +739,16 @@ template< typename T >
 __cuda_callable__
 constexpr Quad< T >
 max( const Quad< T >& a, const Quad< T >& b );
+
+template< typename T, typename U >
+__cuda_callable__
+constexpr Quad< std::common_type_t< T, U > >
+min( const Quad< T >& a, const Quad< U >& b );
+
+template< typename T, typename U >
+__cuda_callable__
+constexpr Quad< std::common_type_t< T, U > >
+max( const Quad< T >& a, const Quad< U >& b );
 // Three-way Quad min/max declarations
 template< typename T >
 __cuda_callable__
@@ -898,60 +929,101 @@ template< typename T >
 __cuda_callable__
 constexpr inline Quad< T >
 nint( const Quad< T >& A );
+// Helper to determine the higher precision type
+template<typename T, typename U>
+using higher_precision_t = std::conditional_t<sizeof(T) >= sizeof(U), T, U>;
 
+#define BINARY_OP_Q_F_Q_D(OP_NAME, OP) \
+template<typename T, typename U> \
+__cuda_callable__ \
+constexpr Quad<higher_precision_t<T, U>> \
+OP_NAME(const Quad<T>& a, const Quad<U>& b) { \
+    using R = higher_precision_t<T, U>; \
+    R a_combined = static_cast<R>(a[0]) + static_cast<R>(a[1]); \
+    R b_combined = static_cast<R>(b[0]) + static_cast<R>(b[1]); \
+    return Quad<R>(a_combined OP b_combined); \
+}
+
+// For comparison operations returning bool
+#define BINARY_CMP_Q_F_Q_D(OP_NAME, OP) \
+template<typename T, typename U> \
+__cuda_callable__ \
+constexpr bool \
+OP_NAME(const Quad<T>& a, const Quad<U>& b) { \
+    using R = higher_precision_t<T, U>; \
+    R a_combined = static_cast<R>(a[0]) + static_cast<R>(a[1]); \
+    R b_combined = static_cast<R>(b[0]) + static_cast<R>(b[1]); \
+    return a_combined OP b_combined; \
+}
+
+// Then use these macros to define all operators:
+BINARY_OP_Q_F_Q_D(operator+, +)
+BINARY_OP_Q_F_Q_D(operator-, -)
+BINARY_OP_Q_F_Q_D(operator*, *)
+BINARY_OP_Q_F_Q_D(operator/, /)
+
+BINARY_CMP_Q_F_Q_D(operator==, ==)
+BINARY_CMP_Q_F_Q_D(operator!=, !=)
+BINARY_CMP_Q_F_Q_D(operator<, <)
+BINARY_CMP_Q_F_Q_D(operator>, >)
+BINARY_CMP_Q_F_Q_D(operator<=, <=)
+BINARY_CMP_Q_F_Q_D(operator>=, >=)
+
+#undef BINARY_OP_Q_F_Q_D
+#undef BINARY_CMP_Q_F_Q_D
 }  //namespace TNL::Arithmetics
 
 namespace TNL {
 
-using TNL::Arithmetics::max;
-using TNL::Arithmetics::min;
-using TNL::Arithmetics::abs;
-using TNL::Arithmetics::inv;
-using TNL::Arithmetics::floor;
-using TNL::Arithmetics::ceil;
-using TNL::Arithmetics::ldexp;
+using Arithmetics::max;
+using Arithmetics::min;
+using Arithmetics::abs;
+using Arithmetics::inv;
+using Arithmetics::floor;
+using Arithmetics::ceil;
+using Arithmetics::ldexp;
 
 // Power and root functions
-using TNL::Arithmetics::npwr;
-using TNL::Arithmetics::sqr;
-using TNL::Arithmetics::sqrt;
-using TNL::Arithmetics::nroot;
-using TNL::Arithmetics::cbrt;
-using TNL::Arithmetics::pow;
+using Arithmetics::npwr;
+using Arithmetics::sqr;
+using Arithmetics::sqrt;
+using Arithmetics::nroot;
+using Arithmetics::cbrt;
+using Arithmetics::pow;
 
 // Exponential and logarithmic
-using TNL::Arithmetics::exp;
-using TNL::Arithmetics::log;
-using TNL::Arithmetics::log2;
-using TNL::Arithmetics::log10;
+using Arithmetics::exp;
+using Arithmetics::log;
+using Arithmetics::log2;
+using Arithmetics::log10;
 
 // Trigonometric functions
-using TNL::Arithmetics::sin;
-using TNL::Arithmetics::cos;
-using TNL::Arithmetics::tan;
-using TNL::Arithmetics::asin;
-using TNL::Arithmetics::acos;
-using TNL::Arithmetics::atan;
+using Arithmetics::sin;
+using Arithmetics::cos;
+using Arithmetics::tan;
+using Arithmetics::asin;
+using Arithmetics::acos;
+using Arithmetics::atan;
 
 // Hyperbolic functions
-using TNL::Arithmetics::sinh;
-using TNL::Arithmetics::cosh;
-using TNL::Arithmetics::tanh;
-using TNL::Arithmetics::asinh;
-using TNL::Arithmetics::acosh;
-using TNL::Arithmetics::atanh;
+using Arithmetics::sinh;
+using Arithmetics::cosh;
+using Arithmetics::tanh;
+using Arithmetics::asinh;
+using Arithmetics::acosh;
+using Arithmetics::atanh;
 
 // Operators
-using TNL::Arithmetics::operator+;
-using TNL::Arithmetics::operator-;
-using TNL::Arithmetics::operator*;
-using TNL::Arithmetics::operator/;
-using TNL::Arithmetics::operator==;
-using TNL::Arithmetics::operator!=;
-using TNL::Arithmetics::operator<;
-using TNL::Arithmetics::operator>;
-using TNL::Arithmetics::operator<=;
-using TNL::Arithmetics::operator>=;
+using Arithmetics::operator+;
+using Arithmetics::operator-;
+using Arithmetics::operator*;
+using Arithmetics::operator/;
+using Arithmetics::operator==;
+using Arithmetics::operator!=;
+using Arithmetics::operator<;
+using Arithmetics::operator>;
+using Arithmetics::operator<=;
+using Arithmetics::operator>=;
 
 }
 
@@ -966,7 +1038,19 @@ template< typename T >
 struct IsScalarType< Arithmetics::Quad< T > > : public std::true_type
 {};
 }  // namespace TNL
+namespace TNL::Arithmetics {
+template<typename T>
+struct is_tnl_arithmetic : std::false_type {};
 
+template<typename T>
+struct is_tnl_arithmetic<Double<T>> : std::true_type {};
+
+template<typename T>
+inline constexpr bool is_tnl_arithmetic_v = is_tnl_arithmetic<T>::value;
+
+template<typename T>
+struct is_tnl_arithmetic<Quad<T>> : std::true_type {};
+}
 #ifdef HAVE_MPI
 namespace TNL::MPI {
 template< typename T >

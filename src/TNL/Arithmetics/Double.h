@@ -185,7 +185,11 @@ public:
 
    __cuda_callable__
    explicit constexpr
-   operator T() const;
+   operator float() const;
+
+   __cuda_callable__
+   explicit constexpr
+   operator double() const;
 
    __cuda_callable__
    constexpr T&
@@ -235,6 +239,22 @@ public:
    constexpr Double< T >
    operator-() const;
 
+   //INCREMENT/DECREMENT OPERATORS
+   __cuda_callable__
+   constexpr Double< T >&
+   operator++();
+
+   __cuda_callable__
+   constexpr Double< T >&
+   operator++(int);
+
+    __cuda_callable__
+   constexpr Double< T >&
+   operator--();
+
+   __cuda_callable__
+   constexpr Double< T >&
+   operator--(int);
    //--------------SELF MULT AND DIVS-------------
    template< typename U >
    __cuda_callable__
@@ -761,7 +781,7 @@ nint( const Double< T >& A );
 
 // Helper to determine the higher precision type
 template<typename T, typename U>
-using higher_precision_t = std::conditional_t<sizeof(T) >= sizeof(U), T, U>;;
+using higher_precision_t = std::conditional_t<sizeof(T) >= sizeof(U), T, U>;
 
 // For operations returning Double<higher_precision_t<T,U>>
 #define BINARY_OP_D_F_D_D(OP_NAME, OP) \
@@ -806,56 +826,56 @@ BINARY_CMP_D_F_D_D(operator>=, >=)
 
 namespace TNL {
 
-using TNL::Arithmetics::max;
-using TNL::Arithmetics::min;
-using TNL::Arithmetics::abs;
-using TNL::Arithmetics::inv;
-using TNL::Arithmetics::floor;
-using TNL::Arithmetics::ceil;
-using TNL::Arithmetics::ldexp;
+using Arithmetics::max;
+using Arithmetics::min;
+using Arithmetics::abs;
+using Arithmetics::inv;
+using Arithmetics::floor;
+using Arithmetics::ceil;
+using Arithmetics::ldexp;
 
 // Power and root functions
-using TNL::Arithmetics::npwr;
-using TNL::Arithmetics::sqr;
-using TNL::Arithmetics::sqrt;
-using TNL::Arithmetics::nroot;
-using TNL::Arithmetics::cbrt;
-using TNL::Arithmetics::pow;
+using Arithmetics::npwr;
+using Arithmetics::sqr;
+using Arithmetics::sqrt;
+using Arithmetics::nroot;
+using Arithmetics::cbrt;
+using Arithmetics::pow;
 
 // Exponential and logarithmic
-using TNL::Arithmetics::exp;
-using TNL::Arithmetics::log;
-using TNL::Arithmetics::log2;
-using TNL::Arithmetics::log10;
+using Arithmetics::exp;
+using Arithmetics::log;
+using Arithmetics::log2;
+using Arithmetics::log10;
 
 // Trigonometric functions
-using TNL::Arithmetics::sin;
-using TNL::Arithmetics::cos;
-using TNL::Arithmetics::tan;
-using TNL::Arithmetics::asin;
-using TNL::Arithmetics::acos;
-using TNL::Arithmetics::atan;
-using TNL::Arithmetics::atan2;
+using Arithmetics::sin;
+using Arithmetics::cos;
+using Arithmetics::tan;
+using Arithmetics::asin;
+using Arithmetics::acos;
+using Arithmetics::atan;
+using Arithmetics::atan2;
 
 // Hyperbolic functions
-using TNL::Arithmetics::sinh;
-using TNL::Arithmetics::cosh;
-using TNL::Arithmetics::tanh;
-using TNL::Arithmetics::asinh;
-using TNL::Arithmetics::acosh;
-using TNL::Arithmetics::atanh;
+using Arithmetics::sinh;
+using Arithmetics::cosh;
+using Arithmetics::tanh;
+using Arithmetics::asinh;
+using Arithmetics::acosh;
+using Arithmetics::atanh;
 
 // Operators
-using TNL::Arithmetics::operator+;
-using TNL::Arithmetics::operator-;
-using TNL::Arithmetics::operator*;
-using TNL::Arithmetics::operator/;
-using TNL::Arithmetics::operator==;
-using TNL::Arithmetics::operator!=;
-using TNL::Arithmetics::operator<;
-using TNL::Arithmetics::operator>;
-using TNL::Arithmetics::operator<=;
-using TNL::Arithmetics::operator>=;
+using Arithmetics::operator+;
+using Arithmetics::operator-;
+using Arithmetics::operator*;
+using Arithmetics::operator/;
+using Arithmetics::operator==;
+using Arithmetics::operator!=;
+using Arithmetics::operator<;
+using Arithmetics::operator>;
+using Arithmetics::operator<=;
+using Arithmetics::operator>=;
 
 }
 
@@ -879,13 +899,6 @@ struct TypeResolver< Arithmetics::Double< T > > : public TypeResolver< T >
 }  // namespace TNL::MPI
 #endif
 
-template< typename Test, template< typename... > class Ref >
-struct is_instantiation_of : std::false_type
-{};
-
-template< template< typename... > class Ref, typename... Args >
-struct is_instantiation_of< Ref< Args... >, Ref > : std::true_type
-{};
 
 #include <TNL/Arithmetics/DoubleConst.hpp>
 #include <TNL/Arithmetics/DoubleIO.h>

@@ -23,17 +23,19 @@ namespace TNL::Arithmetics {
 template< typename T >
 __cuda_callable__
 constexpr Double< T >::Double( T hi, T lo )
+   : data{hi, lo}
 {
-   data[ 0 ] = hi;
-   data[ 1 ] = lo;
+   /*data[ 0 ] = hi;
+   data[ 1 ] = lo;*/
 }
 
 template< typename T >
 __cuda_callable__
 constexpr Double< T >::Double( const int value )
+   :data{static_cast<T>(value), static_cast<T>(0.0)}
 {
-   data[ 0 ] = static_cast< T >( value );
-   data[ 1 ] = 0.0F;
+   /*data[ 0 ] = static_cast< T >( value );
+   data[ 1 ] = 0.0F;*/
 }
 
 template< typename T >
@@ -258,6 +260,48 @@ __cuda_callable__
 constexpr Double< T >
 Double< T >::operator+() const
 {
+   return *this;
+}
+
+//INCREMENT/DECREMENT OPERATORS
+template< typename T >
+__cuda_callable__
+constexpr Double< T >&
+Double< T >::operator++()
+{
+   *this += Double( 1 );
+   return *this;
+}
+
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >&
+Double< T >::operator++(int)
+{
+   Double< T > temp = *this;
+   ++(*this);
+   return *this;
+}
+
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >&
+Double< T >::operator--()
+{
+   *this -= Double( 1 );
+   return *this;
+}
+
+
+template< typename T >
+__cuda_callable__
+constexpr Double< T >&
+Double< T >::operator--(int)
+{
+   Double< T > temp = *this;
+   --(*this);
    return *this;
 }
 //-----------------SUBS---------------
@@ -957,9 +1001,11 @@ sqrt( const Double< T >& A )
       return Double< T >::_nan();
    }
 
-   T x = 1.0F / std::sqrt( A[ 0 ] );
-   T ax = A[ 0 ] * x;
-   return Double< T >::add( ax, ( A - sqr< T, T >( ax ) )[ 0 ] * ( x * 0.5F ) );
+   T x = div_rn<T>(static_cast<T>(1.0) , std::sqrt( A[ 0 ] ));
+   //T ax = A[ 0 ] * x;
+   Double<T> ax = A * x;
+   //return Double< T >::add( ax, ( A - sqr< T, T >( ax ) )[ 0 ] * ( x * 0.5F ) );
+   return (ax + (A - sqr(ax)) * x * static_cast<T>(0.5));
 }
 
 /* Computes the square root of a U d in Double<T> precision.
@@ -1369,11 +1415,20 @@ ceil( const Double< T >& A )
 
 template< typename T >
 __cuda_callable__
-constexpr Double< T >::operator T() const
+constexpr Double< T >::operator float() const
 {
-   return data[ 0 ];
+   return static_cast<float>(data[ 0 ]);
 }
 
+template< typename T >
+__cuda_callable__
+constexpr Double< T >::operator double() const
+{
+   if constexpr (std::is_same_v<T, float>) {
+      return (static_cast<double>(data[ 0 ])) + (static_cast<double>(data[ 1 ]));
+   }
+   return (data[ 0 ]);
+}
 template< typename T >
 __cuda_callable__
 constexpr Double< T >
