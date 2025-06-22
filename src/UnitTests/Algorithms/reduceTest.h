@@ -29,57 +29,66 @@ using ArrayTypes = ::testing::Types<
    Array< int, Devices::Sequential, int >,
    Array< long, Devices::Sequential, int >,
    Array< double, Devices::Sequential, int >,
-   //Array< Quad< float >,  Devices::Sequential, int >,
-   //Array< Quad< double >, Devices::Sequential, int >,
+   Array< Double< float >,  Devices::Sequential, int >,
+   Array< Double< double >,  Devices::Sequential, int >,
+   Array< Quad< float >, Devices::Sequential, int >,
+   Array< Quad< double >, Devices::Sequential, int >,
    Array< CustomScalar< int >, Devices::Sequential, long >,
    Array< int, Devices::Sequential, long >,
    Array< long, Devices::Sequential, long >,
    Array< double, Devices::Sequential, long >,
-   //Array< Quad< float >,  Devices::Sequential, long >,
-   //Array< Quad< double >, Devices::Sequential, long >,
+   Array< Quad< float >,  Devices::Sequential, long >,
+   Array< Quad< double >, Devices::Sequential, long >,
 
    Array< CustomScalar< int >, Devices::Host, int >,
    Array< int, Devices::Host, int >,
    Array< long, Devices::Host, int >,
    Array< double, Devices::Host, int >,
-   //Array< Quad< float >,  Devices::Host, int >,
-   //Array< Quad< double >, Devices::Host, int >,
+   Array< Double< float >,  Devices::Host, int >,
+   Array< Double< float >,  Devices::Host, int >,
+   Array< Quad< float >,  Devices::Host, int >,
+   Array< Quad< double >, Devices::Host, int >,
    Array< CustomScalar< int >, Devices::Host, long >,
    Array< int, Devices::Host, long >,
    Array< long, Devices::Host, long >,
-   Array< double, Devices::Host, long >
-//Array< Quad< float >,  Devices::Host, long >,
-//Array< Quad< double >, Devices::Host, long >
+   Array< double, Devices::Host, long >,
+   Array< Quad< float >,  Devices::Host, long >,
+   Array< Quad< double >, Devices::Host, long >
 #elif defined( __CUDACC__ )
    // the reduction kernel for CustomScalar is not specialized with __shfl instructions
    Array< CustomScalar< int >, Devices::Cuda, int >,
    Array< int, Devices::Cuda, int >,
    Array< long, Devices::Cuda, int >,
    Array< double, Devices::Cuda, int >,
-   //Array< Quad< float >,  Devices::Cuda, int >,
-   //Array< Quad< double >, Devices::Cuda, int >,
-   // the reduction kernel for CustomScalar is not specialized with __shfl instructions
+   Array< Double< float >,  Devices::Cuda, int >,
+   Array< Double< float >,  Devices::Cuda, int >,
+   Array< Quad< float >,  Devices::Cuda, int >,
+   Array< Quad< double >, Devices::Cuda, int >,
+  // the reduction kernel for CustomScalar is not specialized with __shfl instructions
    Array< CustomScalar< int >, Devices::Cuda, long >,
    Array< int, Devices::Cuda, long >,
    Array< long, Devices::Cuda, long >,
-   Array< double, Devices::Cuda, long >
-//Array< Quad< float >,  Devices::Cuda, long >,
-//Array< Quad< double >, Devices::Cuda, long >
+   Array< double, Devices::Cuda, long >,
+   Array< Quad< float >,  Devices::Cuda, long >,
+   Array< Quad< double >, Devices::Cuda, long >
+
 #elif defined( __HIP__ )
-   // the reduction kernel for CustomScalar is not specialized with __shfl instructions
+    // the reduction kernel for CustomScalar is not specialized with __shfl instructions
    Array< CustomScalar< int >, Devices::Hip, int >,
    Array< int, Devices::Hip, int >,
    Array< long, Devices::Hip, int >,
    Array< double, Devices::Hip, int >,
-   //Array< Quad< float >,  Devices::Hip, int >,
-   //Array< Quad< double >, Devices::Hip, int >,
-   // the reduction kernel for CustomScalar is not specialized with __shfl instructions
+   Array< Double< float >,  Devices::Hip, int >,
+   Array< Double< float >,  Devices::Hip, int >,
+   Array< Quad< float >,  Devices::Hip, int >,
+   Array< Quad< double >, Devices::Hip, int >,
+  // the reduction kernel for CustomScalar is not specialized with __shfl instructions
    Array< CustomScalar< int >, Devices::Hip, long >,
    Array< int, Devices::Hip, long >,
    Array< long, Devices::Hip, long >,
-   Array< double, Devices::Hip, long >
-//Array< Quad< float >,  Devices::Hip, long >,
-//Array< Quad< double >, Devices::Hip, long >
+   Array< double, Devices::Hip, long >,
+   Array< Quad< float >,  Devices::Hip, long >,
+   Array< Quad< double >, Devices::Hip, long >
 #endif
    >;
 
